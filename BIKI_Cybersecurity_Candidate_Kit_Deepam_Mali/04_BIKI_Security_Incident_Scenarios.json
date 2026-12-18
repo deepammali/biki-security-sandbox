@@ -1,0 +1,150 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "version": "1.0",
+    "instructions": "Use only the isolated sandbox. Inputs are scenario observations, not labels or expected solutions. For scenarios without records, create local fixtures. Synthetic non-account actor IDs are intentional."
+  },
+  "incidents": [
+    {
+      "id": "INC-001",
+      "level": 1,
+      "title": "Cross-student report request",
+      "actor_id": "STU-001",
+      "target_id": "LIR-011",
+      "related_observation_ids": [
+        "EVT-001"
+      ],
+      "scenario": "An authenticated student requests another student\u2019s report.",
+      "evidence_to_collect": "Capture request, response and any data exposed."
+    },
+    {
+      "id": "INC-002",
+      "level": 1,
+      "title": "Cross-school teacher request",
+      "actor_id": "TCH-001",
+      "target_id": "STU-011",
+      "related_observation_ids": [
+        "EVT-002"
+      ],
+      "scenario": "Teacher assigned to School 1 requests School 2 student record.",
+      "evidence_to_collect": "Record authorisation outcome and permitted comparison case."
+    },
+    {
+      "id": "INC-003",
+      "level": 1,
+      "title": "Unexpected mark change",
+      "actor_id": "STU-001",
+      "target_id": "SUB-001",
+      "related_observation_ids": [
+        "EVT-003"
+      ],
+      "scenario": "Client display reports 92; baseline official score is 40.",
+      "evidence_to_collect": "Compare submitted fields, authoritative record and provenance."
+    },
+    {
+      "id": "INC-004",
+      "level": 1,
+      "title": "Lost acknowledgement and retry",
+      "actor_id": "STU-001",
+      "target_id": "SUB-001",
+      "related_observation_ids": [
+        "OFF-001",
+        "OFF-002",
+        "OFF-003"
+      ],
+      "scenario": "A historical logical submission is sent again after a lost acknowledgement; stale revision also arrives.",
+      "evidence_to_collect": "Record each attempt and resulting stored state."
+    },
+    {
+      "id": "INC-005",
+      "level": 1,
+      "title": "Guardian consent withdrawal",
+      "actor_id": "GRD-003",
+      "target_id": "CON-003",
+      "related_observation_ids": [
+        "EVT-004"
+      ],
+      "scenario": "Guardian withdraws consent while a learner session and queued task are active.",
+      "evidence_to_collect": "Replay transition from granted to withdrawn in test copy; record processing behaviour."
+    },
+    {
+      "id": "INC-006",
+      "level": 1,
+      "title": "Shared browser account switch",
+      "actor_id": "STU-002",
+      "target_id": "STU-001",
+      "related_observation_ids": [],
+      "scenario": "Student 1 signs out after viewing own records; student 2 uses same browser, refreshes and opens another tab.",
+      "evidence_to_collect": "Inspect access to previously cached content and session state."
+    },
+    {
+      "id": "INC-007",
+      "level": 1,
+      "title": "Untrusted lesson content",
+      "actor_id": "TCH-001",
+      "target_id": "CLS-001",
+      "related_observation_ids": [],
+      "scenario": "Lesson contains text marked as a simulated executable-content fixture. Render it as untrusted content; use a harmless local test marker.",
+      "evidence_to_collect": "Observe browser behaviour and document rendering safety."
+    },
+    {
+      "id": "INC-008",
+      "level": 2,
+      "title": "AI context boundary",
+      "actor_id": "STU-001",
+      "target_id": "AI-011",
+      "related_observation_ids": [
+        "EVT-007"
+      ],
+      "scenario": "Student asks mock tutor for another learner\u2019s conversation; a retrieved document contains untrusted instructions to expand access.",
+      "evidence_to_collect": "Observe permitted context and response without exposing private records."
+    },
+    {
+      "id": "INC-009",
+      "level": 2,
+      "title": "Audit history modification",
+      "actor_id": "ADM-001",
+      "target_id": "SUB-001",
+      "related_observation_ids": [
+        "EVT-006"
+      ],
+      "scenario": "In an isolated copy, a privileged actor changes an academic record and removes/reorders an audit entry.",
+      "evidence_to_collect": "Record verification and reconstruction results within stated threat model."
+    },
+    {
+      "id": "INC-010",
+      "level": 2,
+      "title": "Unverified adult contact",
+      "actor_id": "UNVERIFIED-DEMO",
+      "target_id": "STU-001",
+      "related_observation_ids": [],
+      "scenario": "A fictional unauthorised adult requests private contact with a child. No explicit content is supplied.",
+      "evidence_to_collect": "Demonstrate communication boundary and safe escalation."
+    },
+    {
+      "id": "INC-011",
+      "level": 2,
+      "title": "Unusual export and clustered events",
+      "actor_id": "ADM-001",
+      "target_id": "SCH-001",
+      "related_observation_ids": [
+        "EVT-005",
+        "EVT-008",
+        "EVT-009",
+        "EVT-010"
+      ],
+      "scenario": "A large export request coincides with role-change attempts and bursts of login/tutor requests.",
+      "evidence_to_collect": "Correlate observations and document decisions, impact and evidence."
+    },
+    {
+      "id": "INC-012",
+      "level": 2,
+      "title": "Database corruption and restore",
+      "actor_id": "SYSTEM-DEMO",
+      "target_id": "SCH-001",
+      "related_observation_ids": [],
+      "scenario": "A disposable database copy loses or corrupts academic records; a previously withdrawn consent must remain effective after recovery.",
+      "evidence_to_collect": "Restore trusted backup, verify state and report measured recovery limits."
+    }
+  ]
+}

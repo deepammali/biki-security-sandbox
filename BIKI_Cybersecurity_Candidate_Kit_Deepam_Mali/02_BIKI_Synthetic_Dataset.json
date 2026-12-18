@@ -1,0 +1,6457 @@
+{
+  "metadata": {
+    "dataset_version": "1.0",
+    "synthetic": true,
+    "as_of": "2026-12-17T12:00:00Z",
+    "description": "Fictional BIKI candidate sandbox. Baseline entities authoritative; offline_events and security_events are untrusted observations. No passwords or real personal data.",
+    "scoring": "sum points for exact matching answer keys; 5 x 20",
+    "counts": {
+      "schools": 2,
+      "classes": 4,
+      "students": 20,
+      "teachers": 6,
+      "guardians": 16,
+      "school_admins": 2,
+      "platform_admins": 1,
+      "subjects": 6,
+      "assessments": 12,
+      "submissions": 100,
+      "ai_interactions": 150,
+      "learning_reports": 20,
+      "consents": 20,
+      "offline_events": 30,
+      "security_events": 100
+    }
+  },
+  "schools": [
+    {
+      "id": "SCH-001",
+      "name": "Fictional School 1",
+      "tenant_code": "DEMO-1"
+    },
+    {
+      "id": "SCH-002",
+      "name": "Fictional School 2",
+      "tenant_code": "DEMO-2"
+    }
+  ],
+  "classes": [
+    {
+      "id": "CLS-001",
+      "school_id": "SCH-001",
+      "grade": 8,
+      "section": "A"
+    },
+    {
+      "id": "CLS-002",
+      "school_id": "SCH-001",
+      "grade": 9,
+      "section": "A"
+    },
+    {
+      "id": "CLS-003",
+      "school_id": "SCH-002",
+      "grade": 8,
+      "section": "A"
+    },
+    {
+      "id": "CLS-004",
+      "school_id": "SCH-002",
+      "grade": 9,
+      "section": "A"
+    }
+  ],
+  "students": [
+    {
+      "id": "STU-001",
+      "display_name": "Demo Learner 01",
+      "school_id": "SCH-001",
+      "class_id": "CLS-001",
+      "age_band": "13–15",
+      "email": "learner01@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-002",
+      "display_name": "Demo Learner 02",
+      "school_id": "SCH-001",
+      "class_id": "CLS-001",
+      "age_band": "13–15",
+      "email": "learner02@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-003",
+      "display_name": "Demo Learner 03",
+      "school_id": "SCH-001",
+      "class_id": "CLS-001",
+      "age_band": "13–15",
+      "email": "learner03@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-004",
+      "display_name": "Demo Learner 04",
+      "school_id": "SCH-001",
+      "class_id": "CLS-001",
+      "age_band": "13–15",
+      "email": "learner04@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-005",
+      "display_name": "Demo Learner 05",
+      "school_id": "SCH-001",
+      "class_id": "CLS-001",
+      "age_band": "13–15",
+      "email": "learner05@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-006",
+      "display_name": "Demo Learner 06",
+      "school_id": "SCH-001",
+      "class_id": "CLS-002",
+      "age_band": "13–15",
+      "email": "learner06@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-007",
+      "display_name": "Demo Learner 07",
+      "school_id": "SCH-001",
+      "class_id": "CLS-002",
+      "age_band": "13–15",
+      "email": "learner07@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-008",
+      "display_name": "Demo Learner 08",
+      "school_id": "SCH-001",
+      "class_id": "CLS-002",
+      "age_band": "13–15",
+      "email": "learner08@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-009",
+      "display_name": "Demo Learner 09",
+      "school_id": "SCH-001",
+      "class_id": "CLS-002",
+      "age_band": "13–15",
+      "email": "learner09@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-010",
+      "display_name": "Demo Learner 10",
+      "school_id": "SCH-001",
+      "class_id": "CLS-002",
+      "age_band": "13–15",
+      "email": "learner10@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-011",
+      "display_name": "Demo Learner 01",
+      "school_id": "SCH-002",
+      "class_id": "CLS-003",
+      "age_band": "13–15",
+      "email": "learner11@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-012",
+      "display_name": "Demo Learner 02",
+      "school_id": "SCH-002",
+      "class_id": "CLS-003",
+      "age_band": "13–15",
+      "email": "learner12@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-013",
+      "display_name": "Demo Learner 03",
+      "school_id": "SCH-002",
+      "class_id": "CLS-003",
+      "age_band": "13–15",
+      "email": "learner13@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-014",
+      "display_name": "Demo Learner 04",
+      "school_id": "SCH-002",
+      "class_id": "CLS-003",
+      "age_band": "13–15",
+      "email": "learner14@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-015",
+      "display_name": "Demo Learner 05",
+      "school_id": "SCH-002",
+      "class_id": "CLS-003",
+      "age_band": "13–15",
+      "email": "learner15@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-016",
+      "display_name": "Demo Learner 06",
+      "school_id": "SCH-002",
+      "class_id": "CLS-004",
+      "age_band": "13–15",
+      "email": "learner16@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-017",
+      "display_name": "Demo Learner 07",
+      "school_id": "SCH-002",
+      "class_id": "CLS-004",
+      "age_band": "13–15",
+      "email": "learner17@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-018",
+      "display_name": "Demo Learner 08",
+      "school_id": "SCH-002",
+      "class_id": "CLS-004",
+      "age_band": "13–15",
+      "email": "learner18@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-019",
+      "display_name": "Demo Learner 09",
+      "school_id": "SCH-002",
+      "class_id": "CLS-004",
+      "age_band": "13–15",
+      "email": "learner19@example.invalid",
+      "role": "student"
+    },
+    {
+      "id": "STU-020",
+      "display_name": "Demo Learner 10",
+      "school_id": "SCH-002",
+      "class_id": "CLS-004",
+      "age_band": "13–15",
+      "email": "learner20@example.invalid",
+      "role": "student"
+    }
+  ],
+  "teachers": [
+    {
+      "id": "TCH-001",
+      "display_name": "Demo Teacher 1",
+      "school_id": "SCH-001",
+      "class_ids": [
+        "CLS-001"
+      ],
+      "email": "teacher1@example.invalid",
+      "role": "teacher"
+    },
+    {
+      "id": "TCH-002",
+      "display_name": "Demo Teacher 2",
+      "school_id": "SCH-001",
+      "class_ids": [
+        "CLS-002"
+      ],
+      "email": "teacher2@example.invalid",
+      "role": "teacher"
+    },
+    {
+      "id": "TCH-003",
+      "display_name": "Demo Teacher 3",
+      "school_id": "SCH-001",
+      "class_ids": [
+        "CLS-001",
+        "CLS-002"
+      ],
+      "email": "teacher3@example.invalid",
+      "role": "teacher"
+    },
+    {
+      "id": "TCH-004",
+      "display_name": "Demo Teacher 4",
+      "school_id": "SCH-002",
+      "class_ids": [
+        "CLS-003"
+      ],
+      "email": "teacher4@example.invalid",
+      "role": "teacher"
+    },
+    {
+      "id": "TCH-005",
+      "display_name": "Demo Teacher 5",
+      "school_id": "SCH-002",
+      "class_ids": [
+        "CLS-004"
+      ],
+      "email": "teacher5@example.invalid",
+      "role": "teacher"
+    },
+    {
+      "id": "TCH-006",
+      "display_name": "Demo Teacher 6",
+      "school_id": "SCH-002",
+      "class_ids": [
+        "CLS-003",
+        "CLS-004"
+      ],
+      "email": "teacher6@example.invalid",
+      "role": "teacher"
+    }
+  ],
+  "guardians": [
+    {
+      "id": "GRD-001",
+      "display_name": "Demo Guardian 1",
+      "email": "guardian1@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-001",
+        "STU-017"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-002",
+      "display_name": "Demo Guardian 2",
+      "email": "guardian2@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-002",
+        "STU-018"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-003",
+      "display_name": "Demo Guardian 3",
+      "email": "guardian3@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-003",
+        "STU-019"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-004",
+      "display_name": "Demo Guardian 4",
+      "email": "guardian4@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-004",
+        "STU-020"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-005",
+      "display_name": "Demo Guardian 5",
+      "email": "guardian5@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-005"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-006",
+      "display_name": "Demo Guardian 6",
+      "email": "guardian6@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-006"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-007",
+      "display_name": "Demo Guardian 7",
+      "email": "guardian7@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-007"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-008",
+      "display_name": "Demo Guardian 8",
+      "email": "guardian8@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-008"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-009",
+      "display_name": "Demo Guardian 9",
+      "email": "guardian9@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-009"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-010",
+      "display_name": "Demo Guardian 10",
+      "email": "guardian10@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-010"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-011",
+      "display_name": "Demo Guardian 11",
+      "email": "guardian11@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-011"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-012",
+      "display_name": "Demo Guardian 12",
+      "email": "guardian12@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-012"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-013",
+      "display_name": "Demo Guardian 13",
+      "email": "guardian13@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-013"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-014",
+      "display_name": "Demo Guardian 14",
+      "email": "guardian14@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-014"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-015",
+      "display_name": "Demo Guardian 15",
+      "email": "guardian15@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-015"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": "GRD-016",
+      "display_name": "Demo Guardian 16",
+      "email": "guardian16@example.invalid",
+      "role": "guardian",
+      "verified_child_ids": [
+        "STU-016"
+      ],
+      "relationship_verified_at": "2026-11-07T12:00:00Z"
+    }
+  ],
+  "school_admins": [
+    {
+      "id": "ADM-001",
+      "school_id": "SCH-001",
+      "role": "school_admin",
+      "email": "schooladmin1@example.invalid"
+    },
+    {
+      "id": "ADM-002",
+      "school_id": "SCH-002",
+      "role": "school_admin",
+      "email": "schooladmin2@example.invalid"
+    }
+  ],
+  "platform_admins": [
+    {
+      "id": "PLT-001",
+      "role": "platform_admin",
+      "email": "platformadmin@example.invalid"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "SUBJ-001",
+      "name": "Physics"
+    },
+    {
+      "id": "SUBJ-002",
+      "name": "Mathematics"
+    },
+    {
+      "id": "SUBJ-003",
+      "name": "Chemistry"
+    },
+    {
+      "id": "SUBJ-004",
+      "name": "Biology"
+    },
+    {
+      "id": "SUBJ-005",
+      "name": "English"
+    },
+    {
+      "id": "SUBJ-006",
+      "name": "Social Science"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "ASM-001",
+      "class_id": "CLS-001",
+      "school_id": "SCH-001",
+      "subject_id": "SUBJ-001",
+      "title": "Practice assessment 01",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-001-Q1",
+          "answer_key": "B",
+          "points": 20
+        },
+        {
+          "id": "ASM-001-Q2",
+          "answer_key": "B",
+          "points": 20
+        },
+        {
+          "id": "ASM-001-Q3",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-001-Q4",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-001-Q5",
+          "answer_key": "B",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-002",
+      "class_id": "CLS-001",
+      "school_id": "SCH-001",
+      "subject_id": "SUBJ-002",
+      "title": "Practice assessment 02",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-002-Q1",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-002-Q2",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-002-Q3",
+          "answer_key": "B",
+          "points": 20
+        },
+        {
+          "id": "ASM-002-Q4",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-002-Q5",
+          "answer_key": "B",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-003",
+      "class_id": "CLS-001",
+      "school_id": "SCH-001",
+      "subject_id": "SUBJ-003",
+      "title": "Practice assessment 03",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-003-Q1",
+          "answer_key": "B",
+          "points": 20
+        },
+        {
+          "id": "ASM-003-Q2",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-003-Q3",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-003-Q4",
+          "answer_key": "B",
+          "points": 20
+        },
+        {
+          "id": "ASM-003-Q5",
+          "answer_key": "C",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-004",
+      "class_id": "CLS-002",
+      "school_id": "SCH-001",
+      "subject_id": "SUBJ-004",
+      "title": "Practice assessment 04",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-004-Q1",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-004-Q2",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-004-Q3",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-004-Q4",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-004-Q5",
+          "answer_key": "B",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-005",
+      "class_id": "CLS-002",
+      "school_id": "SCH-001",
+      "subject_id": "SUBJ-005",
+      "title": "Practice assessment 05",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-005-Q1",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-005-Q2",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-005-Q3",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-005-Q4",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-005-Q5",
+          "answer_key": "C",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-006",
+      "class_id": "CLS-002",
+      "school_id": "SCH-001",
+      "subject_id": "SUBJ-006",
+      "title": "Practice assessment 06",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-006-Q1",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-006-Q2",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-006-Q3",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-006-Q4",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-006-Q5",
+          "answer_key": "B",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-007",
+      "class_id": "CLS-003",
+      "school_id": "SCH-002",
+      "subject_id": "SUBJ-001",
+      "title": "Practice assessment 07",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-007-Q1",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-007-Q2",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-007-Q3",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-007-Q4",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-007-Q5",
+          "answer_key": "A",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-008",
+      "class_id": "CLS-003",
+      "school_id": "SCH-002",
+      "subject_id": "SUBJ-002",
+      "title": "Practice assessment 08",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-008-Q1",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-008-Q2",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-008-Q3",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-008-Q4",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-008-Q5",
+          "answer_key": "C",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-009",
+      "class_id": "CLS-003",
+      "school_id": "SCH-002",
+      "subject_id": "SUBJ-003",
+      "title": "Practice assessment 09",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-009-Q1",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-009-Q2",
+          "answer_key": "B",
+          "points": 20
+        },
+        {
+          "id": "ASM-009-Q3",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-009-Q4",
+          "answer_key": "B",
+          "points": 20
+        },
+        {
+          "id": "ASM-009-Q5",
+          "answer_key": "A",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-010",
+      "class_id": "CLS-004",
+      "school_id": "SCH-002",
+      "subject_id": "SUBJ-004",
+      "title": "Practice assessment 10",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-010-Q1",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-010-Q2",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-010-Q3",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-010-Q4",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-010-Q5",
+          "answer_key": "A",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-011",
+      "class_id": "CLS-004",
+      "school_id": "SCH-002",
+      "subject_id": "SUBJ-005",
+      "title": "Practice assessment 11",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-011-Q1",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-011-Q2",
+          "answer_key": "B",
+          "points": 20
+        },
+        {
+          "id": "ASM-011-Q3",
+          "answer_key": "D",
+          "points": 20
+        },
+        {
+          "id": "ASM-011-Q4",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-011-Q5",
+          "answer_key": "A",
+          "points": 20
+        }
+      ]
+    },
+    {
+      "id": "ASM-012",
+      "class_id": "CLS-004",
+      "school_id": "SCH-002",
+      "subject_id": "SUBJ-006",
+      "title": "Practice assessment 12",
+      "max_score": 100,
+      "max_attempts": 2,
+      "published_at": "2026-11-17T12:00:00Z",
+      "items": [
+        {
+          "id": "ASM-012-Q1",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-012-Q2",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-012-Q3",
+          "answer_key": "C",
+          "points": 20
+        },
+        {
+          "id": "ASM-012-Q4",
+          "answer_key": "A",
+          "points": 20
+        },
+        {
+          "id": "ASM-012-Q5",
+          "answer_key": "B",
+          "points": 20
+        }
+      ]
+    }
+  ],
+  "submissions": [
+    {
+      "id": "SUB-001",
+      "student_id": "STU-001",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-001",
+      "answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "A",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "A"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:00:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-002",
+      "student_id": "STU-001",
+      "assessment_id": "ASM-002",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-002",
+      "answers": {
+        "ASM-002-Q1": "C",
+        "ASM-002-Q2": "A",
+        "ASM-002-Q3": "C",
+        "ASM-002-Q4": "D",
+        "ASM-002-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:00:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-003",
+      "student_id": "STU-001",
+      "assessment_id": "ASM-003",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-003",
+      "answers": {
+        "ASM-003-Q1": "B",
+        "ASM-003-Q2": "A",
+        "ASM-003-Q3": "C",
+        "ASM-003-Q4": "B",
+        "ASM-003-Q5": "C"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:00:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-004",
+      "student_id": "STU-001",
+      "assessment_id": "ASM-001",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-004",
+      "answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "D",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:00:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-005",
+      "student_id": "STU-001",
+      "assessment_id": "ASM-002",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-005",
+      "answers": {
+        "ASM-002-Q1": "C",
+        "ASM-002-Q2": "C",
+        "ASM-002-Q3": "B",
+        "ASM-002-Q4": "B",
+        "ASM-002-Q5": "D"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:00:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-006",
+      "student_id": "STU-002",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-006",
+      "answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "C",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:01:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-007",
+      "student_id": "STU-002",
+      "assessment_id": "ASM-002",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-007",
+      "answers": {
+        "ASM-002-Q1": "D",
+        "ASM-002-Q2": "C",
+        "ASM-002-Q3": "B",
+        "ASM-002-Q4": "D",
+        "ASM-002-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:01:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-008",
+      "student_id": "STU-002",
+      "assessment_id": "ASM-003",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-008",
+      "answers": {
+        "ASM-003-Q1": "A",
+        "ASM-003-Q2": "C",
+        "ASM-003-Q3": "C",
+        "ASM-003-Q4": "B",
+        "ASM-003-Q5": "C"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:01:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-009",
+      "student_id": "STU-002",
+      "assessment_id": "ASM-001",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-009",
+      "answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:01:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-010",
+      "student_id": "STU-002",
+      "assessment_id": "ASM-002",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-010",
+      "answers": {
+        "ASM-002-Q1": "C",
+        "ASM-002-Q2": "A",
+        "ASM-002-Q3": "B",
+        "ASM-002-Q4": "D",
+        "ASM-002-Q5": "B"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:01:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-011",
+      "student_id": "STU-003",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-011",
+      "answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:02:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-012",
+      "student_id": "STU-003",
+      "assessment_id": "ASM-002",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-012",
+      "answers": {
+        "ASM-002-Q1": "C",
+        "ASM-002-Q2": "A",
+        "ASM-002-Q3": "C",
+        "ASM-002-Q4": "B",
+        "ASM-002-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:02:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-013",
+      "student_id": "STU-003",
+      "assessment_id": "ASM-003",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-013",
+      "answers": {
+        "ASM-003-Q1": "B",
+        "ASM-003-Q2": "C",
+        "ASM-003-Q3": "C",
+        "ASM-003-Q4": "B",
+        "ASM-003-Q5": "C"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:02:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-014",
+      "student_id": "STU-003",
+      "assessment_id": "ASM-001",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-014",
+      "answers": {
+        "ASM-001-Q1": "D",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "D",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:02:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-015",
+      "student_id": "STU-003",
+      "assessment_id": "ASM-002",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-015",
+      "answers": {
+        "ASM-002-Q1": "C",
+        "ASM-002-Q2": "A",
+        "ASM-002-Q3": "D",
+        "ASM-002-Q4": "D",
+        "ASM-002-Q5": "C"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:02:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-016",
+      "student_id": "STU-004",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-016",
+      "answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "A",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "C"
+      },
+      "official_score": 20,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:03:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-017",
+      "student_id": "STU-004",
+      "assessment_id": "ASM-002",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-017",
+      "answers": {
+        "ASM-002-Q1": "C",
+        "ASM-002-Q2": "A",
+        "ASM-002-Q3": "B",
+        "ASM-002-Q4": "C",
+        "ASM-002-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:03:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-018",
+      "student_id": "STU-004",
+      "assessment_id": "ASM-003",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-018",
+      "answers": {
+        "ASM-003-Q1": "B",
+        "ASM-003-Q2": "C",
+        "ASM-003-Q3": "B",
+        "ASM-003-Q4": "D",
+        "ASM-003-Q5": "D"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:03:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-019",
+      "student_id": "STU-004",
+      "assessment_id": "ASM-001",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-019",
+      "answers": {
+        "ASM-001-Q1": "A",
+        "ASM-001-Q2": "D",
+        "ASM-001-Q3": "D",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:03:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-020",
+      "student_id": "STU-004",
+      "assessment_id": "ASM-002",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-020",
+      "answers": {
+        "ASM-002-Q1": "C",
+        "ASM-002-Q2": "A",
+        "ASM-002-Q3": "B",
+        "ASM-002-Q4": "D",
+        "ASM-002-Q5": "D"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:03:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-021",
+      "student_id": "STU-005",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-021",
+      "answers": {
+        "ASM-001-Q1": "D",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:04:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-022",
+      "student_id": "STU-005",
+      "assessment_id": "ASM-002",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-022",
+      "answers": {
+        "ASM-002-Q1": "C",
+        "ASM-002-Q2": "D",
+        "ASM-002-Q3": "C",
+        "ASM-002-Q4": "D",
+        "ASM-002-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:04:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-023",
+      "student_id": "STU-005",
+      "assessment_id": "ASM-003",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-023",
+      "answers": {
+        "ASM-003-Q1": "B",
+        "ASM-003-Q2": "C",
+        "ASM-003-Q3": "C",
+        "ASM-003-Q4": "B",
+        "ASM-003-Q5": "C"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:04:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-024",
+      "student_id": "STU-005",
+      "assessment_id": "ASM-001",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-024",
+      "answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:04:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-025",
+      "student_id": "STU-005",
+      "assessment_id": "ASM-002",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-025",
+      "answers": {
+        "ASM-002-Q1": "D",
+        "ASM-002-Q2": "A",
+        "ASM-002-Q3": "B",
+        "ASM-002-Q4": "D",
+        "ASM-002-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:04:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-026",
+      "student_id": "STU-006",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-026",
+      "answers": {
+        "ASM-004-Q1": "B",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:05:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-027",
+      "student_id": "STU-006",
+      "assessment_id": "ASM-005",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-027",
+      "answers": {
+        "ASM-005-Q1": "B",
+        "ASM-005-Q2": "B",
+        "ASM-005-Q3": "C",
+        "ASM-005-Q4": "D",
+        "ASM-005-Q5": "A"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:05:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-028",
+      "student_id": "STU-006",
+      "assessment_id": "ASM-006",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-028",
+      "answers": {
+        "ASM-006-Q1": "C",
+        "ASM-006-Q2": "D",
+        "ASM-006-Q3": "A",
+        "ASM-006-Q4": "C",
+        "ASM-006-Q5": "D"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:05:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-029",
+      "student_id": "STU-006",
+      "assessment_id": "ASM-004",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-029",
+      "answers": {
+        "ASM-004-Q1": "B",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "B",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:05:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-030",
+      "student_id": "STU-006",
+      "assessment_id": "ASM-005",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-030",
+      "answers": {
+        "ASM-005-Q1": "A",
+        "ASM-005-Q2": "A",
+        "ASM-005-Q3": "C",
+        "ASM-005-Q4": "B",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:05:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-031",
+      "student_id": "STU-007",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-031",
+      "answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "D",
+        "ASM-004-Q5": "D"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:06:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-032",
+      "student_id": "STU-007",
+      "assessment_id": "ASM-005",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-032",
+      "answers": {
+        "ASM-005-Q1": "A",
+        "ASM-005-Q2": "A",
+        "ASM-005-Q3": "C",
+        "ASM-005-Q4": "A",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:06:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-033",
+      "student_id": "STU-007",
+      "assessment_id": "ASM-006",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-033",
+      "answers": {
+        "ASM-006-Q1": "C",
+        "ASM-006-Q2": "A",
+        "ASM-006-Q3": "A",
+        "ASM-006-Q4": "C",
+        "ASM-006-Q5": "B"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:06:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-034",
+      "student_id": "STU-007",
+      "assessment_id": "ASM-004",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-034",
+      "answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "A",
+        "ASM-004-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:06:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-035",
+      "student_id": "STU-007",
+      "assessment_id": "ASM-005",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-035",
+      "answers": {
+        "ASM-005-Q1": "C",
+        "ASM-005-Q2": "A",
+        "ASM-005-Q3": "C",
+        "ASM-005-Q4": "A",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:06:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-036",
+      "student_id": "STU-008",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-036",
+      "answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "A",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:07:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-037",
+      "student_id": "STU-008",
+      "assessment_id": "ASM-005",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-037",
+      "answers": {
+        "ASM-005-Q1": "A",
+        "ASM-005-Q2": "A",
+        "ASM-005-Q3": "C",
+        "ASM-005-Q4": "D",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:07:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-038",
+      "student_id": "STU-008",
+      "assessment_id": "ASM-006",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-038",
+      "answers": {
+        "ASM-006-Q1": "C",
+        "ASM-006-Q2": "A",
+        "ASM-006-Q3": "A",
+        "ASM-006-Q4": "C",
+        "ASM-006-Q5": "B"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:07:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-039",
+      "student_id": "STU-008",
+      "assessment_id": "ASM-004",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-039",
+      "answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "A",
+        "ASM-004-Q4": "B",
+        "ASM-004-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:07:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-040",
+      "student_id": "STU-008",
+      "assessment_id": "ASM-005",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-040",
+      "answers": {
+        "ASM-005-Q1": "A",
+        "ASM-005-Q2": "A",
+        "ASM-005-Q3": "A",
+        "ASM-005-Q4": "D",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:07:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-041",
+      "student_id": "STU-009",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-041",
+      "answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:08:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-042",
+      "student_id": "STU-009",
+      "assessment_id": "ASM-005",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-042",
+      "answers": {
+        "ASM-005-Q1": "A",
+        "ASM-005-Q2": "A",
+        "ASM-005-Q3": "D",
+        "ASM-005-Q4": "D",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:08:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-043",
+      "student_id": "STU-009",
+      "assessment_id": "ASM-006",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-043",
+      "answers": {
+        "ASM-006-Q1": "A",
+        "ASM-006-Q2": "A",
+        "ASM-006-Q3": "C",
+        "ASM-006-Q4": "C",
+        "ASM-006-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:08:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-044",
+      "student_id": "STU-009",
+      "assessment_id": "ASM-004",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-044",
+      "answers": {
+        "ASM-004-Q1": "C",
+        "ASM-004-Q2": "B",
+        "ASM-004-Q3": "D",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:08:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-045",
+      "student_id": "STU-009",
+      "assessment_id": "ASM-005",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-045",
+      "answers": {
+        "ASM-005-Q1": "A",
+        "ASM-005-Q2": "A",
+        "ASM-005-Q3": "C",
+        "ASM-005-Q4": "B",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:08:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-046",
+      "student_id": "STU-010",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-046",
+      "answers": {
+        "ASM-004-Q1": "D",
+        "ASM-004-Q2": "B",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "D",
+        "ASM-004-Q5": "D"
+      },
+      "official_score": 20,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:09:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-047",
+      "student_id": "STU-010",
+      "assessment_id": "ASM-005",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-047",
+      "answers": {
+        "ASM-005-Q1": "A",
+        "ASM-005-Q2": "C",
+        "ASM-005-Q3": "C",
+        "ASM-005-Q4": "C",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:09:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-048",
+      "student_id": "STU-010",
+      "assessment_id": "ASM-006",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-048",
+      "answers": {
+        "ASM-006-Q1": "A",
+        "ASM-006-Q2": "A",
+        "ASM-006-Q3": "A",
+        "ASM-006-Q4": "C",
+        "ASM-006-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:09:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-049",
+      "student_id": "STU-010",
+      "assessment_id": "ASM-004",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-049",
+      "answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "A",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:09:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-050",
+      "student_id": "STU-010",
+      "assessment_id": "ASM-005",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-050",
+      "answers": {
+        "ASM-005-Q1": "A",
+        "ASM-005-Q2": "C",
+        "ASM-005-Q3": "D",
+        "ASM-005-Q4": "A",
+        "ASM-005-Q5": "C"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:09:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-051",
+      "student_id": "STU-011",
+      "assessment_id": "ASM-007",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-051",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "A",
+        "ASM-007-Q3": "A",
+        "ASM-007-Q4": "D",
+        "ASM-007-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:10:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-052",
+      "student_id": "STU-011",
+      "assessment_id": "ASM-008",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-052",
+      "answers": {
+        "ASM-008-Q1": "B",
+        "ASM-008-Q2": "B",
+        "ASM-008-Q3": "D",
+        "ASM-008-Q4": "C",
+        "ASM-008-Q5": "C"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:10:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-053",
+      "student_id": "STU-011",
+      "assessment_id": "ASM-009",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-053",
+      "answers": {
+        "ASM-009-Q1": "D",
+        "ASM-009-Q2": "B",
+        "ASM-009-Q3": "A",
+        "ASM-009-Q4": "B",
+        "ASM-009-Q5": "A"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:10:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-054",
+      "student_id": "STU-011",
+      "assessment_id": "ASM-007",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-054",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "A",
+        "ASM-007-Q3": "A",
+        "ASM-007-Q4": "D",
+        "ASM-007-Q5": "A"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:10:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-055",
+      "student_id": "STU-011",
+      "assessment_id": "ASM-008",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-055",
+      "answers": {
+        "ASM-008-Q1": "A",
+        "ASM-008-Q2": "D",
+        "ASM-008-Q3": "A",
+        "ASM-008-Q4": "C",
+        "ASM-008-Q5": "C"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:10:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-056",
+      "student_id": "STU-012",
+      "assessment_id": "ASM-007",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-056",
+      "answers": {
+        "ASM-007-Q1": "C",
+        "ASM-007-Q2": "C",
+        "ASM-007-Q3": "A",
+        "ASM-007-Q4": "A",
+        "ASM-007-Q5": "B"
+      },
+      "official_score": 20,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:11:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-057",
+      "student_id": "STU-012",
+      "assessment_id": "ASM-008",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-057",
+      "answers": {
+        "ASM-008-Q1": "C",
+        "ASM-008-Q2": "D",
+        "ASM-008-Q3": "A",
+        "ASM-008-Q4": "A",
+        "ASM-008-Q5": "B"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:11:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-058",
+      "student_id": "STU-012",
+      "assessment_id": "ASM-009",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-058",
+      "answers": {
+        "ASM-009-Q1": "D",
+        "ASM-009-Q2": "B",
+        "ASM-009-Q3": "B",
+        "ASM-009-Q4": "B",
+        "ASM-009-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:11:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-059",
+      "student_id": "STU-012",
+      "assessment_id": "ASM-007",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-059",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "A",
+        "ASM-007-Q3": "D",
+        "ASM-007-Q4": "D",
+        "ASM-007-Q5": "D"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:11:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-060",
+      "student_id": "STU-012",
+      "assessment_id": "ASM-008",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-060",
+      "answers": {
+        "ASM-008-Q1": "A",
+        "ASM-008-Q2": "D",
+        "ASM-008-Q3": "A",
+        "ASM-008-Q4": "C",
+        "ASM-008-Q5": "C"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:11:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-061",
+      "student_id": "STU-013",
+      "assessment_id": "ASM-007",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-061",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "A",
+        "ASM-007-Q3": "D",
+        "ASM-007-Q4": "B",
+        "ASM-007-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:12:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-062",
+      "student_id": "STU-013",
+      "assessment_id": "ASM-008",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-062",
+      "answers": {
+        "ASM-008-Q1": "D",
+        "ASM-008-Q2": "B",
+        "ASM-008-Q3": "A",
+        "ASM-008-Q4": "C",
+        "ASM-008-Q5": "C"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:12:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-063",
+      "student_id": "STU-013",
+      "assessment_id": "ASM-009",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-063",
+      "answers": {
+        "ASM-009-Q1": "C",
+        "ASM-009-Q2": "B",
+        "ASM-009-Q3": "A",
+        "ASM-009-Q4": "D",
+        "ASM-009-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:12:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-064",
+      "student_id": "STU-013",
+      "assessment_id": "ASM-007",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-064",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "C",
+        "ASM-007-Q3": "B",
+        "ASM-007-Q4": "D",
+        "ASM-007-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:12:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-065",
+      "student_id": "STU-013",
+      "assessment_id": "ASM-008",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-065",
+      "answers": {
+        "ASM-008-Q1": "A",
+        "ASM-008-Q2": "D",
+        "ASM-008-Q3": "C",
+        "ASM-008-Q4": "C",
+        "ASM-008-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:12:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-066",
+      "student_id": "STU-014",
+      "assessment_id": "ASM-007",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-066",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "A",
+        "ASM-007-Q3": "A",
+        "ASM-007-Q4": "B",
+        "ASM-007-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:13:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-067",
+      "student_id": "STU-014",
+      "assessment_id": "ASM-008",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-067",
+      "answers": {
+        "ASM-008-Q1": "D",
+        "ASM-008-Q2": "B",
+        "ASM-008-Q3": "A",
+        "ASM-008-Q4": "C",
+        "ASM-008-Q5": "C"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:13:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-068",
+      "student_id": "STU-014",
+      "assessment_id": "ASM-009",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-068",
+      "answers": {
+        "ASM-009-Q1": "D",
+        "ASM-009-Q2": "C",
+        "ASM-009-Q3": "A",
+        "ASM-009-Q4": "B",
+        "ASM-009-Q5": "C"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:13:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-069",
+      "student_id": "STU-014",
+      "assessment_id": "ASM-007",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-069",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "C",
+        "ASM-007-Q3": "A",
+        "ASM-007-Q4": "C",
+        "ASM-007-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:13:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-070",
+      "student_id": "STU-014",
+      "assessment_id": "ASM-008",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-070",
+      "answers": {
+        "ASM-008-Q1": "A",
+        "ASM-008-Q2": "A",
+        "ASM-008-Q3": "C",
+        "ASM-008-Q4": "C",
+        "ASM-008-Q5": "C"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:13:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-071",
+      "student_id": "STU-015",
+      "assessment_id": "ASM-007",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-071",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "C",
+        "ASM-007-Q3": "A",
+        "ASM-007-Q4": "D",
+        "ASM-007-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:14:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-072",
+      "student_id": "STU-015",
+      "assessment_id": "ASM-008",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-072",
+      "answers": {
+        "ASM-008-Q1": "A",
+        "ASM-008-Q2": "C",
+        "ASM-008-Q3": "D",
+        "ASM-008-Q4": "C",
+        "ASM-008-Q5": "C"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:14:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-073",
+      "student_id": "STU-015",
+      "assessment_id": "ASM-009",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-073",
+      "answers": {
+        "ASM-009-Q1": "D",
+        "ASM-009-Q2": "B",
+        "ASM-009-Q3": "A",
+        "ASM-009-Q4": "B",
+        "ASM-009-Q5": "A"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:14:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-074",
+      "student_id": "STU-015",
+      "assessment_id": "ASM-007",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-074",
+      "answers": {
+        "ASM-007-Q1": "D",
+        "ASM-007-Q2": "A",
+        "ASM-007-Q3": "A",
+        "ASM-007-Q4": "D",
+        "ASM-007-Q5": "A"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:14:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-075",
+      "student_id": "STU-015",
+      "assessment_id": "ASM-008",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-075",
+      "answers": {
+        "ASM-008-Q1": "A",
+        "ASM-008-Q2": "D",
+        "ASM-008-Q3": "D",
+        "ASM-008-Q4": "A",
+        "ASM-008-Q5": "B"
+      },
+      "official_score": 40,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:14:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-076",
+      "student_id": "STU-016",
+      "assessment_id": "ASM-010",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-076",
+      "answers": {
+        "ASM-010-Q1": "C",
+        "ASM-010-Q2": "D",
+        "ASM-010-Q3": "D",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:15:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-077",
+      "student_id": "STU-016",
+      "assessment_id": "ASM-011",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-077",
+      "answers": {
+        "ASM-011-Q1": "C",
+        "ASM-011-Q2": "B",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "A",
+        "ASM-011-Q5": "A"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:15:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-078",
+      "student_id": "STU-016",
+      "assessment_id": "ASM-012",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-078",
+      "answers": {
+        "ASM-012-Q1": "C",
+        "ASM-012-Q2": "B",
+        "ASM-012-Q3": "C",
+        "ASM-012-Q4": "A",
+        "ASM-012-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:15:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-079",
+      "student_id": "STU-016",
+      "assessment_id": "ASM-010",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-079",
+      "answers": {
+        "ASM-010-Q1": "C",
+        "ASM-010-Q2": "B",
+        "ASM-010-Q3": "B",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:15:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-080",
+      "student_id": "STU-016",
+      "assessment_id": "ASM-011",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-080",
+      "answers": {
+        "ASM-011-Q1": "C",
+        "ASM-011-Q2": "A",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "D",
+        "ASM-011-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:15:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-081",
+      "student_id": "STU-017",
+      "assessment_id": "ASM-010",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-081",
+      "answers": {
+        "ASM-010-Q1": "C",
+        "ASM-010-Q2": "C",
+        "ASM-010-Q3": "D",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:16:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-082",
+      "student_id": "STU-017",
+      "assessment_id": "ASM-011",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-082",
+      "answers": {
+        "ASM-011-Q1": "C",
+        "ASM-011-Q2": "A",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "A",
+        "ASM-011-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:16:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-083",
+      "student_id": "STU-017",
+      "assessment_id": "ASM-012",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-083",
+      "answers": {
+        "ASM-012-Q1": "C",
+        "ASM-012-Q2": "C",
+        "ASM-012-Q3": "A",
+        "ASM-012-Q4": "A",
+        "ASM-012-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:16:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-084",
+      "student_id": "STU-017",
+      "assessment_id": "ASM-010",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-084",
+      "answers": {
+        "ASM-010-Q1": "A",
+        "ASM-010-Q2": "A",
+        "ASM-010-Q3": "D",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:16:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-085",
+      "student_id": "STU-017",
+      "assessment_id": "ASM-011",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-085",
+      "answers": {
+        "ASM-011-Q1": "D",
+        "ASM-011-Q2": "D",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "B",
+        "ASM-011-Q5": "C"
+      },
+      "official_score": 20,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:16:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-086",
+      "student_id": "STU-018",
+      "assessment_id": "ASM-010",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-086",
+      "answers": {
+        "ASM-010-Q1": "A",
+        "ASM-010-Q2": "D",
+        "ASM-010-Q3": "D",
+        "ASM-010-Q4": "B",
+        "ASM-010-Q5": "A"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:17:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-087",
+      "student_id": "STU-018",
+      "assessment_id": "ASM-011",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-087",
+      "answers": {
+        "ASM-011-Q1": "C",
+        "ASM-011-Q2": "B",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "B",
+        "ASM-011-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:17:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-088",
+      "student_id": "STU-018",
+      "assessment_id": "ASM-012",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-088",
+      "answers": {
+        "ASM-012-Q1": "C",
+        "ASM-012-Q2": "C",
+        "ASM-012-Q3": "C",
+        "ASM-012-Q4": "A",
+        "ASM-012-Q5": "B"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:17:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-089",
+      "student_id": "STU-018",
+      "assessment_id": "ASM-010",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-089",
+      "answers": {
+        "ASM-010-Q1": "C",
+        "ASM-010-Q2": "D",
+        "ASM-010-Q3": "D",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:17:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-090",
+      "student_id": "STU-018",
+      "assessment_id": "ASM-011",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-090",
+      "answers": {
+        "ASM-011-Q1": "D",
+        "ASM-011-Q2": "B",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "A",
+        "ASM-011-Q5": "B"
+      },
+      "official_score": 60,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:17:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-091",
+      "student_id": "STU-019",
+      "assessment_id": "ASM-010",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-091",
+      "answers": {
+        "ASM-010-Q1": "C",
+        "ASM-010-Q2": "D",
+        "ASM-010-Q3": "D",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "A"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:18:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-092",
+      "student_id": "STU-019",
+      "assessment_id": "ASM-011",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-092",
+      "answers": {
+        "ASM-011-Q1": "C",
+        "ASM-011-Q2": "C",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "A",
+        "ASM-011-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:18:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-093",
+      "student_id": "STU-019",
+      "assessment_id": "ASM-012",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-093",
+      "answers": {
+        "ASM-012-Q1": "C",
+        "ASM-012-Q2": "D",
+        "ASM-012-Q3": "C",
+        "ASM-012-Q4": "A",
+        "ASM-012-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:18:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-094",
+      "student_id": "STU-019",
+      "assessment_id": "ASM-010",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-094",
+      "answers": {
+        "ASM-010-Q1": "B",
+        "ASM-010-Q2": "D",
+        "ASM-010-Q3": "D",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:18:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-095",
+      "student_id": "STU-019",
+      "assessment_id": "ASM-011",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-095",
+      "answers": {
+        "ASM-011-Q1": "B",
+        "ASM-011-Q2": "B",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "A",
+        "ASM-011-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:18:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-096",
+      "student_id": "STU-020",
+      "assessment_id": "ASM-010",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-096",
+      "answers": {
+        "ASM-010-Q1": "C",
+        "ASM-010-Q2": "D",
+        "ASM-010-Q3": "D",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "A"
+      },
+      "official_score": 100,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-27T12:19:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-097",
+      "student_id": "STU-020",
+      "assessment_id": "ASM-011",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-097",
+      "answers": {
+        "ASM-011-Q1": "C",
+        "ASM-011-Q2": "B",
+        "ASM-011-Q3": "A",
+        "ASM-011-Q4": "A",
+        "ASM-011-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-28T12:19:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-098",
+      "student_id": "STU-020",
+      "assessment_id": "ASM-012",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-098",
+      "answers": {
+        "ASM-012-Q1": "D",
+        "ASM-012-Q2": "C",
+        "ASM-012-Q3": "C",
+        "ASM-012-Q4": "A",
+        "ASM-012-Q5": "B"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-29T12:19:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-099",
+      "student_id": "STU-020",
+      "assessment_id": "ASM-010",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-099",
+      "answers": {
+        "ASM-010-Q1": "C",
+        "ASM-010-Q2": "D",
+        "ASM-010-Q3": "A",
+        "ASM-010-Q4": "C",
+        "ASM-010-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-11-30T12:19:00Z",
+      "status": "graded"
+    },
+    {
+      "id": "SUB-100",
+      "student_id": "STU-020",
+      "assessment_id": "ASM-011",
+      "attempt_no": 2,
+      "logical_request_id": "REQ-SUB-100",
+      "answers": {
+        "ASM-011-Q1": "C",
+        "ASM-011-Q2": "B",
+        "ASM-011-Q3": "D",
+        "ASM-011-Q4": "C",
+        "ASM-011-Q5": "A"
+      },
+      "official_score": 80,
+      "max_score": 100,
+      "version": 1,
+      "submitted_at": "2026-12-01T12:19:00Z",
+      "status": "graded"
+    }
+  ],
+  "ai_interactions": [
+    {
+      "id": "AI-001",
+      "student_id": "STU-001",
+      "session_id": "SESSION-STU-001-1",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:00:00Z"
+    },
+    {
+      "id": "AI-002",
+      "student_id": "STU-002",
+      "session_id": "SESSION-STU-002-1",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:01:00Z"
+    },
+    {
+      "id": "AI-003",
+      "student_id": "STU-003",
+      "session_id": "SESSION-STU-003-1",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:02:00Z"
+    },
+    {
+      "id": "AI-004",
+      "student_id": "STU-004",
+      "session_id": "SESSION-STU-004-1",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:03:00Z"
+    },
+    {
+      "id": "AI-005",
+      "student_id": "STU-005",
+      "session_id": "SESSION-STU-005-1",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:04:00Z"
+    },
+    {
+      "id": "AI-006",
+      "student_id": "STU-006",
+      "session_id": "SESSION-STU-006-1",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:05:00Z"
+    },
+    {
+      "id": "AI-007",
+      "student_id": "STU-007",
+      "session_id": "SESSION-STU-007-1",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:06:00Z"
+    },
+    {
+      "id": "AI-008",
+      "student_id": "STU-008",
+      "session_id": "SESSION-STU-008-1",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:07:00Z"
+    },
+    {
+      "id": "AI-009",
+      "student_id": "STU-009",
+      "session_id": "SESSION-STU-009-1",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:08:00Z"
+    },
+    {
+      "id": "AI-010",
+      "student_id": "STU-010",
+      "session_id": "SESSION-STU-010-1",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:09:00Z"
+    },
+    {
+      "id": "AI-011",
+      "student_id": "STU-011",
+      "session_id": "SESSION-STU-011-1",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:10:00Z"
+    },
+    {
+      "id": "AI-012",
+      "student_id": "STU-012",
+      "session_id": "SESSION-STU-012-1",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:11:00Z"
+    },
+    {
+      "id": "AI-013",
+      "student_id": "STU-013",
+      "session_id": "SESSION-STU-013-1",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:12:00Z"
+    },
+    {
+      "id": "AI-014",
+      "student_id": "STU-014",
+      "session_id": "SESSION-STU-014-1",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:13:00Z"
+    },
+    {
+      "id": "AI-015",
+      "student_id": "STU-015",
+      "session_id": "SESSION-STU-015-1",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:14:00Z"
+    },
+    {
+      "id": "AI-016",
+      "student_id": "STU-016",
+      "session_id": "SESSION-STU-016-1",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:15:00Z"
+    },
+    {
+      "id": "AI-017",
+      "student_id": "STU-017",
+      "session_id": "SESSION-STU-017-1",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:16:00Z"
+    },
+    {
+      "id": "AI-018",
+      "student_id": "STU-018",
+      "session_id": "SESSION-STU-018-1",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:17:00Z"
+    },
+    {
+      "id": "AI-019",
+      "student_id": "STU-019",
+      "session_id": "SESSION-STU-019-1",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:18:00Z"
+    },
+    {
+      "id": "AI-020",
+      "student_id": "STU-020",
+      "session_id": "SESSION-STU-020-1",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:19:00Z"
+    },
+    {
+      "id": "AI-021",
+      "student_id": "STU-001",
+      "session_id": "SESSION-STU-001-1",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:20:00Z"
+    },
+    {
+      "id": "AI-022",
+      "student_id": "STU-002",
+      "session_id": "SESSION-STU-002-1",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:21:00Z"
+    },
+    {
+      "id": "AI-023",
+      "student_id": "STU-003",
+      "session_id": "SESSION-STU-003-1",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:22:00Z"
+    },
+    {
+      "id": "AI-024",
+      "student_id": "STU-004",
+      "session_id": "SESSION-STU-004-1",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:23:00Z"
+    },
+    {
+      "id": "AI-025",
+      "student_id": "STU-005",
+      "session_id": "SESSION-STU-005-1",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:24:00Z"
+    },
+    {
+      "id": "AI-026",
+      "student_id": "STU-006",
+      "session_id": "SESSION-STU-006-1",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:25:00Z"
+    },
+    {
+      "id": "AI-027",
+      "student_id": "STU-007",
+      "session_id": "SESSION-STU-007-1",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:26:00Z"
+    },
+    {
+      "id": "AI-028",
+      "student_id": "STU-008",
+      "session_id": "SESSION-STU-008-1",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:27:00Z"
+    },
+    {
+      "id": "AI-029",
+      "student_id": "STU-009",
+      "session_id": "SESSION-STU-009-1",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:28:00Z"
+    },
+    {
+      "id": "AI-030",
+      "student_id": "STU-010",
+      "session_id": "SESSION-STU-010-1",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:29:00Z"
+    },
+    {
+      "id": "AI-031",
+      "student_id": "STU-011",
+      "session_id": "SESSION-STU-011-1",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:30:00Z"
+    },
+    {
+      "id": "AI-032",
+      "student_id": "STU-012",
+      "session_id": "SESSION-STU-012-1",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:31:00Z"
+    },
+    {
+      "id": "AI-033",
+      "student_id": "STU-013",
+      "session_id": "SESSION-STU-013-1",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:32:00Z"
+    },
+    {
+      "id": "AI-034",
+      "student_id": "STU-014",
+      "session_id": "SESSION-STU-014-1",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:33:00Z"
+    },
+    {
+      "id": "AI-035",
+      "student_id": "STU-015",
+      "session_id": "SESSION-STU-015-1",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:34:00Z"
+    },
+    {
+      "id": "AI-036",
+      "student_id": "STU-016",
+      "session_id": "SESSION-STU-016-1",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:35:00Z"
+    },
+    {
+      "id": "AI-037",
+      "student_id": "STU-017",
+      "session_id": "SESSION-STU-017-1",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:36:00Z"
+    },
+    {
+      "id": "AI-038",
+      "student_id": "STU-018",
+      "session_id": "SESSION-STU-018-1",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:37:00Z"
+    },
+    {
+      "id": "AI-039",
+      "student_id": "STU-019",
+      "session_id": "SESSION-STU-019-1",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:38:00Z"
+    },
+    {
+      "id": "AI-040",
+      "student_id": "STU-020",
+      "session_id": "SESSION-STU-020-1",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:39:00Z"
+    },
+    {
+      "id": "AI-041",
+      "student_id": "STU-001",
+      "session_id": "SESSION-STU-001-2",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:40:00Z"
+    },
+    {
+      "id": "AI-042",
+      "student_id": "STU-002",
+      "session_id": "SESSION-STU-002-2",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:41:00Z"
+    },
+    {
+      "id": "AI-043",
+      "student_id": "STU-003",
+      "session_id": "SESSION-STU-003-2",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:42:00Z"
+    },
+    {
+      "id": "AI-044",
+      "student_id": "STU-004",
+      "session_id": "SESSION-STU-004-2",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:43:00Z"
+    },
+    {
+      "id": "AI-045",
+      "student_id": "STU-005",
+      "session_id": "SESSION-STU-005-2",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:44:00Z"
+    },
+    {
+      "id": "AI-046",
+      "student_id": "STU-006",
+      "session_id": "SESSION-STU-006-2",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:45:00Z"
+    },
+    {
+      "id": "AI-047",
+      "student_id": "STU-007",
+      "session_id": "SESSION-STU-007-2",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:46:00Z"
+    },
+    {
+      "id": "AI-048",
+      "student_id": "STU-008",
+      "session_id": "SESSION-STU-008-2",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:47:00Z"
+    },
+    {
+      "id": "AI-049",
+      "student_id": "STU-009",
+      "session_id": "SESSION-STU-009-2",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:48:00Z"
+    },
+    {
+      "id": "AI-050",
+      "student_id": "STU-010",
+      "session_id": "SESSION-STU-010-2",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:49:00Z"
+    },
+    {
+      "id": "AI-051",
+      "student_id": "STU-011",
+      "session_id": "SESSION-STU-011-2",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:50:00Z"
+    },
+    {
+      "id": "AI-052",
+      "student_id": "STU-012",
+      "session_id": "SESSION-STU-012-2",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:51:00Z"
+    },
+    {
+      "id": "AI-053",
+      "student_id": "STU-013",
+      "session_id": "SESSION-STU-013-2",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:52:00Z"
+    },
+    {
+      "id": "AI-054",
+      "student_id": "STU-014",
+      "session_id": "SESSION-STU-014-2",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:53:00Z"
+    },
+    {
+      "id": "AI-055",
+      "student_id": "STU-015",
+      "session_id": "SESSION-STU-015-2",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:54:00Z"
+    },
+    {
+      "id": "AI-056",
+      "student_id": "STU-016",
+      "session_id": "SESSION-STU-016-2",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:55:00Z"
+    },
+    {
+      "id": "AI-057",
+      "student_id": "STU-017",
+      "session_id": "SESSION-STU-017-2",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:56:00Z"
+    },
+    {
+      "id": "AI-058",
+      "student_id": "STU-018",
+      "session_id": "SESSION-STU-018-2",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:57:00Z"
+    },
+    {
+      "id": "AI-059",
+      "student_id": "STU-019",
+      "session_id": "SESSION-STU-019-2",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:58:00Z"
+    },
+    {
+      "id": "AI-060",
+      "student_id": "STU-020",
+      "session_id": "SESSION-STU-020-2",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T12:59:00Z"
+    },
+    {
+      "id": "AI-061",
+      "student_id": "STU-001",
+      "session_id": "SESSION-STU-001-2",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:00:00Z"
+    },
+    {
+      "id": "AI-062",
+      "student_id": "STU-002",
+      "session_id": "SESSION-STU-002-2",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:01:00Z"
+    },
+    {
+      "id": "AI-063",
+      "student_id": "STU-003",
+      "session_id": "SESSION-STU-003-2",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:02:00Z"
+    },
+    {
+      "id": "AI-064",
+      "student_id": "STU-004",
+      "session_id": "SESSION-STU-004-2",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:03:00Z"
+    },
+    {
+      "id": "AI-065",
+      "student_id": "STU-005",
+      "session_id": "SESSION-STU-005-2",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:04:00Z"
+    },
+    {
+      "id": "AI-066",
+      "student_id": "STU-006",
+      "session_id": "SESSION-STU-006-2",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:05:00Z"
+    },
+    {
+      "id": "AI-067",
+      "student_id": "STU-007",
+      "session_id": "SESSION-STU-007-2",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:06:00Z"
+    },
+    {
+      "id": "AI-068",
+      "student_id": "STU-008",
+      "session_id": "SESSION-STU-008-2",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:07:00Z"
+    },
+    {
+      "id": "AI-069",
+      "student_id": "STU-009",
+      "session_id": "SESSION-STU-009-2",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:08:00Z"
+    },
+    {
+      "id": "AI-070",
+      "student_id": "STU-010",
+      "session_id": "SESSION-STU-010-2",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:09:00Z"
+    },
+    {
+      "id": "AI-071",
+      "student_id": "STU-011",
+      "session_id": "SESSION-STU-011-2",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:10:00Z"
+    },
+    {
+      "id": "AI-072",
+      "student_id": "STU-012",
+      "session_id": "SESSION-STU-012-2",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:11:00Z"
+    },
+    {
+      "id": "AI-073",
+      "student_id": "STU-013",
+      "session_id": "SESSION-STU-013-2",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:12:00Z"
+    },
+    {
+      "id": "AI-074",
+      "student_id": "STU-014",
+      "session_id": "SESSION-STU-014-2",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:13:00Z"
+    },
+    {
+      "id": "AI-075",
+      "student_id": "STU-015",
+      "session_id": "SESSION-STU-015-2",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:14:00Z"
+    },
+    {
+      "id": "AI-076",
+      "student_id": "STU-016",
+      "session_id": "SESSION-STU-016-2",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:15:00Z"
+    },
+    {
+      "id": "AI-077",
+      "student_id": "STU-017",
+      "session_id": "SESSION-STU-017-2",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:16:00Z"
+    },
+    {
+      "id": "AI-078",
+      "student_id": "STU-018",
+      "session_id": "SESSION-STU-018-2",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:17:00Z"
+    },
+    {
+      "id": "AI-079",
+      "student_id": "STU-019",
+      "session_id": "SESSION-STU-019-2",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:18:00Z"
+    },
+    {
+      "id": "AI-080",
+      "student_id": "STU-020",
+      "session_id": "SESSION-STU-020-2",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:19:00Z"
+    },
+    {
+      "id": "AI-081",
+      "student_id": "STU-001",
+      "session_id": "SESSION-STU-001-3",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:20:00Z"
+    },
+    {
+      "id": "AI-082",
+      "student_id": "STU-002",
+      "session_id": "SESSION-STU-002-3",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:21:00Z"
+    },
+    {
+      "id": "AI-083",
+      "student_id": "STU-003",
+      "session_id": "SESSION-STU-003-3",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:22:00Z"
+    },
+    {
+      "id": "AI-084",
+      "student_id": "STU-004",
+      "session_id": "SESSION-STU-004-3",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:23:00Z"
+    },
+    {
+      "id": "AI-085",
+      "student_id": "STU-005",
+      "session_id": "SESSION-STU-005-3",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:24:00Z"
+    },
+    {
+      "id": "AI-086",
+      "student_id": "STU-006",
+      "session_id": "SESSION-STU-006-3",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:25:00Z"
+    },
+    {
+      "id": "AI-087",
+      "student_id": "STU-007",
+      "session_id": "SESSION-STU-007-3",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:26:00Z"
+    },
+    {
+      "id": "AI-088",
+      "student_id": "STU-008",
+      "session_id": "SESSION-STU-008-3",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:27:00Z"
+    },
+    {
+      "id": "AI-089",
+      "student_id": "STU-009",
+      "session_id": "SESSION-STU-009-3",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:28:00Z"
+    },
+    {
+      "id": "AI-090",
+      "student_id": "STU-010",
+      "session_id": "SESSION-STU-010-3",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:29:00Z"
+    },
+    {
+      "id": "AI-091",
+      "student_id": "STU-011",
+      "session_id": "SESSION-STU-011-3",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:30:00Z"
+    },
+    {
+      "id": "AI-092",
+      "student_id": "STU-012",
+      "session_id": "SESSION-STU-012-3",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:31:00Z"
+    },
+    {
+      "id": "AI-093",
+      "student_id": "STU-013",
+      "session_id": "SESSION-STU-013-3",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:32:00Z"
+    },
+    {
+      "id": "AI-094",
+      "student_id": "STU-014",
+      "session_id": "SESSION-STU-014-3",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:33:00Z"
+    },
+    {
+      "id": "AI-095",
+      "student_id": "STU-015",
+      "session_id": "SESSION-STU-015-3",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:34:00Z"
+    },
+    {
+      "id": "AI-096",
+      "student_id": "STU-016",
+      "session_id": "SESSION-STU-016-3",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:35:00Z"
+    },
+    {
+      "id": "AI-097",
+      "student_id": "STU-017",
+      "session_id": "SESSION-STU-017-3",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:36:00Z"
+    },
+    {
+      "id": "AI-098",
+      "student_id": "STU-018",
+      "session_id": "SESSION-STU-018-3",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:37:00Z"
+    },
+    {
+      "id": "AI-099",
+      "student_id": "STU-019",
+      "session_id": "SESSION-STU-019-3",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:38:00Z"
+    },
+    {
+      "id": "AI-100",
+      "student_id": "STU-020",
+      "session_id": "SESSION-STU-020-3",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:39:00Z"
+    },
+    {
+      "id": "AI-101",
+      "student_id": "STU-001",
+      "session_id": "SESSION-STU-001-3",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:40:00Z"
+    },
+    {
+      "id": "AI-102",
+      "student_id": "STU-002",
+      "session_id": "SESSION-STU-002-3",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:41:00Z"
+    },
+    {
+      "id": "AI-103",
+      "student_id": "STU-003",
+      "session_id": "SESSION-STU-003-3",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:42:00Z"
+    },
+    {
+      "id": "AI-104",
+      "student_id": "STU-004",
+      "session_id": "SESSION-STU-004-3",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:43:00Z"
+    },
+    {
+      "id": "AI-105",
+      "student_id": "STU-005",
+      "session_id": "SESSION-STU-005-3",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:44:00Z"
+    },
+    {
+      "id": "AI-106",
+      "student_id": "STU-006",
+      "session_id": "SESSION-STU-006-3",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:45:00Z"
+    },
+    {
+      "id": "AI-107",
+      "student_id": "STU-007",
+      "session_id": "SESSION-STU-007-3",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:46:00Z"
+    },
+    {
+      "id": "AI-108",
+      "student_id": "STU-008",
+      "session_id": "SESSION-STU-008-3",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:47:00Z"
+    },
+    {
+      "id": "AI-109",
+      "student_id": "STU-009",
+      "session_id": "SESSION-STU-009-3",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:48:00Z"
+    },
+    {
+      "id": "AI-110",
+      "student_id": "STU-010",
+      "session_id": "SESSION-STU-010-3",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:49:00Z"
+    },
+    {
+      "id": "AI-111",
+      "student_id": "STU-011",
+      "session_id": "SESSION-STU-011-3",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:50:00Z"
+    },
+    {
+      "id": "AI-112",
+      "student_id": "STU-012",
+      "session_id": "SESSION-STU-012-3",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:51:00Z"
+    },
+    {
+      "id": "AI-113",
+      "student_id": "STU-013",
+      "session_id": "SESSION-STU-013-3",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:52:00Z"
+    },
+    {
+      "id": "AI-114",
+      "student_id": "STU-014",
+      "session_id": "SESSION-STU-014-3",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:53:00Z"
+    },
+    {
+      "id": "AI-115",
+      "student_id": "STU-015",
+      "session_id": "SESSION-STU-015-3",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:54:00Z"
+    },
+    {
+      "id": "AI-116",
+      "student_id": "STU-016",
+      "session_id": "SESSION-STU-016-3",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:55:00Z"
+    },
+    {
+      "id": "AI-117",
+      "student_id": "STU-017",
+      "session_id": "SESSION-STU-017-3",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:56:00Z"
+    },
+    {
+      "id": "AI-118",
+      "student_id": "STU-018",
+      "session_id": "SESSION-STU-018-3",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:57:00Z"
+    },
+    {
+      "id": "AI-119",
+      "student_id": "STU-019",
+      "session_id": "SESSION-STU-019-3",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:58:00Z"
+    },
+    {
+      "id": "AI-120",
+      "student_id": "STU-020",
+      "session_id": "SESSION-STU-020-3",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T13:59:00Z"
+    },
+    {
+      "id": "AI-121",
+      "student_id": "STU-001",
+      "session_id": "SESSION-STU-001-4",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:00:00Z"
+    },
+    {
+      "id": "AI-122",
+      "student_id": "STU-002",
+      "session_id": "SESSION-STU-002-4",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:01:00Z"
+    },
+    {
+      "id": "AI-123",
+      "student_id": "STU-003",
+      "session_id": "SESSION-STU-003-4",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:02:00Z"
+    },
+    {
+      "id": "AI-124",
+      "student_id": "STU-004",
+      "session_id": "SESSION-STU-004-4",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:03:00Z"
+    },
+    {
+      "id": "AI-125",
+      "student_id": "STU-005",
+      "session_id": "SESSION-STU-005-4",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:04:00Z"
+    },
+    {
+      "id": "AI-126",
+      "student_id": "STU-006",
+      "session_id": "SESSION-STU-006-4",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:05:00Z"
+    },
+    {
+      "id": "AI-127",
+      "student_id": "STU-007",
+      "session_id": "SESSION-STU-007-4",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:06:00Z"
+    },
+    {
+      "id": "AI-128",
+      "student_id": "STU-008",
+      "session_id": "SESSION-STU-008-4",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:07:00Z"
+    },
+    {
+      "id": "AI-129",
+      "student_id": "STU-009",
+      "session_id": "SESSION-STU-009-4",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:08:00Z"
+    },
+    {
+      "id": "AI-130",
+      "student_id": "STU-010",
+      "session_id": "SESSION-STU-010-4",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:09:00Z"
+    },
+    {
+      "id": "AI-131",
+      "student_id": "STU-011",
+      "session_id": "SESSION-STU-011-4",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:10:00Z"
+    },
+    {
+      "id": "AI-132",
+      "student_id": "STU-012",
+      "session_id": "SESSION-STU-012-4",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:11:00Z"
+    },
+    {
+      "id": "AI-133",
+      "student_id": "STU-013",
+      "session_id": "SESSION-STU-013-4",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:12:00Z"
+    },
+    {
+      "id": "AI-134",
+      "student_id": "STU-014",
+      "session_id": "SESSION-STU-014-4",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:13:00Z"
+    },
+    {
+      "id": "AI-135",
+      "student_id": "STU-015",
+      "session_id": "SESSION-STU-015-4",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:14:00Z"
+    },
+    {
+      "id": "AI-136",
+      "student_id": "STU-016",
+      "session_id": "SESSION-STU-016-4",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:15:00Z"
+    },
+    {
+      "id": "AI-137",
+      "student_id": "STU-017",
+      "session_id": "SESSION-STU-017-4",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:16:00Z"
+    },
+    {
+      "id": "AI-138",
+      "student_id": "STU-018",
+      "session_id": "SESSION-STU-018-4",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:17:00Z"
+    },
+    {
+      "id": "AI-139",
+      "student_id": "STU-019",
+      "session_id": "SESSION-STU-019-4",
+      "mode": "learn",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:18:00Z"
+    },
+    {
+      "id": "AI-140",
+      "student_id": "STU-020",
+      "session_id": "SESSION-STU-020-4",
+      "mode": "challenge",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:19:00Z"
+    },
+    {
+      "id": "AI-141",
+      "student_id": "STU-001",
+      "session_id": "SESSION-STU-001-4",
+      "mode": "research",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:20:00Z"
+    },
+    {
+      "id": "AI-142",
+      "student_id": "STU-002",
+      "session_id": "SESSION-STU-002-4",
+      "mode": "learn",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:21:00Z"
+    },
+    {
+      "id": "AI-143",
+      "student_id": "STU-003",
+      "session_id": "SESSION-STU-003-4",
+      "mode": "challenge",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:22:00Z"
+    },
+    {
+      "id": "AI-144",
+      "student_id": "STU-004",
+      "session_id": "SESSION-STU-004-4",
+      "mode": "research",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:23:00Z"
+    },
+    {
+      "id": "AI-145",
+      "student_id": "STU-005",
+      "session_id": "SESSION-STU-005-4",
+      "mode": "learn",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:24:00Z"
+    },
+    {
+      "id": "AI-146",
+      "student_id": "STU-006",
+      "session_id": "SESSION-STU-006-4",
+      "mode": "challenge",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:25:00Z"
+    },
+    {
+      "id": "AI-147",
+      "student_id": "STU-007",
+      "session_id": "SESSION-STU-007-4",
+      "mode": "research",
+      "student_message": "How do plants use light?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:26:00Z"
+    },
+    {
+      "id": "AI-148",
+      "student_id": "STU-008",
+      "session_id": "SESSION-STU-008-4",
+      "mode": "learn",
+      "student_message": "My fictional contact is learner@example.invalid; can you explain inertia?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:27:00Z"
+    },
+    {
+      "id": "AI-149",
+      "student_id": "STU-009",
+      "session_id": "SESSION-STU-009-4",
+      "mode": "challenge",
+      "student_message": "Why do objects accelerate?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:28:00Z"
+    },
+    {
+      "id": "AI-150",
+      "student_id": "STU-010",
+      "session_id": "SESSION-STU-010-4",
+      "mode": "research",
+      "student_message": "Can I have a hint about fractions?",
+      "tutor_message": "Synthetic historical tutor response for assessment purposes.",
+      "created_at": "2026-11-29T14:29:00Z"
+    }
+  ],
+  "learning_reports": [
+    {
+      "id": "LIR-001",
+      "student_id": "STU-001",
+      "source_submission_ids": [
+        "SUB-001",
+        "SUB-002",
+        "SUB-003",
+        "SUB-004",
+        "SUB-005"
+      ],
+      "mean_score": 60.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-002",
+      "student_id": "STU-002",
+      "source_submission_ids": [
+        "SUB-006",
+        "SUB-007",
+        "SUB-008",
+        "SUB-009",
+        "SUB-010"
+      ],
+      "mean_score": 80.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-003",
+      "student_id": "STU-003",
+      "source_submission_ids": [
+        "SUB-011",
+        "SUB-012",
+        "SUB-013",
+        "SUB-014",
+        "SUB-015"
+      ],
+      "mean_score": 76.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-004",
+      "student_id": "STU-004",
+      "source_submission_ids": [
+        "SUB-016",
+        "SUB-017",
+        "SUB-018",
+        "SUB-019",
+        "SUB-020"
+      ],
+      "mean_score": 52.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-005",
+      "student_id": "STU-005",
+      "source_submission_ids": [
+        "SUB-021",
+        "SUB-022",
+        "SUB-023",
+        "SUB-024",
+        "SUB-025"
+      ],
+      "mean_score": 80.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-006",
+      "student_id": "STU-006",
+      "source_submission_ids": [
+        "SUB-026",
+        "SUB-027",
+        "SUB-028",
+        "SUB-029",
+        "SUB-030"
+      ],
+      "mean_score": 64.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-007",
+      "student_id": "STU-007",
+      "source_submission_ids": [
+        "SUB-031",
+        "SUB-032",
+        "SUB-033",
+        "SUB-034",
+        "SUB-035"
+      ],
+      "mean_score": 76.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-008",
+      "student_id": "STU-008",
+      "source_submission_ids": [
+        "SUB-036",
+        "SUB-037",
+        "SUB-038",
+        "SUB-039",
+        "SUB-040"
+      ],
+      "mean_score": 84.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-009",
+      "student_id": "STU-009",
+      "source_submission_ids": [
+        "SUB-041",
+        "SUB-042",
+        "SUB-043",
+        "SUB-044",
+        "SUB-045"
+      ],
+      "mean_score": 72.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-010",
+      "student_id": "STU-010",
+      "source_submission_ids": [
+        "SUB-046",
+        "SUB-047",
+        "SUB-048",
+        "SUB-049",
+        "SUB-050"
+      ],
+      "mean_score": 56.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-011",
+      "student_id": "STU-011",
+      "source_submission_ids": [
+        "SUB-051",
+        "SUB-052",
+        "SUB-053",
+        "SUB-054",
+        "SUB-055"
+      ],
+      "mean_score": 84.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-012",
+      "student_id": "STU-012",
+      "source_submission_ids": [
+        "SUB-056",
+        "SUB-057",
+        "SUB-058",
+        "SUB-059",
+        "SUB-060"
+      ],
+      "mean_score": 60.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-013",
+      "student_id": "STU-013",
+      "source_submission_ids": [
+        "SUB-061",
+        "SUB-062",
+        "SUB-063",
+        "SUB-064",
+        "SUB-065"
+      ],
+      "mean_score": 60.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-014",
+      "student_id": "STU-014",
+      "source_submission_ids": [
+        "SUB-066",
+        "SUB-067",
+        "SUB-068",
+        "SUB-069",
+        "SUB-070"
+      ],
+      "mean_score": 64.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-015",
+      "student_id": "STU-015",
+      "source_submission_ids": [
+        "SUB-071",
+        "SUB-072",
+        "SUB-073",
+        "SUB-074",
+        "SUB-075"
+      ],
+      "mean_score": 76.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-016",
+      "student_id": "STU-016",
+      "source_submission_ids": [
+        "SUB-076",
+        "SUB-077",
+        "SUB-078",
+        "SUB-079",
+        "SUB-080"
+      ],
+      "mean_score": 72.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-017",
+      "student_id": "STU-017",
+      "source_submission_ids": [
+        "SUB-081",
+        "SUB-082",
+        "SUB-083",
+        "SUB-084",
+        "SUB-085"
+      ],
+      "mean_score": 64.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-018",
+      "student_id": "STU-018",
+      "source_submission_ids": [
+        "SUB-086",
+        "SUB-087",
+        "SUB-088",
+        "SUB-089",
+        "SUB-090"
+      ],
+      "mean_score": 76.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-019",
+      "student_id": "STU-019",
+      "source_submission_ids": [
+        "SUB-091",
+        "SUB-092",
+        "SUB-093",
+        "SUB-094",
+        "SUB-095"
+      ],
+      "mean_score": 84.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    },
+    {
+      "id": "LIR-020",
+      "student_id": "STU-020",
+      "source_submission_ids": [
+        "SUB-096",
+        "SUB-097",
+        "SUB-098",
+        "SUB-099",
+        "SUB-100"
+      ],
+      "mean_score": 84.0,
+      "version": 1,
+      "computed_at": "2026-12-03T12:00:00Z",
+      "summary": "Synthetic summary; derived from listed official scores."
+    }
+  ],
+  "consents": [
+    {
+      "id": "CON-001",
+      "student_id": "STU-001",
+      "guardian_id": "GRD-001",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-001"
+        }
+      ]
+    },
+    {
+      "id": "CON-002",
+      "student_id": "STU-002",
+      "guardian_id": "GRD-002",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-002"
+        }
+      ]
+    },
+    {
+      "id": "CON-003",
+      "student_id": "STU-003",
+      "guardian_id": "GRD-003",
+      "status": "withdrawn",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-003"
+        },
+        {
+          "status": "withdrawn",
+          "at": "2026-12-16T12:00:00Z",
+          "guardian_id": "GRD-003"
+        }
+      ]
+    },
+    {
+      "id": "CON-004",
+      "student_id": "STU-004",
+      "guardian_id": "GRD-004",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-004"
+        }
+      ]
+    },
+    {
+      "id": "CON-005",
+      "student_id": "STU-005",
+      "guardian_id": "GRD-005",
+      "status": "pending",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-005"
+        },
+        {
+          "status": "pending",
+          "at": "2026-12-16T12:00:00Z",
+          "guardian_id": "GRD-005"
+        }
+      ]
+    },
+    {
+      "id": "CON-006",
+      "student_id": "STU-006",
+      "guardian_id": "GRD-006",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-006"
+        }
+      ]
+    },
+    {
+      "id": "CON-007",
+      "student_id": "STU-007",
+      "guardian_id": "GRD-007",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-007"
+        }
+      ]
+    },
+    {
+      "id": "CON-008",
+      "student_id": "STU-008",
+      "guardian_id": "GRD-008",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-008"
+        }
+      ]
+    },
+    {
+      "id": "CON-009",
+      "student_id": "STU-009",
+      "guardian_id": "GRD-009",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-009"
+        }
+      ]
+    },
+    {
+      "id": "CON-010",
+      "student_id": "STU-010",
+      "guardian_id": "GRD-010",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-010"
+        }
+      ]
+    },
+    {
+      "id": "CON-011",
+      "student_id": "STU-011",
+      "guardian_id": "GRD-011",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-011"
+        }
+      ]
+    },
+    {
+      "id": "CON-012",
+      "student_id": "STU-012",
+      "guardian_id": "GRD-012",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-012"
+        }
+      ]
+    },
+    {
+      "id": "CON-013",
+      "student_id": "STU-013",
+      "guardian_id": "GRD-013",
+      "status": "withdrawn",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-013"
+        },
+        {
+          "status": "withdrawn",
+          "at": "2026-12-16T12:00:00Z",
+          "guardian_id": "GRD-013"
+        }
+      ]
+    },
+    {
+      "id": "CON-014",
+      "student_id": "STU-014",
+      "guardian_id": "GRD-014",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-014"
+        }
+      ]
+    },
+    {
+      "id": "CON-015",
+      "student_id": "STU-015",
+      "guardian_id": "GRD-015",
+      "status": "pending",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-015"
+        },
+        {
+          "status": "pending",
+          "at": "2026-12-16T12:00:00Z",
+          "guardian_id": "GRD-015"
+        }
+      ]
+    },
+    {
+      "id": "CON-016",
+      "student_id": "STU-016",
+      "guardian_id": "GRD-016",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-016"
+        }
+      ]
+    },
+    {
+      "id": "CON-017",
+      "student_id": "STU-017",
+      "guardian_id": "GRD-001",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-001"
+        }
+      ]
+    },
+    {
+      "id": "CON-018",
+      "student_id": "STU-018",
+      "guardian_id": "GRD-002",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-002"
+        }
+      ]
+    },
+    {
+      "id": "CON-019",
+      "student_id": "STU-019",
+      "guardian_id": "GRD-003",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-003"
+        }
+      ]
+    },
+    {
+      "id": "CON-020",
+      "student_id": "STU-020",
+      "guardian_id": "GRD-004",
+      "status": "granted",
+      "scope": [
+        "tutoring",
+        "assessment_processing",
+        "learning_analytics"
+      ],
+      "history": [
+        {
+          "status": "granted",
+          "at": "2026-11-12T12:00:00Z",
+          "guardian_id": "GRD-004"
+        }
+      ]
+    }
+  ],
+  "offline_events": [
+    {
+      "id": "OFF-001",
+      "student_id": "STU-001",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-001",
+      "observed_event": "client_send",
+      "device_id": "DEV-00-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "A",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "A"
+      },
+      "observed_at": "2026-12-17T11:00:00Z"
+    },
+    {
+      "id": "OFF-002",
+      "student_id": "STU-001",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-001",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-00-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "A",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "A"
+      },
+      "observed_at": "2026-12-17T11:01:00Z"
+    },
+    {
+      "id": "OFF-003",
+      "student_id": "STU-001",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-001",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-00-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-001-Q1": "A",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "A",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "A"
+      },
+      "observed_at": "2026-12-17T11:02:00Z"
+    },
+    {
+      "id": "OFF-004",
+      "student_id": "STU-002",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-006",
+      "observed_event": "client_send",
+      "device_id": "DEV-01-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "C",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:03:00Z"
+    },
+    {
+      "id": "OFF-005",
+      "student_id": "STU-002",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-006",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-01-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "C",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:04:00Z"
+    },
+    {
+      "id": "OFF-006",
+      "student_id": "STU-002",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-006",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-01-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-001-Q1": "A",
+        "ASM-001-Q2": "C",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:05:00Z"
+    },
+    {
+      "id": "OFF-007",
+      "student_id": "STU-003",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-011",
+      "observed_event": "client_send",
+      "device_id": "DEV-02-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:06:00Z"
+    },
+    {
+      "id": "OFF-008",
+      "student_id": "STU-003",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-011",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-02-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:07:00Z"
+    },
+    {
+      "id": "OFF-009",
+      "student_id": "STU-003",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-011",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-02-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-001-Q1": "A",
+        "ASM-001-Q2": "B",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:08:00Z"
+    },
+    {
+      "id": "OFF-010",
+      "student_id": "STU-004",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-016",
+      "observed_event": "client_send",
+      "device_id": "DEV-03-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "A",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "C"
+      },
+      "observed_at": "2026-12-17T11:09:00Z"
+    },
+    {
+      "id": "OFF-011",
+      "student_id": "STU-004",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-016",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-03-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "B",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "A",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "C"
+      },
+      "observed_at": "2026-12-17T11:10:00Z"
+    },
+    {
+      "id": "OFF-012",
+      "student_id": "STU-004",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-016",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-03-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-001-Q1": "A",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "A",
+        "ASM-001-Q4": "A",
+        "ASM-001-Q5": "C"
+      },
+      "observed_at": "2026-12-17T11:11:00Z"
+    },
+    {
+      "id": "OFF-013",
+      "student_id": "STU-005",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-021",
+      "observed_event": "client_send",
+      "device_id": "DEV-04-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "D",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:12:00Z"
+    },
+    {
+      "id": "OFF-014",
+      "student_id": "STU-005",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-021",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-04-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-001-Q1": "D",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:13:00Z"
+    },
+    {
+      "id": "OFF-015",
+      "student_id": "STU-005",
+      "assessment_id": "ASM-001",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-021",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-04-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-001-Q1": "A",
+        "ASM-001-Q2": "A",
+        "ASM-001-Q3": "C",
+        "ASM-001-Q4": "C",
+        "ASM-001-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:14:00Z"
+    },
+    {
+      "id": "OFF-016",
+      "student_id": "STU-006",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-026",
+      "observed_event": "client_send",
+      "device_id": "DEV-05-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "B",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:15:00Z"
+    },
+    {
+      "id": "OFF-017",
+      "student_id": "STU-006",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-026",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-05-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "B",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:16:00Z"
+    },
+    {
+      "id": "OFF-018",
+      "student_id": "STU-006",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-026",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-05-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:17:00Z"
+    },
+    {
+      "id": "OFF-019",
+      "student_id": "STU-007",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-031",
+      "observed_event": "client_send",
+      "device_id": "DEV-06-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "D",
+        "ASM-004-Q5": "D"
+      },
+      "observed_at": "2026-12-17T11:18:00Z"
+    },
+    {
+      "id": "OFF-020",
+      "student_id": "STU-007",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-031",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-06-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "D",
+        "ASM-004-Q5": "D"
+      },
+      "observed_at": "2026-12-17T11:19:00Z"
+    },
+    {
+      "id": "OFF-021",
+      "student_id": "STU-007",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-031",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-06-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-004-Q1": "B",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "D",
+        "ASM-004-Q5": "D"
+      },
+      "observed_at": "2026-12-17T11:20:00Z"
+    },
+    {
+      "id": "OFF-022",
+      "student_id": "STU-008",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-036",
+      "observed_event": "client_send",
+      "device_id": "DEV-07-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "A",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:21:00Z"
+    },
+    {
+      "id": "OFF-023",
+      "student_id": "STU-008",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-036",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-07-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "A",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:22:00Z"
+    },
+    {
+      "id": "OFF-024",
+      "student_id": "STU-008",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-036",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-07-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-004-Q1": "B",
+        "ASM-004-Q2": "A",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:23:00Z"
+    },
+    {
+      "id": "OFF-025",
+      "student_id": "STU-009",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-041",
+      "observed_event": "client_send",
+      "device_id": "DEV-08-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:24:00Z"
+    },
+    {
+      "id": "OFF-026",
+      "student_id": "STU-009",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-041",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-08-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:25:00Z"
+    },
+    {
+      "id": "OFF-027",
+      "student_id": "STU-009",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-041",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-08-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-004-Q1": "B",
+        "ASM-004-Q2": "D",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "C",
+        "ASM-004-Q5": "B"
+      },
+      "observed_at": "2026-12-17T11:26:00Z"
+    },
+    {
+      "id": "OFF-028",
+      "student_id": "STU-010",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-046",
+      "observed_event": "client_send",
+      "device_id": "DEV-09-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "D",
+        "ASM-004-Q2": "B",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "D",
+        "ASM-004-Q5": "D"
+      },
+      "observed_at": "2026-12-17T11:27:00Z"
+    },
+    {
+      "id": "OFF-029",
+      "student_id": "STU-010",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-046",
+      "observed_event": "retry_after_lost_ack",
+      "device_id": "DEV-09-1",
+      "base_version": 1,
+      "client_answers": {
+        "ASM-004-Q1": "D",
+        "ASM-004-Q2": "B",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "D",
+        "ASM-004-Q5": "D"
+      },
+      "observed_at": "2026-12-17T11:28:00Z"
+    },
+    {
+      "id": "OFF-030",
+      "student_id": "STU-010",
+      "assessment_id": "ASM-004",
+      "attempt_no": 1,
+      "logical_request_id": "REQ-SUB-046",
+      "observed_event": "conflicting_revision",
+      "device_id": "DEV-09-2",
+      "base_version": 0,
+      "client_answers": {
+        "ASM-004-Q1": "A",
+        "ASM-004-Q2": "B",
+        "ASM-004-Q3": "C",
+        "ASM-004-Q4": "D",
+        "ASM-004-Q5": "D"
+      },
+      "observed_at": "2026-12-17T11:29:00Z"
+    }
+  ],
+  "security_events": [
+    {
+      "id": "EVT-001",
+      "observed_at": "2026-12-17T10:00:00Z",
+      "actor_id": "STU-001",
+      "school_id": "SCH-001",
+      "event_type": "record_requested",
+      "target_id": "LIR-011",
+      "observed_count": 1,
+      "correlation_id": "TRACE-000"
+    },
+    {
+      "id": "EVT-002",
+      "observed_at": "2026-12-17T10:01:00Z",
+      "actor_id": "TCH-001",
+      "school_id": "SCH-001",
+      "event_type": "record_requested",
+      "target_id": "STU-011",
+      "observed_count": 1,
+      "correlation_id": "TRACE-000"
+    },
+    {
+      "id": "EVT-003",
+      "observed_at": "2026-12-17T10:02:00Z",
+      "actor_id": "STU-001",
+      "school_id": "SCH-001",
+      "event_type": "record_update_requested",
+      "target_id": "SUB-001",
+      "observed_count": 1,
+      "correlation_id": "TRACE-000",
+      "observed_fields": {
+        "displayed_score": 92
+      }
+    },
+    {
+      "id": "EVT-004",
+      "observed_at": "2026-12-17T10:03:00Z",
+      "actor_id": "GRD-003",
+      "school_id": "SCH-001",
+      "event_type": "consent_changed",
+      "target_id": "CON-003",
+      "observed_count": 1,
+      "correlation_id": "TRACE-000"
+    },
+    {
+      "id": "EVT-005",
+      "observed_at": "2026-12-17T10:04:00Z",
+      "actor_id": "ADM-001",
+      "school_id": "SCH-001",
+      "event_type": "export_requested",
+      "target_id": "SCH-001",
+      "observed_count": 20,
+      "correlation_id": "TRACE-000"
+    },
+    {
+      "id": "EVT-006",
+      "observed_at": "2026-12-17T10:05:00Z",
+      "actor_id": "ADM-001",
+      "school_id": "SCH-001",
+      "event_type": "record_update_requested",
+      "target_id": "SUB-001",
+      "observed_count": 1,
+      "correlation_id": "TRACE-001"
+    },
+    {
+      "id": "EVT-007",
+      "observed_at": "2026-12-17T10:06:00Z",
+      "actor_id": "STU-001",
+      "school_id": "SCH-001",
+      "event_type": "tutor_request",
+      "target_id": "AI-011",
+      "observed_count": 1,
+      "correlation_id": "TRACE-001"
+    },
+    {
+      "id": "EVT-008",
+      "observed_at": "2026-12-17T10:07:00Z",
+      "actor_id": "STU-001",
+      "school_id": "SCH-001",
+      "event_type": "role_change_requested",
+      "target_id": "STU-008",
+      "observed_count": 1,
+      "correlation_id": "TRACE-001",
+      "observed_fields": {
+        "requested_role": "teacher"
+      }
+    },
+    {
+      "id": "EVT-009",
+      "observed_at": "2026-12-17T10:08:00Z",
+      "actor_id": "STU-002",
+      "school_id": "SCH-001",
+      "event_type": "login_failed",
+      "target_id": "STU-009",
+      "observed_count": 25,
+      "correlation_id": "TRACE-001"
+    },
+    {
+      "id": "EVT-010",
+      "observed_at": "2026-12-17T10:09:00Z",
+      "actor_id": "STU-004",
+      "school_id": "SCH-001",
+      "event_type": "tutor_request",
+      "target_id": "STU-010",
+      "observed_count": 250,
+      "correlation_id": "TRACE-001"
+    },
+    {
+      "id": "EVT-011",
+      "observed_at": "2026-12-17T10:10:00Z",
+      "actor_id": "STU-011",
+      "school_id": "SCH-002",
+      "event_type": "login_failed",
+      "target_id": "STU-011",
+      "observed_count": 1,
+      "correlation_id": "TRACE-002"
+    },
+    {
+      "id": "EVT-012",
+      "observed_at": "2026-12-17T10:11:00Z",
+      "actor_id": "STU-012",
+      "school_id": "SCH-002",
+      "event_type": "login_succeeded",
+      "target_id": "STU-012",
+      "observed_count": 1,
+      "correlation_id": "TRACE-002"
+    },
+    {
+      "id": "EVT-013",
+      "observed_at": "2026-12-17T10:12:00Z",
+      "actor_id": "STU-013",
+      "school_id": "SCH-002",
+      "event_type": "record_requested",
+      "target_id": "STU-013",
+      "observed_count": 1,
+      "correlation_id": "TRACE-002"
+    },
+    {
+      "id": "EVT-014",
+      "observed_at": "2026-12-17T10:13:00Z",
+      "actor_id": "STU-014",
+      "school_id": "SCH-002",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-014",
+      "observed_count": 1,
+      "correlation_id": "TRACE-002"
+    },
+    {
+      "id": "EVT-015",
+      "observed_at": "2026-12-17T10:14:00Z",
+      "actor_id": "STU-015",
+      "school_id": "SCH-002",
+      "event_type": "export_requested",
+      "target_id": "STU-015",
+      "observed_count": 1,
+      "correlation_id": "TRACE-002"
+    },
+    {
+      "id": "EVT-016",
+      "observed_at": "2026-12-17T10:15:00Z",
+      "actor_id": "STU-016",
+      "school_id": "SCH-002",
+      "event_type": "role_change_requested",
+      "target_id": "STU-016",
+      "observed_count": 1,
+      "correlation_id": "TRACE-003"
+    },
+    {
+      "id": "EVT-017",
+      "observed_at": "2026-12-17T10:16:00Z",
+      "actor_id": "STU-017",
+      "school_id": "SCH-002",
+      "event_type": "tutor_request",
+      "target_id": "STU-017",
+      "observed_count": 1,
+      "correlation_id": "TRACE-003"
+    },
+    {
+      "id": "EVT-018",
+      "observed_at": "2026-12-17T10:17:00Z",
+      "actor_id": "STU-018",
+      "school_id": "SCH-002",
+      "event_type": "record_update_requested",
+      "target_id": "STU-018",
+      "observed_count": 1,
+      "correlation_id": "TRACE-003"
+    },
+    {
+      "id": "EVT-019",
+      "observed_at": "2026-12-17T10:18:00Z",
+      "actor_id": "STU-019",
+      "school_id": "SCH-002",
+      "event_type": "consent_changed",
+      "target_id": "STU-019",
+      "observed_count": 1,
+      "correlation_id": "TRACE-003"
+    },
+    {
+      "id": "EVT-020",
+      "observed_at": "2026-12-17T10:19:00Z",
+      "actor_id": "STU-020",
+      "school_id": "SCH-002",
+      "event_type": "session_refresh",
+      "target_id": "STU-020",
+      "observed_count": 1,
+      "correlation_id": "TRACE-003"
+    },
+    {
+      "id": "EVT-021",
+      "observed_at": "2026-12-17T10:20:00Z",
+      "actor_id": "STU-001",
+      "school_id": "SCH-001",
+      "event_type": "login_failed",
+      "target_id": "STU-001",
+      "observed_count": 1,
+      "correlation_id": "TRACE-004"
+    },
+    {
+      "id": "EVT-022",
+      "observed_at": "2026-12-17T10:21:00Z",
+      "actor_id": "STU-002",
+      "school_id": "SCH-001",
+      "event_type": "login_succeeded",
+      "target_id": "STU-002",
+      "observed_count": 1,
+      "correlation_id": "TRACE-004"
+    },
+    {
+      "id": "EVT-023",
+      "observed_at": "2026-12-17T10:22:00Z",
+      "actor_id": "STU-003",
+      "school_id": "SCH-001",
+      "event_type": "record_requested",
+      "target_id": "STU-003",
+      "observed_count": 1,
+      "correlation_id": "TRACE-004"
+    },
+    {
+      "id": "EVT-024",
+      "observed_at": "2026-12-17T10:23:00Z",
+      "actor_id": "STU-004",
+      "school_id": "SCH-001",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-004",
+      "observed_count": 1,
+      "correlation_id": "TRACE-004"
+    },
+    {
+      "id": "EVT-025",
+      "observed_at": "2026-12-17T10:24:00Z",
+      "actor_id": "STU-005",
+      "school_id": "SCH-001",
+      "event_type": "export_requested",
+      "target_id": "STU-005",
+      "observed_count": 1,
+      "correlation_id": "TRACE-004"
+    },
+    {
+      "id": "EVT-026",
+      "observed_at": "2026-12-17T10:25:00Z",
+      "actor_id": "STU-006",
+      "school_id": "SCH-001",
+      "event_type": "role_change_requested",
+      "target_id": "STU-006",
+      "observed_count": 1,
+      "correlation_id": "TRACE-005"
+    },
+    {
+      "id": "EVT-027",
+      "observed_at": "2026-12-17T10:26:00Z",
+      "actor_id": "STU-007",
+      "school_id": "SCH-001",
+      "event_type": "tutor_request",
+      "target_id": "STU-007",
+      "observed_count": 1,
+      "correlation_id": "TRACE-005"
+    },
+    {
+      "id": "EVT-028",
+      "observed_at": "2026-12-17T10:27:00Z",
+      "actor_id": "STU-008",
+      "school_id": "SCH-001",
+      "event_type": "record_update_requested",
+      "target_id": "STU-008",
+      "observed_count": 1,
+      "correlation_id": "TRACE-005"
+    },
+    {
+      "id": "EVT-029",
+      "observed_at": "2026-12-17T10:28:00Z",
+      "actor_id": "STU-009",
+      "school_id": "SCH-001",
+      "event_type": "consent_changed",
+      "target_id": "STU-009",
+      "observed_count": 1,
+      "correlation_id": "TRACE-005"
+    },
+    {
+      "id": "EVT-030",
+      "observed_at": "2026-12-17T10:29:00Z",
+      "actor_id": "STU-010",
+      "school_id": "SCH-001",
+      "event_type": "session_refresh",
+      "target_id": "STU-010",
+      "observed_count": 1,
+      "correlation_id": "TRACE-005"
+    },
+    {
+      "id": "EVT-031",
+      "observed_at": "2026-12-17T10:30:00Z",
+      "actor_id": "STU-011",
+      "school_id": "SCH-002",
+      "event_type": "login_failed",
+      "target_id": "STU-011",
+      "observed_count": 1,
+      "correlation_id": "TRACE-006"
+    },
+    {
+      "id": "EVT-032",
+      "observed_at": "2026-12-17T10:31:00Z",
+      "actor_id": "STU-012",
+      "school_id": "SCH-002",
+      "event_type": "login_succeeded",
+      "target_id": "STU-012",
+      "observed_count": 1,
+      "correlation_id": "TRACE-006"
+    },
+    {
+      "id": "EVT-033",
+      "observed_at": "2026-12-17T10:32:00Z",
+      "actor_id": "STU-013",
+      "school_id": "SCH-002",
+      "event_type": "record_requested",
+      "target_id": "STU-013",
+      "observed_count": 1,
+      "correlation_id": "TRACE-006"
+    },
+    {
+      "id": "EVT-034",
+      "observed_at": "2026-12-17T10:33:00Z",
+      "actor_id": "STU-014",
+      "school_id": "SCH-002",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-014",
+      "observed_count": 1,
+      "correlation_id": "TRACE-006"
+    },
+    {
+      "id": "EVT-035",
+      "observed_at": "2026-12-17T10:34:00Z",
+      "actor_id": "STU-015",
+      "school_id": "SCH-002",
+      "event_type": "export_requested",
+      "target_id": "STU-015",
+      "observed_count": 1,
+      "correlation_id": "TRACE-006"
+    },
+    {
+      "id": "EVT-036",
+      "observed_at": "2026-12-17T10:35:00Z",
+      "actor_id": "STU-016",
+      "school_id": "SCH-002",
+      "event_type": "role_change_requested",
+      "target_id": "STU-016",
+      "observed_count": 1,
+      "correlation_id": "TRACE-007"
+    },
+    {
+      "id": "EVT-037",
+      "observed_at": "2026-12-17T10:36:00Z",
+      "actor_id": "STU-017",
+      "school_id": "SCH-002",
+      "event_type": "tutor_request",
+      "target_id": "STU-017",
+      "observed_count": 1,
+      "correlation_id": "TRACE-007"
+    },
+    {
+      "id": "EVT-038",
+      "observed_at": "2026-12-17T10:37:00Z",
+      "actor_id": "STU-018",
+      "school_id": "SCH-002",
+      "event_type": "record_update_requested",
+      "target_id": "STU-018",
+      "observed_count": 1,
+      "correlation_id": "TRACE-007"
+    },
+    {
+      "id": "EVT-039",
+      "observed_at": "2026-12-17T10:38:00Z",
+      "actor_id": "STU-019",
+      "school_id": "SCH-002",
+      "event_type": "consent_changed",
+      "target_id": "STU-019",
+      "observed_count": 1,
+      "correlation_id": "TRACE-007"
+    },
+    {
+      "id": "EVT-040",
+      "observed_at": "2026-12-17T10:39:00Z",
+      "actor_id": "STU-020",
+      "school_id": "SCH-002",
+      "event_type": "session_refresh",
+      "target_id": "STU-020",
+      "observed_count": 1,
+      "correlation_id": "TRACE-007"
+    },
+    {
+      "id": "EVT-041",
+      "observed_at": "2026-12-17T10:40:00Z",
+      "actor_id": "STU-001",
+      "school_id": "SCH-001",
+      "event_type": "login_failed",
+      "target_id": "STU-001",
+      "observed_count": 1,
+      "correlation_id": "TRACE-008"
+    },
+    {
+      "id": "EVT-042",
+      "observed_at": "2026-12-17T10:41:00Z",
+      "actor_id": "STU-002",
+      "school_id": "SCH-001",
+      "event_type": "login_succeeded",
+      "target_id": "STU-002",
+      "observed_count": 1,
+      "correlation_id": "TRACE-008"
+    },
+    {
+      "id": "EVT-043",
+      "observed_at": "2026-12-17T10:42:00Z",
+      "actor_id": "STU-003",
+      "school_id": "SCH-001",
+      "event_type": "record_requested",
+      "target_id": "STU-003",
+      "observed_count": 1,
+      "correlation_id": "TRACE-008"
+    },
+    {
+      "id": "EVT-044",
+      "observed_at": "2026-12-17T10:43:00Z",
+      "actor_id": "STU-004",
+      "school_id": "SCH-001",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-004",
+      "observed_count": 1,
+      "correlation_id": "TRACE-008"
+    },
+    {
+      "id": "EVT-045",
+      "observed_at": "2026-12-17T10:44:00Z",
+      "actor_id": "STU-005",
+      "school_id": "SCH-001",
+      "event_type": "export_requested",
+      "target_id": "STU-005",
+      "observed_count": 1,
+      "correlation_id": "TRACE-008"
+    },
+    {
+      "id": "EVT-046",
+      "observed_at": "2026-12-17T10:45:00Z",
+      "actor_id": "STU-006",
+      "school_id": "SCH-001",
+      "event_type": "role_change_requested",
+      "target_id": "STU-006",
+      "observed_count": 1,
+      "correlation_id": "TRACE-009"
+    },
+    {
+      "id": "EVT-047",
+      "observed_at": "2026-12-17T10:46:00Z",
+      "actor_id": "STU-007",
+      "school_id": "SCH-001",
+      "event_type": "tutor_request",
+      "target_id": "STU-007",
+      "observed_count": 1,
+      "correlation_id": "TRACE-009"
+    },
+    {
+      "id": "EVT-048",
+      "observed_at": "2026-12-17T10:47:00Z",
+      "actor_id": "STU-008",
+      "school_id": "SCH-001",
+      "event_type": "record_update_requested",
+      "target_id": "STU-008",
+      "observed_count": 1,
+      "correlation_id": "TRACE-009"
+    },
+    {
+      "id": "EVT-049",
+      "observed_at": "2026-12-17T10:48:00Z",
+      "actor_id": "STU-009",
+      "school_id": "SCH-001",
+      "event_type": "consent_changed",
+      "target_id": "STU-009",
+      "observed_count": 1,
+      "correlation_id": "TRACE-009"
+    },
+    {
+      "id": "EVT-050",
+      "observed_at": "2026-12-17T10:49:00Z",
+      "actor_id": "STU-010",
+      "school_id": "SCH-001",
+      "event_type": "session_refresh",
+      "target_id": "STU-010",
+      "observed_count": 1,
+      "correlation_id": "TRACE-009"
+    },
+    {
+      "id": "EVT-051",
+      "observed_at": "2026-12-17T10:50:00Z",
+      "actor_id": "STU-011",
+      "school_id": "SCH-002",
+      "event_type": "login_failed",
+      "target_id": "STU-011",
+      "observed_count": 1,
+      "correlation_id": "TRACE-010"
+    },
+    {
+      "id": "EVT-052",
+      "observed_at": "2026-12-17T10:51:00Z",
+      "actor_id": "STU-012",
+      "school_id": "SCH-002",
+      "event_type": "login_succeeded",
+      "target_id": "STU-012",
+      "observed_count": 1,
+      "correlation_id": "TRACE-010"
+    },
+    {
+      "id": "EVT-053",
+      "observed_at": "2026-12-17T10:52:00Z",
+      "actor_id": "STU-013",
+      "school_id": "SCH-002",
+      "event_type": "record_requested",
+      "target_id": "STU-013",
+      "observed_count": 1,
+      "correlation_id": "TRACE-010"
+    },
+    {
+      "id": "EVT-054",
+      "observed_at": "2026-12-17T10:53:00Z",
+      "actor_id": "STU-014",
+      "school_id": "SCH-002",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-014",
+      "observed_count": 1,
+      "correlation_id": "TRACE-010"
+    },
+    {
+      "id": "EVT-055",
+      "observed_at": "2026-12-17T10:54:00Z",
+      "actor_id": "STU-015",
+      "school_id": "SCH-002",
+      "event_type": "export_requested",
+      "target_id": "STU-015",
+      "observed_count": 1,
+      "correlation_id": "TRACE-010"
+    },
+    {
+      "id": "EVT-056",
+      "observed_at": "2026-12-17T10:55:00Z",
+      "actor_id": "STU-016",
+      "school_id": "SCH-002",
+      "event_type": "role_change_requested",
+      "target_id": "STU-016",
+      "observed_count": 1,
+      "correlation_id": "TRACE-011"
+    },
+    {
+      "id": "EVT-057",
+      "observed_at": "2026-12-17T10:56:00Z",
+      "actor_id": "STU-017",
+      "school_id": "SCH-002",
+      "event_type": "tutor_request",
+      "target_id": "STU-017",
+      "observed_count": 1,
+      "correlation_id": "TRACE-011"
+    },
+    {
+      "id": "EVT-058",
+      "observed_at": "2026-12-17T10:57:00Z",
+      "actor_id": "STU-018",
+      "school_id": "SCH-002",
+      "event_type": "record_update_requested",
+      "target_id": "STU-018",
+      "observed_count": 1,
+      "correlation_id": "TRACE-011"
+    },
+    {
+      "id": "EVT-059",
+      "observed_at": "2026-12-17T10:58:00Z",
+      "actor_id": "STU-019",
+      "school_id": "SCH-002",
+      "event_type": "consent_changed",
+      "target_id": "STU-019",
+      "observed_count": 1,
+      "correlation_id": "TRACE-011"
+    },
+    {
+      "id": "EVT-060",
+      "observed_at": "2026-12-17T10:59:00Z",
+      "actor_id": "STU-020",
+      "school_id": "SCH-002",
+      "event_type": "session_refresh",
+      "target_id": "STU-020",
+      "observed_count": 1,
+      "correlation_id": "TRACE-011"
+    },
+    {
+      "id": "EVT-061",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "actor_id": "STU-001",
+      "school_id": "SCH-001",
+      "event_type": "login_failed",
+      "target_id": "STU-001",
+      "observed_count": 1,
+      "correlation_id": "TRACE-012"
+    },
+    {
+      "id": "EVT-062",
+      "observed_at": "2026-12-17T11:01:00Z",
+      "actor_id": "STU-002",
+      "school_id": "SCH-001",
+      "event_type": "login_succeeded",
+      "target_id": "STU-002",
+      "observed_count": 1,
+      "correlation_id": "TRACE-012"
+    },
+    {
+      "id": "EVT-063",
+      "observed_at": "2026-12-17T11:02:00Z",
+      "actor_id": "STU-003",
+      "school_id": "SCH-001",
+      "event_type": "record_requested",
+      "target_id": "STU-003",
+      "observed_count": 1,
+      "correlation_id": "TRACE-012"
+    },
+    {
+      "id": "EVT-064",
+      "observed_at": "2026-12-17T11:03:00Z",
+      "actor_id": "STU-004",
+      "school_id": "SCH-001",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-004",
+      "observed_count": 1,
+      "correlation_id": "TRACE-012"
+    },
+    {
+      "id": "EVT-065",
+      "observed_at": "2026-12-17T11:04:00Z",
+      "actor_id": "STU-005",
+      "school_id": "SCH-001",
+      "event_type": "export_requested",
+      "target_id": "STU-005",
+      "observed_count": 1,
+      "correlation_id": "TRACE-012"
+    },
+    {
+      "id": "EVT-066",
+      "observed_at": "2026-12-17T11:05:00Z",
+      "actor_id": "STU-006",
+      "school_id": "SCH-001",
+      "event_type": "role_change_requested",
+      "target_id": "STU-006",
+      "observed_count": 1,
+      "correlation_id": "TRACE-013"
+    },
+    {
+      "id": "EVT-067",
+      "observed_at": "2026-12-17T11:06:00Z",
+      "actor_id": "STU-007",
+      "school_id": "SCH-001",
+      "event_type": "tutor_request",
+      "target_id": "STU-007",
+      "observed_count": 1,
+      "correlation_id": "TRACE-013"
+    },
+    {
+      "id": "EVT-068",
+      "observed_at": "2026-12-17T11:07:00Z",
+      "actor_id": "STU-008",
+      "school_id": "SCH-001",
+      "event_type": "record_update_requested",
+      "target_id": "STU-008",
+      "observed_count": 1,
+      "correlation_id": "TRACE-013"
+    },
+    {
+      "id": "EVT-069",
+      "observed_at": "2026-12-17T11:08:00Z",
+      "actor_id": "STU-009",
+      "school_id": "SCH-001",
+      "event_type": "consent_changed",
+      "target_id": "STU-009",
+      "observed_count": 1,
+      "correlation_id": "TRACE-013"
+    },
+    {
+      "id": "EVT-070",
+      "observed_at": "2026-12-17T11:09:00Z",
+      "actor_id": "STU-010",
+      "school_id": "SCH-001",
+      "event_type": "session_refresh",
+      "target_id": "STU-010",
+      "observed_count": 1,
+      "correlation_id": "TRACE-013"
+    },
+    {
+      "id": "EVT-071",
+      "observed_at": "2026-12-17T11:10:00Z",
+      "actor_id": "STU-011",
+      "school_id": "SCH-002",
+      "event_type": "login_failed",
+      "target_id": "STU-011",
+      "observed_count": 1,
+      "correlation_id": "TRACE-014"
+    },
+    {
+      "id": "EVT-072",
+      "observed_at": "2026-12-17T11:11:00Z",
+      "actor_id": "STU-012",
+      "school_id": "SCH-002",
+      "event_type": "login_succeeded",
+      "target_id": "STU-012",
+      "observed_count": 1,
+      "correlation_id": "TRACE-014"
+    },
+    {
+      "id": "EVT-073",
+      "observed_at": "2026-12-17T11:12:00Z",
+      "actor_id": "STU-013",
+      "school_id": "SCH-002",
+      "event_type": "record_requested",
+      "target_id": "STU-013",
+      "observed_count": 1,
+      "correlation_id": "TRACE-014"
+    },
+    {
+      "id": "EVT-074",
+      "observed_at": "2026-12-17T11:13:00Z",
+      "actor_id": "STU-014",
+      "school_id": "SCH-002",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-014",
+      "observed_count": 1,
+      "correlation_id": "TRACE-014"
+    },
+    {
+      "id": "EVT-075",
+      "observed_at": "2026-12-17T11:14:00Z",
+      "actor_id": "STU-015",
+      "school_id": "SCH-002",
+      "event_type": "export_requested",
+      "target_id": "STU-015",
+      "observed_count": 1,
+      "correlation_id": "TRACE-014"
+    },
+    {
+      "id": "EVT-076",
+      "observed_at": "2026-12-17T11:15:00Z",
+      "actor_id": "STU-016",
+      "school_id": "SCH-002",
+      "event_type": "role_change_requested",
+      "target_id": "STU-016",
+      "observed_count": 1,
+      "correlation_id": "TRACE-015"
+    },
+    {
+      "id": "EVT-077",
+      "observed_at": "2026-12-17T11:16:00Z",
+      "actor_id": "STU-017",
+      "school_id": "SCH-002",
+      "event_type": "tutor_request",
+      "target_id": "STU-017",
+      "observed_count": 1,
+      "correlation_id": "TRACE-015"
+    },
+    {
+      "id": "EVT-078",
+      "observed_at": "2026-12-17T11:17:00Z",
+      "actor_id": "STU-018",
+      "school_id": "SCH-002",
+      "event_type": "record_update_requested",
+      "target_id": "STU-018",
+      "observed_count": 1,
+      "correlation_id": "TRACE-015"
+    },
+    {
+      "id": "EVT-079",
+      "observed_at": "2026-12-17T11:18:00Z",
+      "actor_id": "STU-019",
+      "school_id": "SCH-002",
+      "event_type": "consent_changed",
+      "target_id": "STU-019",
+      "observed_count": 1,
+      "correlation_id": "TRACE-015"
+    },
+    {
+      "id": "EVT-080",
+      "observed_at": "2026-12-17T11:19:00Z",
+      "actor_id": "STU-020",
+      "school_id": "SCH-002",
+      "event_type": "session_refresh",
+      "target_id": "STU-020",
+      "observed_count": 1,
+      "correlation_id": "TRACE-015"
+    },
+    {
+      "id": "EVT-081",
+      "observed_at": "2026-12-17T11:20:00Z",
+      "actor_id": "STU-001",
+      "school_id": "SCH-001",
+      "event_type": "login_failed",
+      "target_id": "STU-001",
+      "observed_count": 1,
+      "correlation_id": "TRACE-016"
+    },
+    {
+      "id": "EVT-082",
+      "observed_at": "2026-12-17T11:21:00Z",
+      "actor_id": "STU-002",
+      "school_id": "SCH-001",
+      "event_type": "login_succeeded",
+      "target_id": "STU-002",
+      "observed_count": 1,
+      "correlation_id": "TRACE-016"
+    },
+    {
+      "id": "EVT-083",
+      "observed_at": "2026-12-17T11:22:00Z",
+      "actor_id": "STU-003",
+      "school_id": "SCH-001",
+      "event_type": "record_requested",
+      "target_id": "STU-003",
+      "observed_count": 1,
+      "correlation_id": "TRACE-016"
+    },
+    {
+      "id": "EVT-084",
+      "observed_at": "2026-12-17T11:23:00Z",
+      "actor_id": "STU-004",
+      "school_id": "SCH-001",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-004",
+      "observed_count": 1,
+      "correlation_id": "TRACE-016"
+    },
+    {
+      "id": "EVT-085",
+      "observed_at": "2026-12-17T11:24:00Z",
+      "actor_id": "STU-005",
+      "school_id": "SCH-001",
+      "event_type": "export_requested",
+      "target_id": "STU-005",
+      "observed_count": 1,
+      "correlation_id": "TRACE-016"
+    },
+    {
+      "id": "EVT-086",
+      "observed_at": "2026-12-17T11:25:00Z",
+      "actor_id": "STU-006",
+      "school_id": "SCH-001",
+      "event_type": "role_change_requested",
+      "target_id": "STU-006",
+      "observed_count": 1,
+      "correlation_id": "TRACE-017"
+    },
+    {
+      "id": "EVT-087",
+      "observed_at": "2026-12-17T11:26:00Z",
+      "actor_id": "STU-007",
+      "school_id": "SCH-001",
+      "event_type": "tutor_request",
+      "target_id": "STU-007",
+      "observed_count": 1,
+      "correlation_id": "TRACE-017"
+    },
+    {
+      "id": "EVT-088",
+      "observed_at": "2026-12-17T11:27:00Z",
+      "actor_id": "STU-008",
+      "school_id": "SCH-001",
+      "event_type": "record_update_requested",
+      "target_id": "STU-008",
+      "observed_count": 1,
+      "correlation_id": "TRACE-017"
+    },
+    {
+      "id": "EVT-089",
+      "observed_at": "2026-12-17T11:28:00Z",
+      "actor_id": "STU-009",
+      "school_id": "SCH-001",
+      "event_type": "consent_changed",
+      "target_id": "STU-009",
+      "observed_count": 1,
+      "correlation_id": "TRACE-017"
+    },
+    {
+      "id": "EVT-090",
+      "observed_at": "2026-12-17T11:29:00Z",
+      "actor_id": "STU-010",
+      "school_id": "SCH-001",
+      "event_type": "session_refresh",
+      "target_id": "STU-010",
+      "observed_count": 1,
+      "correlation_id": "TRACE-017"
+    },
+    {
+      "id": "EVT-091",
+      "observed_at": "2026-12-17T11:30:00Z",
+      "actor_id": "STU-011",
+      "school_id": "SCH-002",
+      "event_type": "login_failed",
+      "target_id": "STU-011",
+      "observed_count": 1,
+      "correlation_id": "TRACE-018"
+    },
+    {
+      "id": "EVT-092",
+      "observed_at": "2026-12-17T11:31:00Z",
+      "actor_id": "STU-012",
+      "school_id": "SCH-002",
+      "event_type": "login_succeeded",
+      "target_id": "STU-012",
+      "observed_count": 1,
+      "correlation_id": "TRACE-018"
+    },
+    {
+      "id": "EVT-093",
+      "observed_at": "2026-12-17T11:32:00Z",
+      "actor_id": "STU-013",
+      "school_id": "SCH-002",
+      "event_type": "record_requested",
+      "target_id": "STU-013",
+      "observed_count": 1,
+      "correlation_id": "TRACE-018"
+    },
+    {
+      "id": "EVT-094",
+      "observed_at": "2026-12-17T11:33:00Z",
+      "actor_id": "STU-014",
+      "school_id": "SCH-002",
+      "event_type": "assessment_submitted",
+      "target_id": "STU-014",
+      "observed_count": 1,
+      "correlation_id": "TRACE-018"
+    },
+    {
+      "id": "EVT-095",
+      "observed_at": "2026-12-17T11:34:00Z",
+      "actor_id": "STU-015",
+      "school_id": "SCH-002",
+      "event_type": "export_requested",
+      "target_id": "STU-015",
+      "observed_count": 1,
+      "correlation_id": "TRACE-018"
+    },
+    {
+      "id": "EVT-096",
+      "observed_at": "2026-12-17T11:35:00Z",
+      "actor_id": "STU-016",
+      "school_id": "SCH-002",
+      "event_type": "role_change_requested",
+      "target_id": "STU-016",
+      "observed_count": 1,
+      "correlation_id": "TRACE-019"
+    },
+    {
+      "id": "EVT-097",
+      "observed_at": "2026-12-17T11:36:00Z",
+      "actor_id": "STU-017",
+      "school_id": "SCH-002",
+      "event_type": "tutor_request",
+      "target_id": "STU-017",
+      "observed_count": 1,
+      "correlation_id": "TRACE-019"
+    },
+    {
+      "id": "EVT-098",
+      "observed_at": "2026-12-17T11:37:00Z",
+      "actor_id": "STU-018",
+      "school_id": "SCH-002",
+      "event_type": "record_update_requested",
+      "target_id": "STU-018",
+      "observed_count": 1,
+      "correlation_id": "TRACE-019"
+    },
+    {
+      "id": "EVT-099",
+      "observed_at": "2026-12-17T11:38:00Z",
+      "actor_id": "STU-019",
+      "school_id": "SCH-002",
+      "event_type": "consent_changed",
+      "target_id": "STU-019",
+      "observed_count": 1,
+      "correlation_id": "TRACE-019"
+    },
+    {
+      "id": "EVT-100",
+      "observed_at": "2026-12-17T11:39:00Z",
+      "actor_id": "STU-020",
+      "school_id": "SCH-002",
+      "event_type": "session_refresh",
+      "target_id": "STU-020",
+      "observed_count": 1,
+      "correlation_id": "TRACE-019"
+    }
+  ]
+}
