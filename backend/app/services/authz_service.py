@@ -7,14 +7,18 @@
 - `require_role` is for actions with no specific record: 403.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
 from app.models import SecurityEvent, User
+from app.repositories import audit as audit_repo
 from app.repositories import profiles
 from app.repositories import security_events as event_repo
 from app.services.policy import Actor, Resource, can, role_allows
+
+
+BREAK_GLASS_DURATION = timedelta(minutes=30)  # DESIGN_DECISIONS 3.10
 
 
 class RecordNotFound(Exception):
@@ -25,7 +29,7 @@ class Forbidden(Exception):
     """The caller's role may not perform this action at all."""
 
 
-def load_actor(db: Session, user: User) -> Actor:
+def load_actor(db: Session, user: User, now: datetime) -> Actor:
     if user.role == "student":
         student = profiles.student(db, user.id)
         return Actor(user.id, user.role, school_id=student.school_id, class_id=student.class_id)
@@ -36,7 +40,10 @@ def load_actor(db: Session, user: User) -> Actor:
         return Actor(user.id, user.role, child_ids=frozenset(profiles.verified_child_ids(db, user.id)))
     if user.role == "school_admin":
         return Actor(user.id, user.role, school_id=profiles.school_admin_school(db, user.id))
-    return Actor(user.id, user.role)  # platform_admin
+    # platform_admin: no routine access; only students with an active grant.
+    since = now - BREAK_GLASS_DURATION
+    return Actor(user.id, user.role,
+                 break_glass_student_ids=frozenset(audit_repo.break_glass_targets_since(db, user.id, since)))
 
 
 def _record_denial(db: Session, actor: Actor, action: str, target: str, now: datetime) -> None:

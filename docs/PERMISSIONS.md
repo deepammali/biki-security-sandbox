@@ -24,7 +24,7 @@ Access needs **both** layers to allow it (1.13):
 | child | the student is linked to the guardian in `guardian_students` **and** `verified_at` is set (1.27) |
 | school | the record's `school_id` = the admin's school |
 | consent(x) | every consent row for the student has purpose x `granted` (1.22, C10) |
-| break-glass | platform admin only, with a written justification, audited (feature 12) |
+| break-glass | platform admin only, for a student with an active grant: justification + incident reference, 30 minutes, read only, every view audited, school admin notified (DESIGN_DECISIONS 3.10) |
 
 "—" = denied. Everything not listed is denied by default.
 

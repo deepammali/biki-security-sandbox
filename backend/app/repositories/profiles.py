@@ -80,3 +80,8 @@ def remove_teacher(db: Session, teacher_id: str) -> None:
 
 def remove_school_admin(db: Session, user_id: str) -> None:
     db.execute(delete(SchoolAdmin).where(SchoolAdmin.user_id == user_id))
+
+
+def school_admin_ids(db: Session, school_id: str) -> list[str]:
+    return list(db.scalars(select(SchoolAdmin.user_id).where(SchoolAdmin.school_id == school_id)
+                           .order_by(SchoolAdmin.user_id)))

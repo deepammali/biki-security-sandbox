@@ -380,7 +380,7 @@ profile/role code check is uniform [C7].
 |---|---|---|---|
 | id | bigint identity | no | PK |
 | recipient_id | text | no | FK → users(id) |
-| template | text | no | CHECK IN (login_cooldown, deletion_notice) [1.17c] |
+| template | text | no | CHECK IN (login_cooldown, deletion_notice, break_glass_access) [1.17c, 3.10] |
 | subject_user_id | text | yes | FK → users(id); the account it is about |
 | created_at | timestamptz | no | |
 

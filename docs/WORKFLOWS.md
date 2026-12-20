@@ -20,6 +20,7 @@ Contents
 10. [Creating accounts](#10-creating-accounts)
 11. [Disabling an account](#11-disabling-an-account)
 12. [Changing a staff role](#12-changing-a-staff-role)
+13. [Break-glass access](#13-break-glass-access)
 
 ---
 
@@ -476,3 +477,41 @@ flowchart TD
   login.
 
 Tests: `test_accounts.py` (role change tests).
+
+## 13. Break-glass access
+
+```mermaid
+sequenceDiagram
+    participant P as Browser (PLT-001)
+    participant A as api/admin.py + records.py
+    participant S as break_glass_service
+    participant Z as policy
+    participant D as Database
+    P->>A: POST /admin/break-glass (STU-001, justification, INC-011)
+    A->>A: justification 20-500 chars, incident ref format
+    A->>S: request_grant
+    S->>Z: require_role request_break_glass (platform admin only)
+    S->>D: audit break_glass.granted (reason, incident, expires_at)
+    S->>D: notify each school admin of STU-001's school
+    S-->>P: 201 student_id, expires_at (+30 min)
+    P->>A: GET /students/STU-001
+    A->>D: load_actor: grants from audit log in last 30 min
+    A->>Z: view_student_profile, scope break_glass: STU-001 granted?
+    Z-->>A: allowed
+    A->>D: audit break_glass.viewed (student, STU-001)
+    A-->>P: 200 profile
+    Note over P,D: 31 minutes later the grant no longer counts: 404
+```
+
+- One grant = one student, 30 minutes, read only (`break_glass` scope is
+  attached to view actions only, so changes stay impossible).
+- The grant is stored as an append-only audit entry: the app cannot edit or
+  delete it, and an expired grant stays in the record.
+- Every record opened under a grant is its own `break_glass.viewed` audit
+  entry, so the access trail can be reconstructed.
+- The student's school admin(s) get a `break_glass_access` notification
+  when access starts.
+- Without a grant, the platform admin sees no child records (404) and
+  `/students` lists nothing.
+
+Tests: `test_break_glass.py` (8 tests).

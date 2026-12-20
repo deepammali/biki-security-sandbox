@@ -80,6 +80,17 @@ class ChangeRoleRequest(StrictRequest):
         return self
 
 
+class BreakGlassRequest(StrictRequest):
+    student_id: str = Field(pattern=r"^STU-[0-9]{3,}$")
+    justification: str = Field(min_length=20, max_length=500)
+    incident_ref: str = Field(pattern=r"^[A-Z]{2,10}-[0-9]{1,6}$")
+
+
+class BreakGlassGrant(ResponseModel):
+    student_id: str
+    expires_at: datetime
+
+
 class NewAccountResponse(ResponseModel):
     id: str
     role: str

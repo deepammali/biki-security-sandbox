@@ -15,7 +15,7 @@ NOW = datetime(2026, 12, 18, 9, 0, tzinfo=timezone.utc)
 
 def actor_for(user_id):
     with app_db.SessionLocal() as db:
-        return authz_service.load_actor(db, db.get(User, user_id))
+        return authz_service.load_actor(db, db.get(User, user_id), NOW)
 
 
 def test_actor_facts_come_from_the_database(database):

@@ -107,7 +107,7 @@ CREATE TABLE notifications (
 	subject_user_id TEXT, 
 	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
 	CONSTRAINT pk_notifications PRIMARY KEY (id), 
-	CONSTRAINT ck_notifications_template CHECK (template IN ('login_cooldown', 'deletion_notice')), 
+	CONSTRAINT ck_notifications_template CHECK (template IN ('login_cooldown', 'deletion_notice', 'break_glass_access')), 
 	CONSTRAINT fk_notifications_recipient_id FOREIGN KEY(recipient_id) REFERENCES users (id), 
 	CONSTRAINT fk_notifications_subject_user_id FOREIGN KEY(subject_user_id) REFERENCES users (id)
 );

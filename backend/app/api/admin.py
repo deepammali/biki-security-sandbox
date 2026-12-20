@@ -1,4 +1,4 @@
-"""Routes for account administration (features 4, 5)."""
+"""Routes for account administration (features 4, 5, 12)."""
 
 from typing import Annotated
 
@@ -6,12 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_actor
-from app.api.schemas import (AssignClassRequest, ChangeRoleRequest, CreateSchoolAdminRequest,
-                             CreateStudentRequest, CreateTeacherRequest, DisableRequest,
-                             NewAccountResponse)
+from app.api.schemas import (AssignClassRequest, BreakGlassGrant, BreakGlassRequest,
+                             ChangeRoleRequest, CreateSchoolAdminRequest, CreateStudentRequest,
+                             CreateTeacherRequest, DisableRequest, NewAccountResponse)
 from app.core import clock
 from app.core.db import get_db
-from app.services import account_service
+from app.services import account_service, break_glass_service
 from app.services.account_service import NewAccount
 from app.services.policy import Actor
 
@@ -79,3 +79,12 @@ def change_role(user_id: UserId, body: ChangeRoleRequest, db: Session = Depends(
                                     clock.now())
     except account_service.StillOwnsContent:
         raise HTTPException(status_code=409, detail="teacher still owns lessons")
+
+
+@router.post("/break-glass", status_code=201, response_model=BreakGlassGrant)
+def break_glass(body: BreakGlassRequest, db: Session = Depends(get_db),
+                actor: Actor = Depends(current_actor)):
+    """Platform admin only: 30 minutes of read-only access to one student's
+    records, justified and audited; the student's school admins are told."""
+    return break_glass_service.request_grant(db, actor, body.student_id, body.justification,
+                                             body.incident_ref, clock.now())

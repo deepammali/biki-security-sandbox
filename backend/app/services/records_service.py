@@ -20,6 +20,7 @@ from app.models import LearningReport, Student, Submission
 from app.repositories import reports as report_repo
 from app.repositories import students as student_repo
 from app.repositories import submissions as submission_repo
+from app.services import break_glass_service
 from app.services.authz_service import RecordNotFound, authorize
 from app.services.policy import Actor, Resource, can
 
@@ -49,6 +50,7 @@ def _load_student(db: Session, student_id: str) -> Student:
 def get_student(db: Session, actor: Actor, student_id: str, now: datetime) -> Student:
     student = _load_student(db, student_id)
     authorize(db, actor, "view_student_profile", _student_resource(student), now)
+    break_glass_service.audit_view(db, actor, "student", student.user_id, student.school_id, now)
     return student
 
 
@@ -72,6 +74,7 @@ def list_results(db: Session, actor: Actor, student_id: str, now: datetime) -> l
     """Official scores for one student: only the submissions this actor may see."""
     student = _load_student(db, student_id)
     authorize(db, actor, "view_scores", _student_resource(student), now)
+    break_glass_service.audit_view(db, actor, "results", student.user_id, student.school_id, now)
     return [submission for submission, class_id in submission_repo.list_for_student_with_class(db, student_id)
             if can(actor, "view_scores", _submission_resource(submission, class_id))]
 
@@ -83,6 +86,7 @@ def get_submission(db: Session, actor: Actor, submission_id: str, now: datetime)
         raise RecordNotFound
     submission, class_id = found
     authorize(db, actor, "view_submission_answers", _submission_resource(submission, class_id), now)
+    break_glass_service.audit_view(db, actor, "submission", submission.id, submission.school_id, now)
     return submission
 
 
@@ -92,10 +96,12 @@ def get_report(db: Session, actor: Actor, report_id: str, now: datetime) -> Lear
         raise RecordNotFound
     student = _load_student(db, report.student_id)
     authorize(db, actor, "view_report", _report_resource(report, student), now)
+    break_glass_service.audit_view(db, actor, "report", report.id, student.school_id, now)
     return report
 
 
 def list_reports(db: Session, actor: Actor, student_id: str, now: datetime) -> list[LearningReport]:
     student = _load_student(db, student_id)
     authorize(db, actor, "view_report", _student_resource(student), now)
+    break_glass_service.audit_view(db, actor, "reports", student.user_id, student.school_id, now)
     return report_repo.list_for_student(db, student_id)

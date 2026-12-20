@@ -933,5 +933,30 @@ Implementation choices (Claude, for review):
 | D46 | The account keeps its id (e.g. `TCH-001` as a school admin) | Ids are stable references for the audit trail, not role labels |
 | D47 | All the account's sessions are revoked on a role change | New privileges apply only after a fresh login |
 
+### 3.10 Break-glass access (Deepam: "use your suggestion")
+
+Decision: the platform admin's exceptional access to a child's records
+(product context: "justified and audited") works as follows.
+
+- **Justification:** required free text (20–500 characters) plus an
+  incident reference (e.g. `INC-011`).
+- **Time limit:** each grant covers **one student** for **30 minutes**, then
+  expires on its own. Nothing is open-ended.
+- **Read only:** break-glass allows viewing, never changing records.
+- **Audit:** the grant and every record viewed under it are audit entries.
+- **Alert:** the student's school admin(s) get a notification when access
+  starts, so a second person always knows.
+
+Implementation choices (Claude, for review):
+
+| # | Choice | Reason |
+|---|---|---|
+| D48 | A grant is stored as an audit entry (`break_glass.granted`), not a separate table | The app cannot edit or delete it (append-only, 1.16); no schema change; expired grants remain as evidence |
+| D49 | The platform admin's Actor carries the students with a grant from the last 30 minutes; the `break_glass` scope matches only those | Same `can()` check as every other role; expiry is just a time filter |
+| D50 | Break-glass scope is attached to view actions only | Read only by construction: no change action can match it |
+| D51 | Every record opened under a grant writes `break_glass.viewed` (kind and id) | The access trail can be reconstructed record by record |
+| D52 | All school admins of the student's school are notified (`break_glass_access` notification template added) | A second person always knows; the dataset has one admin per school |
+| D53 | `/students` stays empty for the platform admin even with a grant | Break-glass opens a named student, not browsing |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

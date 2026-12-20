@@ -18,7 +18,7 @@ CLASS = "class"          # the record belongs to one of the teacher's classes
 CHILD = "child"          # the student is the guardian's verified child
 SCHOOL = "school"        # the record belongs to the admin's school
 ANY = "any"              # no record restriction (platform-level actions)
-BREAK_GLASS = "break_glass"  # justified, audited exceptional access (feature 12)
+BREAK_GLASS = "break_glass"  # a student with an active break-glass grant (feature 12)
 
 # role -> action -> scope. Mirrors the tables in docs/PERMISSIONS.md.
 PERMISSIONS: dict[str, dict[str, str]] = {
@@ -81,6 +81,7 @@ PERMISSIONS: dict[str, dict[str, str]] = {
         "view_scores": BREAK_GLASS,
         "view_report": BREAK_GLASS,
         "view_ai_conversations": BREAK_GLASS,
+        "request_break_glass": ANY,
         "create_school_admin": ANY,
         "change_role": ANY,
         "disable_account": ANY,
@@ -100,6 +101,7 @@ class Actor:
     class_id: str | None = None           # student: current class
     class_ids: frozenset[str] = field(default_factory=frozenset)  # teacher: assigned classes
     child_ids: frozenset[str] = field(default_factory=frozenset)  # guardian: verified children
+    break_glass_student_ids: frozenset[str] = field(default_factory=frozenset)  # platform admin: active grants
 
 
 @dataclass(frozen=True)
@@ -125,7 +127,9 @@ def _scope_matches(scope: str, actor: Actor, resource: Resource) -> bool:
         return resource.student_id is not None and resource.student_id in actor.child_ids
     if scope == SCHOOL:
         return resource.school_id is not None and resource.school_id == actor.school_id
-    # BREAK_GLASS: denied until feature 12 adds the justified, audited path.
+    if scope == BREAK_GLASS:
+        # Only students with an active, justified grant (DESIGN_DECISIONS 3.10).
+        return resource.student_id is not None and resource.student_id in actor.break_glass_student_ids
     return False
 
 

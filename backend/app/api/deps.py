@@ -38,4 +38,4 @@ def current_actor(db: Session = Depends(get_db),
     """The caller as the permission check sees them: role plus school, classes
     or verified children, all loaded from the database (feature 8)."""
     _session, user = auth
-    return authz_service.load_actor(db, user)
+    return authz_service.load_actor(db, user, clock.now())
