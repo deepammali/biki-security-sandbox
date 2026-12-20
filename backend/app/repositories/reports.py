@@ -1,6 +1,6 @@
 """Queries on learning reports."""
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import LearningReport
@@ -31,3 +31,19 @@ def stale_years(db: Session, student_id: str) -> list[str]:
 
 def delete_for_student(db: Session, student_id: str) -> int:
     return db.execute(delete(LearningReport).where(LearningReport.student_id == student_id)).rowcount
+
+
+def lock_for_year(db: Session, student_id: str, academic_year: str) -> LearningReport | None:
+    """Lock the report row until the transaction ends (worker recompute)."""
+    return db.scalars(select(LearningReport).where(LearningReport.student_id == student_id,
+                                                   LearningReport.academic_year == academic_year)
+                      .with_for_update()).first()
+
+
+def mark_stale(db: Session, student_id: str, academic_year: str, now) -> None:
+    """Always a real UPDATE, so it waits for a recompute holding the row lock
+    and is applied after it, instead of being skipped or overwritten."""
+    db.execute(update(LearningReport)
+               .where(LearningReport.student_id == student_id, LearningReport.academic_year == academic_year)
+               .values(is_stale=True, stale_since=func.coalesce(LearningReport.stale_since, now))
+               .execution_options(synchronize_session=False))

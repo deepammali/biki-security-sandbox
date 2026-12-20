@@ -8,8 +8,8 @@ checked, recent failures are counted:
 - per IP across all accounts: after IP_LIMIT failures within WINDOW,
   further attempts are throttled (one machine guessing many accounts).
 
-There is no permanent lock: once old failures leave the window, attempts
-are allowed again, so nobody can lock a child out for good. Throttled
+A successful login starts the per-account count again. There is no
+permanent lock: once old failures leave the window, attempts are allowed again, so nobody can lock a child out for good. Throttled
 attempts are logged as `login_throttled` and do not count as failures, so
 waiting is enough to recover.
 
@@ -49,11 +49,19 @@ def clean_ip(host: str | None) -> str | None:
         return None
 
 
-def is_throttled(db: Session, email: str, ip: str | None, now: datetime) -> bool:
+def _account_window_start(db: Session, ident: str, ip: str | None, now: datetime) -> datetime:
+    """Failures count from 15 minutes ago, or from this account's last
+    successful login on this IP if that is more recent (3.17 E2)."""
     since = now - WINDOW
+    last_success = event_repo.latest_time(db, "login_succeeded", ident, ip)
+    return max(since, last_success) if last_success else since
+
+
+def is_throttled(db: Session, email: str, ip: str | None, now: datetime) -> bool:
     ident = identifier_hash(email)
-    per_account = event_repo.count_since(db, "login_failed", since, identifier_hash=ident, ip_address=ip)
-    per_ip = event_repo.count_since(db, "login_failed", since, ip_address=ip) if ip else 0
+    per_account = event_repo.count_since(db, "login_failed", _account_window_start(db, ident, ip, now),
+                                         identifier_hash=ident, ip_address=ip)
+    per_ip = event_repo.count_since(db, "login_failed", now - WINDOW, ip_address=ip) if ip else 0
     return per_account >= ACCOUNT_LIMIT or per_ip >= IP_LIMIT
 
 
@@ -69,9 +77,9 @@ def record_failure(db: Session, email: str, ip: str | None, user: User | None, n
     tell the student's verified guardians (1.21)."""
     record(db, "login_failed", email, ip, user, now)
     db.flush()
-    since = now - WINDOW
-    failures = event_repo.count_since(db, "login_failed", since,
-                                      identifier_hash=identifier_hash(email), ip_address=ip)
+    ident = identifier_hash(email)
+    failures = event_repo.count_since(db, "login_failed", _account_window_start(db, ident, ip, now),
+                                      identifier_hash=ident, ip_address=ip)
     if failures == ACCOUNT_LIMIT and user is not None and user.role == "student":
         for guardian_id in guardian_repo.verified_guardian_ids(db, user.id):
             notification_service.notify(db, guardian_id, "login_cooldown", user.id, now)

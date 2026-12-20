@@ -20,12 +20,13 @@ from datetime import datetime
 from decimal import Decimal
 from statistics import mean
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app import models as m
 from app.core.academic import academic_year
 from app.core.passwords import hash_password
+from app.services.account_service import add_profile
 
 ROLE_COLLECTIONS = {
     "students": "student",
@@ -129,17 +130,21 @@ def seed(db: Session, data: dict, demo_password: str) -> None:
             db.add(m.User(id=a["id"], email=a["email"], password_hash=hash_password(demo_password),
                           role=role, created_at=created))
     db.flush()
+    users = {u.id: u for u in db.scalars(select(m.User))}
+    # Profiles go through the same guarded function as the API (1.13b).
     for s in data["students"]:
-        db.add(m.Student(user_id=s["id"], school_id=s["school_id"], class_id=s["class_id"],
-                         display_name=s["display_name"], age_band=s["age_band"]))
+        add_profile(db, users[s["id"]], m.Student(user_id=s["id"], school_id=s["school_id"],
+                                                 class_id=s["class_id"], display_name=s["display_name"],
+                                                 age_band=s["age_band"]))
     for t in data["teachers"]:
-        db.add(m.Teacher(user_id=t["id"], school_id=t["school_id"], display_name=t["display_name"]))
+        add_profile(db, users[t["id"]], m.Teacher(user_id=t["id"], school_id=t["school_id"],
+                                                 display_name=t["display_name"]))
     for g in data["guardians"]:
-        db.add(m.Guardian(user_id=g["id"], display_name=g["display_name"]))
+        add_profile(db, users[g["id"]], m.Guardian(user_id=g["id"], display_name=g["display_name"]))
     for a in data["school_admins"]:
-        db.add(m.SchoolAdmin(user_id=a["id"], school_id=a["school_id"]))
+        add_profile(db, users[a["id"]], m.SchoolAdmin(user_id=a["id"], school_id=a["school_id"]))
     for a in data["platform_admins"]:
-        db.add(m.PlatformAdmin(user_id=a["id"]))
+        add_profile(db, users[a["id"]], m.PlatformAdmin(user_id=a["id"]))
     db.flush()
 
     for t in data["teachers"]:

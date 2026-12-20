@@ -23,3 +23,11 @@ def count_since(db: Session, event_type: str, since: datetime, *,
     if ip_address is not None:
         query = query.where(SecurityEvent.ip_address == ip_address)
     return db.scalar(query)
+
+
+def latest_time(db: Session, event_type: str, identifier_hash: str, ip_address: str | None) -> datetime | None:
+    query = select(func.max(SecurityEvent.observed_at)).where(
+        SecurityEvent.event_type == event_type, SecurityEvent.identifier_hash == identifier_hash)
+    if ip_address is not None:
+        query = query.where(SecurityEvent.ip_address == ip_address)
+    return db.scalar(query)

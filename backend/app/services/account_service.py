@@ -20,7 +20,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.core.passwords import hash_password
-from app.models import AuditLog, SchoolAdmin, Student, Teacher, TeacherClass, User
+from app.models import AuditLog, Guardian, PlatformAdmin, SchoolAdmin, Student, Teacher, TeacherClass, User
 from app.repositories import audit as audit_repo
 from app.repositories import profiles as profile_repo
 from app.repositories import schools as school_repo
@@ -40,6 +40,22 @@ ID_PREFIX = {"student": "STU", "teacher": "TCH", "school_admin": "ADM"}
 
 class EmailInUse(Exception):
     """Another account already has this email."""
+
+
+class ProfileRoleMismatch(Exception):
+    """A profile row for a different role than the account's (decision 1.13b)."""
+
+
+PROFILE_FOR_ROLE = {"student": Student, "teacher": Teacher, "guardian": Guardian,
+                    "school_admin": SchoolAdmin, "platform_admin": PlatformAdmin}
+
+
+def add_profile(db: Session, user: User, profile) -> None:
+    """The only way profiles are created (seed included): the profile's table
+    must match users.role, so a teacher can never get a students row (1.13b)."""
+    if not isinstance(profile, PROFILE_FOR_ROLE[user.role]) or profile.user_id != user.id:
+        raise ProfileRoleMismatch
+    profile_repo.add(db, profile)
 
 
 @dataclass
@@ -76,7 +92,7 @@ def create_student(db: Session, actor: Actor, email: str, display_name: str, cla
               Resource("class", class_id, school_id=school_class.school_id, class_id=class_id), now)
 
     account = _create_user(db, "student", email, now)
-    profile_repo.add(db, Student(user_id=account.user.id, school_id=school_class.school_id,
+    add_profile(db, account.user, Student(user_id=account.user.id, school_id=school_class.school_id,
                                  class_id=class_id, display_name=display_name, age_band=age_band))
     _audit(db, actor, "user.created", account.user.id, school_class.school_id, now,
            after={"role": "student", "class_id": class_id})
@@ -90,7 +106,7 @@ def create_teacher(db: Session, actor: Actor, email: str, display_name: str, now
     authorize(db, actor, "create_teacher_account", Resource("school", school_id or "-", school_id=school_id), now)
 
     account = _create_user(db, "teacher", email, now)
-    profile_repo.add(db, Teacher(user_id=account.user.id, school_id=school_id, display_name=display_name))
+    add_profile(db, account.user, Teacher(user_id=account.user.id, school_id=school_id, display_name=display_name))
     _audit(db, actor, "user.created", account.user.id, school_id, now, after={"role": "teacher"})
     db.commit()
     return account
@@ -120,7 +136,7 @@ def create_school_admin(db: Session, actor: Actor, email: str, school_id: str, n
     if school_repo.get(db, school_id) is None:
         raise RecordNotFound
     account = _create_user(db, "school_admin", email, now)
-    profile_repo.add(db, SchoolAdmin(user_id=account.user.id, school_id=school_id))
+    add_profile(db, account.user, SchoolAdmin(user_id=account.user.id, school_id=school_id))
     _audit(db, actor, "user.created", account.user.id, school_id, now, after={"role": "school_admin"})
     db.commit()
     return account
@@ -169,16 +185,15 @@ def change_role(db: Session, actor: Actor, target_id: str, new_role: str, reason
         return  # nothing to change
 
     school_id = profile_repo.school_of(db, target)
+    if new_role == "school_admin" and profile_repo.teacher_lesson_count(db, target.id) > 0:
+        raise StillOwnsContent
+    old_role, target.role = target.role, new_role
     if new_role == "school_admin":  # teacher -> school admin
-        if profile_repo.teacher_lesson_count(db, target.id) > 0:
-            raise StillOwnsContent
         profile_repo.remove_teacher(db, target.id)
-        profile_repo.add(db, SchoolAdmin(user_id=target.id, school_id=school_id))
+        add_profile(db, target, SchoolAdmin(user_id=target.id, school_id=school_id))
     else:  # school admin -> teacher (no classes until a school admin assigns them)
         profile_repo.remove_school_admin(db, target.id)
-        profile_repo.add(db, Teacher(user_id=target.id, school_id=school_id, display_name=display_name))
-
-    old_role, target.role = target.role, new_role
+        add_profile(db, target, Teacher(user_id=target.id, school_id=school_id, display_name=display_name))
     session_repo.revoke_all_for_user(db, target.id, now)  # new privileges need a fresh login
     _audit(db, actor, "user.role_changed", target.id, school_id, now, reason=reason,
            before={"role": old_role}, after={"role": new_role})

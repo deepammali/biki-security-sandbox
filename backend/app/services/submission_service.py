@@ -67,8 +67,10 @@ def _integrity_event(db: Session, event_type: str, actor_id: str, target: str, n
     db.commit()
 
 
-def _retry_result(db: Session, existing: Submission, answers: dict[str, str], now: datetime) -> SubmitResult:
-    if existing.answers != answers:
+def _retry_result(db: Session, existing: Submission, assessment_id: str, answers: dict[str, str],
+                  now: datetime) -> SubmitResult:
+    """A true retry repeats the same assessment AND the same answers (3.17 E6)."""
+    if existing.assessment_id != assessment_id or existing.answers != answers:
         _integrity_event(db, "conflicting_submission", existing.student_id, f"submission:{existing.id}", now)
         raise RequestConflict
     return SubmitResult(existing, created=False)
@@ -89,7 +91,7 @@ def submit(db: Session, actor, assessment_id: str, logical_request_id: str,
 
     existing = submission_repo.find_by_request(db, actor.user_id, logical_request_id)
     if existing is not None:
-        return _retry_result(db, existing, answers, now)
+        return _retry_result(db, existing, assessment_id, answers, now)
 
     if assessment.published_at > now:
         raise NotOpenYet
@@ -125,7 +127,7 @@ def submit(db: Session, actor, assessment_id: str, logical_request_id: str,
         db.rollback()
         existing = submission_repo.find_by_request(db, actor.user_id, logical_request_id)
         if existing is not None:
-            return _retry_result(db, existing, answers, now)
+            return _retry_result(db, existing, assessment_id, answers, now)
         raise AttemptLimitReached
     report_service.mark_stale_and_queue(db, actor.user_id, academic_year(assessment.published_at), now)
     db.commit()

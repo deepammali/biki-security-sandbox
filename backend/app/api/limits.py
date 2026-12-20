@@ -32,14 +32,27 @@ UPLOAD_PATH = re.compile(r"^/lessons/[^/]+/files$")
 RATE_LIMIT = 300
 WINDOW = timedelta(minutes=1)
 
+SWEEP_EVERY = 1000  # requests between sweeps of idle clients
+
 # Sliding-window state, per client IP (module level so tests can reset it).
 HITS: dict[str, deque] = defaultdict(deque)
 REPORTED: dict[str, object] = {}
+REQUESTS_SINCE_SWEEP = 0
 
 
 def reset() -> None:
+    global REQUESTS_SINCE_SWEEP
     HITS.clear()
     REPORTED.clear()
+    REQUESTS_SINCE_SWEEP = 0
+
+
+def sweep(now) -> None:
+    """Forget clients with no request inside the window, so memory cannot grow
+    without bound (e.g. many spoofed addresses) (3.17 E5)."""
+    for ip in [ip for ip, hits in HITS.items() if not hits or now - hits[-1] >= WINDOW]:
+        del HITS[ip]
+        REPORTED.pop(ip, None)
 
 
 class BodySizeLimit:
@@ -86,8 +99,13 @@ class RateLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        global REQUESTS_SINCE_SWEEP
         ip = throttle_service.clean_ip(scope["client"][0] if scope.get("client") else None) or "unknown"
         now = clock.now()
+        REQUESTS_SINCE_SWEEP += 1
+        if REQUESTS_SINCE_SWEEP >= SWEEP_EVERY:
+            sweep(now)
+            REQUESTS_SINCE_SWEEP = 0
         window = HITS[ip]
         while window and now - window[0] >= WINDOW:
             window.popleft()

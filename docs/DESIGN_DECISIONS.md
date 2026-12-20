@@ -1057,5 +1057,32 @@ effects (16) need submissions and the report queue to exist.
 | D118 | The `tools` container mounts the repository read-only at `/repo` (`REPO_ROOT`) | Repository checks can run inside Docker like every other test |
 | D119 | Dependency audit: `pip-audit --local` inside the tools image (the exact packages from `uv.lock`), output saved to `evidence/dependency-audit.txt`; `npm audit` added with the frontend | Brief F and SUB: assess dependency vulnerabilities, keep raw results |
 
+### 3.17 Edge-case review (Deepam: "think about edge cases")
+
+A review of the backend against the decisions above. Each fix below has a
+test in `tests/test_edge_cases.py` that **failed before the fix** and passes
+after.
+
+| # | Problem found | Fix |
+|---|---|---|
+| E1 | Decision 1.13b (one guarded profile-creation function + test) was **never implemented**: profiles were created directly in six places | `account_service.add_profile` refuses a profile whose table does not match `users.role`; every path uses it, the seed included |
+| E2 | A successful login did not reset the failure count: 4 typos, a success, 1 more typo → locked out for 15 minutes | Per-account failures count from the later of 15 minutes ago and the last successful login on that IP (the per-IP count is unchanged) |
+| E3 | The academic year was computed in UTC: an assessment published at 00:30 IST on 1 April fell into the previous year | The year boundary is computed in Indian time (UTC+05:30, no daylight saving) |
+| E4 | Race between the report worker and a teacher correction: the worker could save old numbers and clear the stale flag the correction had just set | The worker locks the report row before reading scores, and marking a report stale is always a real UPDATE (it waits for the lock and is applied after) |
+| E5 | The rate limiter never forgot an IP, so memory could grow without bound (e.g. spoofed addresses) | Every 1000 requests, clients with no request inside the window are forgotten |
+| E6 | The retry key was not explicitly tied to its assessment (the outcome was already 409, by accident) | A retry must repeat the same assessment and the same answers |
+
+**Known gaps, not fixed** (to be listed in the README's limitations):
+
+| # | Gap | Why left / what it would take |
+|---|---|---|
+| K1 | No password change, and no forced change of the temporary password on first login (D35) | Not in the brief's flows; needs a change-password route and a `must_change_password` flag |
+| K2 | No route to move a student to another class or school (promotion/transfer, 1.8); only possible in the database | The data model and authorisation already handle it (tested in `test_records.py`) |
+| K3 | No route to remove a teacher from a class (1.17d says the link should go when they leave) | Disable (feature 5) covers a teacher leaving the school |
+| K4 | `Secure` cookies on `http://localhost`: Chrome and Firefox accept them; Safari may not | `COOKIE_SECURE=false` for local Safari testing only |
+| K5 | Export-then-erase after a transfer: the "export done" check matches the student id, not which school exported | Rare; would compare the export's school with the student's current school |
+| K6 | If a job fails, it is re-read after rollback; in that gap another worker could claim it | Harmless here (one worker); a status update guarded by the job id and status would close it |
+| K7 | Rate limit in process memory (D112), audit entries never purged (D95), inactive accounts not deleted (D96), no guardian account creation (D60) | Recorded with their decisions |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

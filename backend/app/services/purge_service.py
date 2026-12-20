@@ -17,20 +17,20 @@ Security events (180 days) can only be purged by the owner role
 Audit entries are kept (append-only); see the limitation in 1.17d / 3.14.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.core.academic import academic_year
+from app.core.academic import academic_year, academic_year_start
 from app.models import AuditLog
 from app.repositories import audit as audit_repo
 from app.repositories import retention as retention_repo
 
 
 def previous_academic_year_start(now: datetime) -> datetime:
-    """Start (1 April) of the academic year before the current one."""
+    """Start (1 April, IST) of the academic year before the current one."""
     current_start_year = int(academic_year(now)[:4])
-    return datetime(current_start_year - 1, 4, 1, tzinfo=timezone.utc)
+    return academic_year_start(f"{current_start_year - 1}-00")
 
 
 def run(db: Session, now: datetime) -> dict[str, int]:
