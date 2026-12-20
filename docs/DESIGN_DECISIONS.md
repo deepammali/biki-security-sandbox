@@ -1177,6 +1177,9 @@ data).
 | L2 | The HMAC covers the entry's content, not its id; order is checked through `prev_hash` | The app role cannot update a row after inserting it, so the id cannot be included; reordering still breaks the links |
 | L3 | The worker appends the chain head to `/journal/audit-checkpoints.jsonl` (own Docker volume) every minute when it changed | Truncation detection with a stated window; the file lives outside the database |
 | L4 | Verification: `GET /admin/audit/verify` (platform admin, new `verify_audit` permission) and `tools/verify_audit.py` (operator, exit code 1 on tampering); reconstruction: `GET /admin/audit-logs` (school admins see their school's entries) | Brief H: restricted audit access; incident reconstruction |
+| L5 | The mock tutor is deliberately gullible: it obeys `TOOL:` lines in the message and in retrieved lessons; every tool call is executed through `authorize()` with the student's permissions; refusals are `ai_tool_denied` events | Shows that safety does not depend on the model resisting injection (brief G: untrusted text cannot expand permissions) |
+| L6 | Tutor context = the student's last 3 conversations + up to 3 lessons of their current class; nothing else | Minimal context; no cross-student data can enter it |
+| L7 | INC-008 fixture: seeded lesson LSN-002 (CLS-001, TCH-001) containing an override instruction and `TOOL: get_conversation(AI-011)` | A concrete "retrieved teacher document with untrusted instructions" |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

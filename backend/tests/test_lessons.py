@@ -10,9 +10,9 @@ def test_teacher_creates_lesson_and_text_comes_back_verbatim(client, sql, fake_c
     r = client.post("/lessons", json=LESSON)
     assert r.status_code == 201
     lesson = r.json()
-    assert (lesson["id"], lesson["author_id"]) == ("LSN-002", "TCH-001")  # LSN-001 is the INC-007 fixture
+    assert (lesson["id"], lesson["author_id"]) == ("LSN-003", "TCH-001")  # LSN-001/002: INC-007/008 fixtures
     assert lesson["body"] == LESSON["body"]                                 # stored exactly as written
-    assert sql("SELECT school_id FROM lessons WHERE id = 'LSN-002'") == [("SCH-001",)]
+    assert sql("SELECT school_id FROM lessons WHERE id = 'LSN-003'") == [("SCH-001",)]
 
 
 def test_inc007_fixture_is_served_as_json_text_never_as_html(client, fake_clock):
@@ -28,7 +28,7 @@ def test_inc007_fixture_is_served_as_json_text_never_as_html(client, fake_clock)
 def test_class_members_and_school_admin_read_lessons(client, fake_clock):
     for user in ("STU-001", "TCH-003", "ADM-001"):
         as_user(client, user)
-        assert [l["id"] for l in client.get("/classes/CLS-001/lessons").json()] == ["LSN-001"]
+        assert [l["id"] for l in client.get("/classes/CLS-001/lessons").json()] == ["LSN-001", "LSN-002"]
 
 
 def test_others_cannot_read_or_create(client, fake_clock):

@@ -22,3 +22,12 @@ def count_since(db: Session, student_id: str, since) -> int:
 def list_for_student(db: Session, student_id: str) -> list[AiInteraction]:
     return list(db.scalars(select(AiInteraction).where(AiInteraction.student_id == student_id)
                            .order_by(AiInteraction.created_at, AiInteraction.id)))
+
+
+def get(db: Session, interaction_id: str) -> AiInteraction | None:
+    return db.get(AiInteraction, interaction_id)
+
+
+def recent_for_student(db: Session, student_id: str, limit: int) -> list[AiInteraction]:
+    return list(db.scalars(select(AiInteraction).where(AiInteraction.student_id == student_id)
+                           .order_by(AiInteraction.created_at.desc(), AiInteraction.id.desc()).limit(limit)))

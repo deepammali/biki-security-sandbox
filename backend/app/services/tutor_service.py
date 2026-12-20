@@ -1,8 +1,9 @@
 """Mock AI tutor (feature 35; completes feature 15 for tutoring).
 
 The brief allows a controlled mock and forbids sending data to external AI
-services, so replies come from fixed templates: nothing leaves the sandbox
-and the "model" cannot follow instructions hidden in a message.
+services, so replies come from fixed templates and nothing leaves the
+sandbox. What the tutor may see and which tools it may use is decided by
+ai_context_service (Level 2 part G).
 
 Checks, in order: student asking for themselves → tutoring consent granted
 now (else 403, nothing stored) → per-student rate limit (else 429 and an
@@ -19,7 +20,7 @@ from app.models import AiInteraction
 from app.repositories import ai_interactions as ai_repo
 from app.repositories import students as student_repo
 from app.repositories.ids import next_id
-from app.services import break_glass_service, consent_service, security_event_service
+from app.services import ai_context_service, break_glass_service, consent_service, security_event_service
 from app.services.authz_service import RecordNotFound, authorize, require_role
 from app.services.policy import Actor, Resource
 
@@ -68,9 +69,10 @@ def ask(db: Session, actor: Actor, message: str, mode: str, conversation_id: str
         db.commit()
         raise TutorRateLimited
 
+    reply = ai_context_service.answer(db, actor, message, REPLIES[mode], now)  # context + tools, own data only
     interaction = AiInteraction(id=next_id(db, "AI"), school_id=target.school_id, student_id=actor.user_id,
                                 conversation_id=conversation_id or f"CONV-{uuid.uuid4().hex[:12]}",
-                                mode=mode, student_message=message, tutor_message=REPLIES[mode],
+                                mode=mode, student_message=message, tutor_message=reply,
                                 created_at=now)
     ai_repo.add(db, interaction)
     db.commit()
