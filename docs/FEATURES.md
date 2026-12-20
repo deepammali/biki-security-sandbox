@@ -74,7 +74,7 @@ is committed.
 | # | Feature | Source | Status |
 |---|---|---|---|
 | 31 | Strict schema validation, request size limit, rate limits (login, tutor) | F | todo |
-| 32 | Safe errors; 401 authentication / 403 authorisation / 409–422 integrity | F | todo |
+| 32 | Safe errors; 401 authentication / 403 authorisation / 409–422 integrity | F | done |
 | 33 | Security event recording by category, no personal details | F, C19 | todo |
 | 34 | Secrets from environment; `.env.example` | F, SUB | todo |
 | 35 | Mock AI tutor endpoint, consent-gated and rate-limited | F, PC | todo |

@@ -35,6 +35,7 @@ Contents
 25. [Retention purge](#25-retention-purge)
 26. [Lessons: untrusted content (INC-007)](#26-lessons-untrusted-content-inc-007)
 27. [Uploading and downloading lesson files](#27-uploading-and-downloading-lesson-files)
+28. [Error responses](#28-error-responses)
 
 ---
 
@@ -931,3 +932,25 @@ flowchart TD
 - Verified live through the API container (upload → 201, file in /uploads).
 
 Tests: `test_uploads.py` (7 tests).
+
+## 28. Error responses
+
+```mermaid
+flowchart LR
+    E["Something goes wrong"] --> K{"Kind"}
+    K -->|"not signed in"| A["401 not signed in"]
+    K -->|"role may not do this"| F["403 not allowed"]
+    K -->|"record missing OR not yours"| N["404 not found (identical)"]
+    K -->|"conflict, limit, stale version"| C["409 with a short reason"]
+    K -->|"bad input"| V["422: field, message, type only<br/>(submitted value never echoed)"]
+    K -->|"bug / crash"| X["500 internal error + error_id<br/>details only in the server log"]
+```
+
+- FastAPI's default 422 copies the submitted value into the response, which
+  would send a too-long password straight back; ours returns only where and
+  what (verified by a test).
+- A crash returns `{"detail": "internal error", "error_id": "…"}`; the same
+  id appears in the server log with the traceback, so it can be traced
+  without exposing anything to the client.
+
+Tests: `test_errors.py` (4 tests).

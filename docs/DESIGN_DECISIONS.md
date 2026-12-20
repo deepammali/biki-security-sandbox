@@ -1041,5 +1041,12 @@ effects (16) need submissions and the report queue to exist.
 | D107 | Downloads use `Content-Disposition: attachment` (plus the global nosniff and deny-all CSP) | The browser saves the file; it never renders or runs it |
 | D108 | Added dependency: `python-multipart` (FastAPI's multipart parser) | Required for file uploads; pinned in `uv.lock` |
 
+### 3.16 Section F: API security
+
+| # | Choice | Reason |
+|---|---|---|
+| D109 | Custom 422 handler returns only `loc`, `msg`, `type` for each error | FastAPI's default includes the submitted `input`, which echoed passwords back (found and verified before the fix) |
+| D110 | Unhandled errors → 500 `{"detail": "internal error", "error_id"}`; traceback logged server-side with the same id | No internals reach the client; errors stay traceable |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

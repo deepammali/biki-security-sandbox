@@ -10,9 +10,11 @@ Layers (DESIGN_DECISIONS 3.2), each calling only the one below:
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api import admin, assessments, auth, consent, exports, lessons, records
+from app.api import errors
 from app.api.deps import require_csrf_header
 from app.api.headers import AccessLogMiddleware, NoStoreMiddleware, SecurityHeadersMiddleware
 from app.core import config, logging_setup
@@ -36,6 +38,10 @@ app.include_router(consent.router)
 app.include_router(assessments.router)
 app.include_router(exports.router)
 app.include_router(lessons.router)
+
+
+app.add_exception_handler(RequestValidationError, errors.validation_error)
+app.add_exception_handler(Exception, errors.unexpected_error)
 
 
 @app.exception_handler(authz_service.RecordNotFound)
