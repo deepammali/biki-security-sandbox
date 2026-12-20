@@ -272,3 +272,20 @@ class LessonFileOut(ResponseModel):
     content_type: str
     size_bytes: int
     created_at: datetime
+
+
+# ------------------------------------------------------------------ tutor
+
+class TutorRequest(StrictRequest):
+    message: str = Field(min_length=1, max_length=1000)
+    mode: Literal["learn", "challenge", "research"] = "learn"
+    conversation_id: str | None = Field(default=None, pattern=r"^CONV-[A-Za-z0-9]{1,40}$")
+
+
+class AiInteractionOut(ResponseModel):
+    id: str
+    conversation_id: str
+    mode: str
+    student_message: str
+    tutor_message: str
+    created_at: datetime

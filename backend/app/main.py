@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api import admin, assessments, auth, consent, exports, lessons, records
+from app.api import admin, assessments, auth, consent, exports, lessons, records, tutor
 from app.api import errors
 from app.api.deps import require_csrf_header
 from app.api.limits import BodySizeLimit, RateLimit
@@ -42,6 +42,7 @@ app.include_router(consent.router)
 app.include_router(assessments.router)
 app.include_router(exports.router)
 app.include_router(lessons.router)
+app.include_router(tutor.router)
 
 
 app.add_exception_handler(RequestValidationError, errors.validation_error)

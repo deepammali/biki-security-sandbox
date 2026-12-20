@@ -42,7 +42,7 @@ is committed.
 |---|---|---|---|
 | 13 | Guardian link claim + verification by school admin (simulated) | C, 1.27 | done (`/guardian/links`, `/admin/guardian-links/...`) |
 | 14 | Per-purpose consent view / update by verified guardians; history in audit log | C, PC, 1.22 | done (`GET`/`PUT /students/{id}/consent`) |
-| 15 | Consent checked before tutoring, submissions, analytics; jobs re-check | C, INC-005 | doing (submissions and jobs done; tutoring with 35) |
+| 15 | Consent checked before tutoring, submissions, analytics; jobs re-check | C, INC-005 | done (submissions, jobs, tutoring) |
 | 16 | Withdrawal effects: cancel pending jobs, block sessions on next request, schedule 90-day deletion with 48-hour notice | C, 1.17c | done (INC-005) |
 | 17 | Guardian summary view (approved summaries, not raw AI chats) | PC | done (`GET /guardian/summary`) |
 | 18 | Role-limited exports; school-admin export of the official record | C, 1.17b | done (`POST /exports/class`, `GET /exports/students/{id}/official-record`) |
@@ -73,11 +73,11 @@ is committed.
 
 | # | Feature | Source | Status |
 |---|---|---|---|
-| 31 | Strict schema validation, request size limit, rate limits (login, tutor) | F | done (tutor limit with 35) |
+| 31 | Strict schema validation, request size limit, rate limits (login, tutor) | F | done |
 | 32 | Safe errors; 401 authentication / 403 authorisation / 409–422 integrity | F | done |
 | 33 | Security event recording by category, no personal details | F, C19 | done |
 | 34 | Secrets from environment; `.env.example` | F, SUB | todo |
-| 35 | Mock AI tutor endpoint, consent-gated and rate-limited | F, PC | todo |
+| 35 | Mock AI tutor endpoint, consent-gated and rate-limited | F, PC | done (`POST /tutor`, `GET /students/{id}/ai-interactions`) |
 | 36 | Dependency vulnerability scans (`pip-audit`, `npm audit`) — evidence | F, SUB | todo |
 
 ## Level 2 (optional)

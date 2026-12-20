@@ -1050,6 +1050,9 @@ effects (16) need submissions and the report queue to exist.
 | D111 | Body limit 1 MB (15 MB + 64 KB on upload routes), checked on `Content-Length` and by counting bytes as they arrive; over the limit the middleware answers 413 itself | Lying or chunked requests are still stopped; FastAPI would otherwise turn the cut-off into a generic 400 |
 | D112 | Global rate limit: 300 requests per minute per client IP, sliding window in process memory, 429 + `Retry-After`, one `rate_limited` abuse event per IP per window | Simple and explainable; limitation: per process and reset on restart — a shared store (Redis, or Cloud Armor on GCP) for multiple instances |
 | D113 | Integrity failures recorded as `integrity` events: `conflicting_submission`, `attempt_limit_reached`, `stale_correction` (via `security_event_service`) | Part F: authentication, authorisation and integrity failures are told apart; input for detection (part I) |
+| D114 | The tutor is a mock with fixed replies per mode (`learn`, `challenge`, `research`); no real model is called | Brief: mock AI is sufficient and private data must not go to external AI services |
+| D115 | Tutor checks: student only → tutoring consent now (403, nothing stored) → 5 per minute and 100 per day per student, counted in the database (429 + `tutor_rate_limited` abuse event) | Consent per request (INC-005 active session); limits survive restarts and multiple processes |
+| D116 | Conversation history: the student only; platform admin only under break-glass (audited); guardians and teachers get 404 | Product context and P4: private by default |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

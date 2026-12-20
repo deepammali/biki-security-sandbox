@@ -37,6 +37,7 @@ Contents
 27. [Uploading and downloading lesson files](#27-uploading-and-downloading-lesson-files)
 28. [Error responses](#28-error-responses)
 29. [Size limits, rate limits and security events](#29-size-limits-rate-limits-and-security-events)
+30. [Mock AI tutor](#30-mock-ai-tutor)
 
 ---
 
@@ -984,3 +985,31 @@ flowchart TD
 - Events carry ids, IPs and counts — never message content or passwords.
 
 Tests: `test_limits.py` (5 tests).
+
+## 30. Mock AI tutor
+
+```mermaid
+flowchart TD
+    Q["POST /tutor (message, mode, conversation_id?)"] --> R{"Caller is a student?"}
+    R -->|"no"| F["403"]
+    R -->|"yes"| C{"Tutoring consent granted<br/>by every guardian, right now?"}
+    C -->|"no"| N["403 consent required<br/>nothing stored"]
+    C -->|"yes"| L{"Under 5 this minute<br/>and 100 today?"}
+    L -->|"no"| T["429 + abuse event tutor_rate_limited"]
+    L -->|"yes"| M["Fixed template reply for the mode<br/>(no external AI, no instruction following)"]
+    M --> S["Store ai_interaction (AI-NNN)"]
+    S --> OK["201 reply"]
+    H["GET /students/ID/ai-interactions"] --> HV{"The student themself?<br/>(or platform admin under break-glass)"}
+    HV -->|"no: guardians, teachers, admins"| N4["404"]
+    HV -->|"yes"| HL["Conversation history"]
+```
+
+- A controlled mock (allowed by the brief): replies come from fixed
+  templates per mode, so no data leaves the sandbox and nothing in a
+  message can change what the "model" does.
+- Consent is read on every request, so a withdrawal stops tutoring in an
+  already signed-in session (feature 15 complete).
+- The per-student limit is counted in the database, so it holds across API
+  processes, unlike the general per-IP limit.
+
+Tests: `test_tutor.py` (7 tests).
