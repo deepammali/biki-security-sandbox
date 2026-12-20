@@ -1053,6 +1053,8 @@ effects (16) need submissions and the report queue to exist.
 | D114 | The tutor is a mock with fixed replies per mode (`learn`, `challenge`, `research`); no real model is called | Brief: mock AI is sufficient and private data must not go to external AI services |
 | D115 | Tutor checks: student only → tutoring consent now (403, nothing stored) → 5 per minute and 100 per day per student, counted in the database (429 + `tutor_rate_limited` abuse event) | Consent per request (INC-005 active session); limits survive restarts and multiple processes |
 | D116 | Conversation history: the student only; platform admin only under break-glass (audited); guardians and teachers get 404 | Product context and P4: private by default |
+| D117 | Secrets have no defaults: a missing variable raises at first use; tests check placeholders in `.env.example`, `.env` git-ignored, and no hardcoded secrets in code or compose | Fail fast; nothing usable leaks through the repository |
+| D118 | The `tools` container mounts the repository read-only at `/repo` (`REPO_ROOT`) | Repository checks can run inside Docker like every other test |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

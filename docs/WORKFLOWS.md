@@ -38,6 +38,7 @@ Contents
 28. [Error responses](#28-error-responses)
 29. [Size limits, rate limits and security events](#29-size-limits-rate-limits-and-security-events)
 30. [Mock AI tutor](#30-mock-ai-tutor)
+31. [Configuration and secrets](#31-configuration-and-secrets)
 
 ---
 
@@ -1013,3 +1014,27 @@ flowchart TD
   processes, unlike the general per-IP limit.
 
 Tests: `test_tutor.py` (7 tests).
+
+## 31. Configuration and secrets
+
+```mermaid
+flowchart LR
+    ENV[".env (git-ignored)<br/>copied from .env.example placeholders"] --> DC["docker compose<br/>passes each service only what it needs"]
+    DC -->|"owner password"| DB[("db")]
+    DC -->|"app role password, HMAC key"| API["api"]
+    DC -->|"app role password"| W["worker"]
+    DC -->|"owner + app passwords, demo password"| T["tools: setup, seed, tests"]
+    API -.->|"never receives"| X["owner password"]
+```
+
+- Every secret comes from an environment variable; `app/core/config.py`
+  raises "missing required environment variable X" instead of falling back
+  to a default, so a misconfigured service stops at once.
+- `.env` is git-ignored; `.env.example` holds placeholders only
+  (`replace-with-…`), checked by a test.
+- A test scans the backend code and compose file for hardcoded
+  password/secret values.
+- Least privilege per service: the API and worker never get the owner
+  password (D6).
+
+Tests: `test_config.py` (4 tests).

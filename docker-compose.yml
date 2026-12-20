@@ -64,9 +64,11 @@ services:
       LOG_HMAC_KEY: ${LOG_HMAC_KEY}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       DATASET_PATH: /data/02_BIKI_Synthetic_Dataset.json
+      REPO_ROOT: /repo
     volumes:
       - ./BIKI_Cybersecurity_Candidate_Kit_Deepam_Mali:/data:ro
       - ./backend:/backend
+      - .:/repo:ro   # whole repository, read-only, for repository checks in tests
     depends_on:
       db:
         condition: service_healthy

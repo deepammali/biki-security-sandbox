@@ -76,7 +76,7 @@ is committed.
 | 31 | Strict schema validation, request size limit, rate limits (login, tutor) | F | done |
 | 32 | Safe errors; 401 authentication / 403 authorisation / 409–422 integrity | F | done |
 | 33 | Security event recording by category, no personal details | F, C19 | done |
-| 34 | Secrets from environment; `.env.example` | F, SUB | todo |
+| 34 | Secrets from environment; `.env.example` | F, SUB | done |
 | 35 | Mock AI tutor endpoint, consent-gated and rate-limited | F, PC | done (`POST /tutor`, `GET /students/{id}/ai-interactions`) |
 | 36 | Dependency vulnerability scans (`pip-audit`, `npm audit`) — evidence | F, SUB | todo |
 
