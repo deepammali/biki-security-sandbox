@@ -10,6 +10,7 @@ guardians cannot reach (P2).
 """
 
 from datetime import datetime
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -32,6 +33,44 @@ class LoginRequest(StrictRequest):
 class Identity(ResponseModel):
     id: str
     role: str
+
+
+# ------------------------------------------------------------- accounts
+
+# Sandbox rule: only synthetic example.invalid addresses (no real people).
+SandboxEmail = Annotated[str, Field(max_length=254, pattern=r"^[A-Za-z0-9._%+-]+@example\.invalid$")]
+DisplayName = Annotated[str, Field(min_length=1, max_length=100)]
+
+
+class CreateStudentRequest(StrictRequest):
+    email: SandboxEmail
+    display_name: DisplayName
+    class_id: str = Field(pattern=r"^CLS-[0-9]{3,}$")
+    age_band: str = Field(pattern=r"^[0-9]{1,2}[–-][0-9]{1,2}$")
+
+
+class CreateTeacherRequest(StrictRequest):
+    email: SandboxEmail
+    display_name: DisplayName
+
+
+class CreateSchoolAdminRequest(StrictRequest):
+    email: SandboxEmail
+    school_id: str = Field(pattern=r"^SCH-[0-9]{3,}$")
+
+
+class AssignClassRequest(StrictRequest):
+    class_id: str = Field(pattern=r"^CLS-[0-9]{3,}$")
+
+
+class DisableRequest(StrictRequest):
+    reason: str = Field(min_length=5, max_length=500)
+
+
+class NewAccountResponse(ResponseModel):
+    id: str
+    role: str
+    temporary_password: str  # shown once; hand it to the user out of band
 
 
 # -------------------------------------------------------------- records

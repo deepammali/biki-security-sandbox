@@ -898,5 +898,19 @@ Decision: when a user asks for a record they may not see, the API answers
 | D32 | Record ids in paths must match their format (e.g. `^STU-[0-9]{3,}$`), else 422 | Malformed or injection-shaped input never reaches a query |
 | D33 | All request bodies extend `StrictRequest` (`extra="forbid"`); a test reads the OpenAPI description and fails if any body accepts unknown fields | Client-supplied role/school/score fields are rejected, and new endpoints cannot forget it |
 
+### 3.8 Features 4 and 5: provisioning and disable
+
+| # | Choice | Reason |
+|---|---|---|
+| D34 | No self-registration route exists; every account is created by an admin | Nobody can create an account or a role for themselves (brief A) |
+| D35 | A new account gets a random temporary password, returned once to the creating admin; only its hash is stored | No email is sent in the sandbox; the admin hands it over out of band. (A forced change on first login is not built yet) |
+| D36 | The new account's school comes from the class (students) or the admin's own school (teachers), never from the request | Brief B: never trust client-provided tenant fields |
+| D37 | Account emails must end in `@example.invalid` | Sandbox rule: synthetic people only; a real address is rejected (422) |
+| D38 | School admins may disable students and teachers of their own school only; the platform admin may disable anyone; nobody may disable themselves | Least privilege; a school admin cannot lock out a peer admin; no self-lockout |
+| D39 | Disabling revokes all the account's sessions in the same transaction and requires a reason, stored in the audit entry | The effect is immediate and justified |
+| D40 | Repeating an assignment or a disable is a no-op returning success | Safe retries |
+| D41 | Business-rule refusals (e.g. disabling yourself) are also recorded as `access_denied` events (`authz_service.forbid`) | Every refused privileged action is visible to admins |
+| D42 | No re-enable route yet | Not required by the brief; can be added the same way if needed |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

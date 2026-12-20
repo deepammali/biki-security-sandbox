@@ -8,23 +8,9 @@ and STU-017 (School 2). LIR-0NN is STU-0NN's report.
 """
 
 from app.main import app
-from tests.conftest import login
+from tests.conftest import as_user
 
-EMAIL = {
-    "STU-001": "learner01@example.invalid",
-    "TCH-001": "teacher1@example.invalid",
-    "TCH-003": "teacher3@example.invalid",
-    "TCH-004": "teacher4@example.invalid",
-    "GRD-001": "guardian1@example.invalid",
-    "ADM-001": "schooladmin1@example.invalid",
-    "PLT-001": "platformadmin@example.invalid",
-}
 NOT_FOUND = {"detail": "not found"}
-
-
-def as_user(client, user_id):
-    assert login(client, EMAIL[user_id]).status_code == 200
-    return client
 
 
 def denials(sql):

@@ -53,6 +53,12 @@ def authorize(db: Session, actor: Actor, action: str, resource: Resource, now: d
         raise RecordNotFound
 
 
+def forbid(db: Session, actor: Actor, action: str, target: str, now: datetime) -> None:
+    """A business rule refuses the action (e.g. disabling yourself): record and raise Forbidden."""
+    _record_denial(db, actor, action, target, now)
+    raise Forbidden
+
+
 def require_role(db: Session, actor: Actor, action: str, now: datetime) -> None:
     """For actions not tied to one record: record the denial and raise Forbidden (→ 403)."""
     if not role_allows(actor, action):

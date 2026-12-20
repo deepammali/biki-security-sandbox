@@ -82,3 +82,23 @@ def make_client(ip: str = CLIENT_IP) -> TestClient:
 
 def login(client: TestClient, email: str, password: str = DEMO_PASSWORD):
     return client.post("/auth/login", json={"email": email, "password": password})
+
+
+# Seed accounts used across tests (all synthetic, example.invalid).
+EMAIL = {
+    "STU-001": "learner01@example.invalid",
+    "STU-002": "learner02@example.invalid",
+    "TCH-001": "teacher1@example.invalid",
+    "TCH-003": "teacher3@example.invalid",
+    "TCH-004": "teacher4@example.invalid",
+    "GRD-001": "guardian1@example.invalid",
+    "ADM-001": "schooladmin1@example.invalid",
+    "ADM-002": "schooladmin2@example.invalid",
+    "PLT-001": "platformadmin@example.invalid",
+}
+
+
+def as_user(client: TestClient, user_id: str) -> TestClient:
+    """Sign the client in as a seed account."""
+    assert login(client, EMAIL[user_id]).status_code == 200
+    return client

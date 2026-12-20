@@ -17,6 +17,8 @@ Contents
 7. [Protections on every request](#7-protections-on-every-request)
 8. [Authorisation: may this user do this to this record?](#8-authorisation-may-this-user-do-this-to-this-record)
 9. [Reading student records](#9-reading-student-records)
+10. [Creating accounts](#10-creating-accounts)
+11. [Disabling an account](#11-disabling-an-account)
 
 ---
 
@@ -376,3 +378,73 @@ Incident evidence:
 
 Tests: `test_records.py` (16 tests: both incidents, scope per role, fields
 per role, ignored client fields, malformed ids, strict bodies, transfer).
+
+## 10. Creating accounts
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (ADM-001)
+    participant A as api/admin.py
+    participant S as account_service
+    participant P as policy
+    participant D as Database
+    B->>A: POST /admin/students (email, name, class_id, age_band)
+    A->>A: strict body, example.invalid email, id formats
+    A->>S: create_student(actor, ...)
+    S->>P: require_role create_student_account
+    alt role lacks the action
+        P-->>B: 403 not allowed (event recorded)
+    else school admin
+        S->>D: load class, take ITS school
+        S->>P: authorize: class in admin's school?
+        alt other school
+            P-->>B: 404 not found (event recorded)
+        else own school
+            S->>D: email free? (else 409)
+            S->>D: users + students rows, id from sequence (STU-021)
+            S->>D: audit user.created (ids only)
+            S-->>B: 201 id, role, temporary password (shown once)
+        end
+    end
+```
+
+| Route | Who | Notes |
+|---|---|---|
+| `POST /admin/students` | school admin | class must be in the admin's school; school taken from the class |
+| `POST /admin/teachers` | school admin | school = the admin's school |
+| `POST /admin/teachers/{id}/classes` | school admin | teacher and class both in the admin's school; repeating is a no-op |
+| `POST /admin/school-admins` | platform admin | school must exist |
+
+- There is **no self-registration route**: every account is created by an
+  admin, so nobody can create an account or role for themselves.
+- The request can never set school or role: unknown fields → 422.
+- Emails must be `@example.invalid` (sandbox: synthetic people only).
+- A random temporary password is returned once; only its Argon2id hash is
+  stored. Duplicate email (any case) → 409.
+
+Tests: `test_accounts.py` (provisioning tests).
+
+## 11. Disabling an account
+
+```mermaid
+flowchart TD
+    R["POST /admin/users/ID/disable (reason)"] --> RR{"Role has disable_account?"}
+    RR -->|"no"| F1["403 + event"]
+    RR -->|"yes"| L{"Target exists and not erased?"}
+    L -->|"no"| N1["404"]
+    L -->|"yes"| SC{"Target's school matches<br/>(platform admin: any)?"}
+    SC -->|"no"| N2["404 + event"]
+    SC -->|"yes"| T{"Not yourself, and target role allowed?<br/>school admin: student, teacher only"}
+    T -->|"no"| F2["403 + event"]
+    T -->|"yes"| D{"Already disabled?"}
+    D -->|"yes"| OK1["204, nothing changes"]
+    D -->|"no"| W["status = disabled<br/>revoke ALL sessions<br/>audit user.disabled + reason"]
+    W --> OK2["204"]
+```
+
+- Effect is immediate: the account's live sessions stop working on their
+  next request, and login fails (same generic message as a wrong password).
+- A reason (5–500 characters) is required and stored in the audit entry.
+- Guardians have no school, so only the platform admin can disable them.
+
+Tests: `test_accounts.py` (disable tests).
