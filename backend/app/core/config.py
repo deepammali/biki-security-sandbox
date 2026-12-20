@@ -1,0 +1,33 @@
+"""Settings, read from environment variables only (no secrets in code)."""
+
+import os
+
+APP_DB_USER = "biki_app"  # fixed: backend/sql/grants.sql grants to this role
+BASELINE_DB = "biki_baseline"  # seeded template; never modified after setup
+
+
+def _env(name: str, default: str | None = None) -> str:
+    value = os.environ.get(name, default)
+    if value is None:
+        raise RuntimeError(f"missing required environment variable {name}")
+    return value
+
+
+DB_HOST = _env("DB_HOST", "localhost")
+DB_PORT = _env("DB_PORT", "5432")
+DB_NAME = _env("DB_NAME", "biki")
+COOKIE_SECURE = _env("COOKIE_SECURE", "true").lower() == "true"
+
+
+def db_url(user: str, password: str, database: str) -> str:
+    return f"postgresql+psycopg://{user}:{password}@{DB_HOST}:{DB_PORT}/{database}"
+
+
+def app_db_url(database: str = DB_NAME) -> str:
+    """URL for the restricted app role (used by the API)."""
+    return db_url(APP_DB_USER, _env("APP_DB_PASSWORD"), database)
+
+
+def owner_db_url(database: str) -> str:
+    """URL for the owner role (setup, seeding and tests only)."""
+    return db_url(_env("POSTGRES_USER"), _env("POSTGRES_PASSWORD"), database)
