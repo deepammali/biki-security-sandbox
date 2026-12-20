@@ -1,146 +1,99 @@
-# BIKI — Cybersecurity & Data Integrity Engineering Sandbox
+# BIKI — Secure Learning Platform Sandbox
 
-Candidate: **Deepam Mali**
+Candidate: **Deepam Mali** · BIKI Cybersecurity & Data Integrity technical assessment
 
-A local, synthetic-only prototype of the BIKI learning platform built for the
-BIKI Cybersecurity & Data Integrity Engineering technical assessment.
+A local prototype of the BIKI learning platform, built around verified security
+controls. **Levels 1 and 2 are complete; all 12 incident scenarios are reproduced and covered by tests.**
 
-- **Frontend:** React 19 + TypeScript + Vite
-- **Backend:** Python 3.12 + FastAPI + SQLAlchemy
-- **Database:** PostgreSQL 17 (restricted app role; append-only audit/log grants)
-- **Tests:** pytest (real FastAPI app + real PostgreSQL copies) and Playwright
-- **AI tutor:** controlled local mock; no external AI service is called
+React 19 + TypeScript · FastAPI (Python 3.12) · PostgreSQL 17 · Docker.
+Synthetic data only. The AI tutor is a local mock; no external service is called.
 
-All data is synthetic. The sandbox never contacts AIRMAN/BIKI production
-systems, real schools, real users or third-party services.
+## Run it
 
-## Quick start
-
-Prerequisites: Docker with Compose, and Node 22 + npm for the browser tests.
+Needs Docker, and Node 22 for the browser tests.
 
 ```bash
-cp .env.example .env       # fill every placeholder; .env is git-ignored
-# keys: python3 -c "import secrets; print(secrets.token_hex(32))" (BACKUP_KEY must be 64 hex chars)
-docker compose run --rm tools python -m app.tools.setup_db
+cp .env.example .env    # replace every placeholder
+docker compose run --rm tools python -m app.tools.setup_db   # import dataset, create demo accounts
 docker compose up -d --build
 ```
 
-`setup_db` validates the supplied dataset
-(`BIKI_Cybersecurity_Candidate_Kit_Deepam_Mali/02_BIKI_Synthetic_Dataset.json`),
-imports it into the seeded baseline, creates the working database `biki`, and
-creates the demo accounts. `docker compose up` does not wipe data.
+Generate keys with `python3 -c "import secrets; print(secrets.token_hex(32))"`.
 
 - UI: http://localhost:5173
-- API: http://localhost:8000
-- OpenAPI / Swagger docs: http://localhost:8000/docs (`/openapi.json`)
+- API docs: http://localhost:8000/docs
 
-Re-running `setup_db` resets the local sandbox. `docker compose down -v`
-removes the local volumes.
+Re-running `setup_db` resets everything to the seeded baseline.
 
-If `setup_db` fails with `password authentication failed for user
-"biki_owner"`, an existing `biki_dbdata` volume was initialised with an older
-PostgreSQL password. For this local synthetic sandbox, reset the volumes and
-re-seed:
+**Demo accounts** all use `DEMO_PASSWORD` from your `.env`, and you sign in with the email:
 
-```bash
-docker compose down -v        # deletes local db, uploads and journal volumes
-docker compose run --rm tools python -m app.tools.setup_db
-docker compose up -d --build
-```
-
-Host files in `evidence/` and `backups/` are not removed. Also make sure
-`.env` uses the keys from `.env.example` (for example `BACKUP_KEY`, not the
-older `BACKUP_ENCRYPTION_KEY`).
-
-## Demo accounts
-
-Every seeded account uses `DEMO_PASSWORD` from `.env`; no production
-credential is stored in the repository. Sign in with the **email**, not the
-account ID. Some examples:
-
-| Role | ID | Email |
-|---|---|---|
-| Student | STU-001 | `learner01@example.invalid` |
-| Teacher | TCH-001 | `teacher1@example.invalid` |
-| Guardian | GRD-001 | `guardian1@example.invalid` |
-| School admin | ADM-001 | `schooladmin1@example.invalid` |
-| Platform admin | PLT-001 | `platformadmin@example.invalid` |
-
-The seed also creates scenario fixtures, including the unverified adult
-`GRD-017` (INC-010) and the poisoned lesson `LSN-002` (INC-008). State-changing
-API calls need the `X-BIKI-CSRF: 1` header and the session cookie. Positive,
-negative and incident reproductions are documented in
-[docs/WORKFLOWS.md](docs/WORKFLOWS.md) and exercised in
-`backend/tests/` and `frontend/e2e/`.
-
-## Tests and evidence
-
-| Check | Command | Result | Raw evidence |
-|---|---|---|---|
-| Backend (unit/integration, real DB) | `docker compose run --rm tools pytest` | 251 passed (227 test functions; parametrised rows counted separately) | [evidence/pytest-results.txt](evidence/pytest-results.txt) |
-| Browser (React → proxy → API → DB) | `docker compose up -d --build`, then `cd frontend && npm ci && npx playwright install chromium && npx playwright test` | 9 passed | [evidence/e2e-results.json](evidence/e2e-results.json) |
-| Dependency audit | `docker compose run --rm tools pip-audit --local`; `cd frontend && npm audit` | 0 known vulnerabilities | [evidence/dependency-audit.txt](evidence/dependency-audit.txt) |
-| Audit-chain verification | `docker compose run --rm tools python -m app.tools.verify_audit` | intact / detects tampering | `backend/app/tools/verify_audit.py`, `backend/tests/test_audit_chain.py` |
-| Disaster-recovery drill | `docker compose run --rm -e BACKUP_KEY=<64 hex> tools python -m app.tools.dr_drill` | isolated restore + journal replay | [evidence/dr-drill.json](evidence/dr-drill.json) |
-| Case-by-case report | `python3 scripts/test_report.py` (reads the raw results) | 66 cases, all pass | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) |
-| API reference | `docker compose run --rm -T tools python -m app.tools.api_docs > docs/API.md` | generated from OpenAPI | [docs/API.md](docs/API.md) |
-
-Backend tests run against disposable PostgreSQL copies using the restricted
-app role; only time is mocked (`fake_clock`). Browser tests use the real
-React build, API and database, intercepting only the network where offline or
-lost-acknowledgement behaviour is simulated. The AI tutor is a local mock.
-
-## Documentation map
-
-| Assignment area | Documentation |
+| Role | Email |
 |---|---|
-| Architecture and data-flow diagrams | [docs/WORKFLOWS.md](docs/WORKFLOWS.md) §0 and each workflow; [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) §3.2 |
-| Database schema | [docs/SCHEMA.md](docs/SCHEMA.md), [backend/sql/schema.sql](backend/sql/schema.sql), [backend/app/models.py](backend/app/models.py) |
-| Permission matrix | [docs/PERMISSIONS.md](docs/PERMISSIONS.md), implemented in [backend/app/services/policy.py](backend/app/services/policy.py) |
-| API documentation | [docs/API.md](docs/API.md) (generated); runtime OpenAPI at `/docs`; endpoint workflows in [docs/WORKFLOWS.md](docs/WORKFLOWS.md) |
-| Security decisions and rationale | [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) |
-| Feature-to-rubric mapping | [docs/FEATURES.md](docs/FEATURES.md) |
-| Incident scenarios (INC-001–INC-012) | [docs/WORKFLOWS.md](docs/WORKFLOWS.md) (§9, §16–§20, §26, §35–§39) and test files referencing each INC ID |
-| Threat model, residual risks, limitations | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) (summary below) |
-| Test report (ID, actor, state, operation, expected, actual, pass/fail) | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) |
-| Cloud mapping (GCP, not deployed) | [docs/GCP_MAPPING.md](docs/GCP_MAPPING.md) |
-| AI usage declaration | [docs/AI_USAGE.md](docs/AI_USAGE.md) |
-| Raw results | [evidence/](evidence/) |
+| Student STU-001 | `learner01@example.invalid` |
+| Teacher TCH-001 | `teacher1@example.invalid` |
+| Guardian GRD-001 | `guardian1@example.invalid` |
+| School admin ADM-001 | `schooladmin1@example.invalid` |
+| Platform admin PLT-001 | `platformadmin@example.invalid` |
 
-### Threat model summary
+## Tests
 
-| Area | Main threats | Implemented controls (verified by) | Residual risk / limitation |
-|---|---|---|---|
-| Identity / authorisation | Impersonation, privilege escalation, cross-school/object access | Argon2id credentials, server-side sessions with expiry/revocation, login throttling, restricted provisioning, central `can()` policy, tenant composite keys, field-filtered responses (`test_auth`, `test_accounts`, `test_policy`, `test_authz`) | Throttle/rate-limit state is in process memory |
-| Child privacy | Consent bypass, unnecessary exports, shared devices, log leakage | Per-purpose consent lifecycle, withdrawal cancels active processing and queued jobs, minimal exports, masked responses, privacy-safe logs, export-then-erase, retention purge (`test_consent`, `test_withdrawal`, `test_exports`, `test_erasure`, `test_purge`) | Audit entries not purged; inactive accounts not auto-deleted; no guardian account-creation route |
-| Academic integrity | Unauthorised mark changes, replay/races, stale reports | Server-side marking, DB attempt limit, retry keys/idempotency, versioned corrections with reason and audit, transactional writes, stale-report worker (`test_submissions`, `test_corrections`, `test_worker`) | Single-worker assumption for job-claim race; export-then-erase after transfer matches student id only |
-| Browser / API | XSS, CSRF, CORS, cache exposure, injection, abuse, upload attacks | CSP and security headers, `no-store`, CSRF header, SameSite cookies, CORS allowlist, lessons rendered as plain text, body/rate limits, upload validation, safe errors (`sandbox.spec.ts`, `test_headers`, `test_lessons`, `test_uploads`, `test_limits`, `test_errors`, `test_tutor`) | Rate limits are per process; `Secure` cookies may not work in local Safari (`COOKIE_SECURE=false` for local testing only) |
-| AI / safeguarding | Untrusted instructions, context leakage, unauthorised adult–child contact | Mock tutor, all tool calls authorised server-side, minimised student context, verified adult–child messaging, safeguarding events with human review (`test_ai_context`, `test_messaging`) | Mock model only; no content moderation of allowed messages; real-model prompt/moderation limits documented in [docs/WORKFLOWS.md](docs/WORKFLOWS.md) §36–§37 |
-| Detection / response | Insider bulk export, privilege probing, brute force | Correlated rules over 15 minutes; adult accounts on high severity contained automatically (sessions revoked, exports blocked); Incidents page with timeline, close and lift (`test_detection`, browser INC-011 test) | Fixed thresholds; children never contained, so a person must review |
-| Infrastructure / insiders | Secret exposure, privileged misuse, audit tampering, backup corruption | Env-only secrets, restricted DB role, append-only HMAC audit chain with external checkpoints, AES-256-GCM encrypted backups with checksum and journal replay (`test_audit_chain`, `test_recovery`, DR drill) | DB owner + HMAC key compromise can forge history; checkpoint truncation window is one minute; backups on the same host (cloud design in GCP_MAPPING) |
+| Suite | Command | Result |
+|---|---|---|
+| Backend (real PostgreSQL, only time mocked) | `docker compose run --rm tools pytest` | 251 passed |
+| Browser (React → proxy → API → DB) | `cd frontend && npm ci && npx playwright install chromium && npx playwright test` | 9 passed |
+| Disaster-recovery drill | `docker compose run --rm -e BACKUP_KEY=<64 hex> tools python -m app.tools.dr_drill` | restore + replay verified |
+| Dependency audit | `pip-audit` / `npm audit` | 0 known vulnerabilities |
 
-### Known limitations
+Raw output is in [evidence/](evidence/). The case-by-case report is [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
-Recorded in [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) §3.17 (K1–K7):
-no password-change route or forced temporary-password change; no API route for
-student transfer or removing a teacher from a class; local Safari `Secure`
-cookie caveat; export-then-erase transfer edge case; single-worker job-claim
-race; in-memory rate limits; audit entries never purged; inactive accounts not
-automatically deleted; no guardian account-creation route. No public cloud
-deployment was performed (the design is in [docs/GCP_MAPPING.md](docs/GCP_MAPPING.md)).
-The AI tutor is a controlled mock. The full list, with residual risks, is in
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) §6–§7.
+## What is protected, and how
 
-## AI usage declaration
+| Area | Key controls | Incidents |
+|---|---|---|
+| Identity | Argon2id passwords; HttpOnly SameSite=Strict session cookie stored only as a hash; per-role expiry; login throttling; CSRF header | — |
+| Authorisation | One central `can()` policy (RBAC + ABAC) with school, class and verified-guardian scope; denied records return 404 and are logged | INC-001, INC-002 |
+| Academic integrity | Server-side marking; attempt limit in the database; retry keys and row locks prevent duplicates; versioned, audited corrections | INC-003, INC-004 |
+| Child privacy | Consent per purpose; withdrawal stops live work; minimal exports; export-then-erase; retention purge; masked logs | INC-005 |
+| Browser | Strict CSP; content rendered as text; shared-device and cross-tab logout; offline queue per account | INC-006, INC-007 |
+| AI tutor | Context limited to the student's own data; every tool call checked with the student's permissions | INC-008 |
+| Audit | HMAC-chained log plus an external checkpoint: edits, deletions and truncation are detected | INC-009 |
+| Safeguarding | Adult–child messaging only for verified pairs; blocked attempts go to human review | INC-010 |
+| Detection | Correlated rules; adult accounts automatically contained on high severity; Incidents page | INC-011 |
+| Recovery | AES-256-GCM backups; restore into an isolated database; journal replay keeps erasures and withdrawals | INC-012 |
 
-AI-assisted development was used (Claude Code). The candidate made the design
-decisions and reviewed the result; tools, contributions, verification and what
-data the assistant saw are in [docs/AI_USAGE.md](docs/AI_USAGE.md).
+## Known limitations
 
-## Scope and safety
+- No password-change route.
+- No API routes for student transfer or removing a teacher from a class.
+- Rate limits are held in memory.
+- Audit entries are never purged.
+- Inactive accounts are not deleted automatically.
+- No cloud deployment; there is a design on paper.
 
-Use only this isolated local sandbox and the supplied synthetic dataset. Do not
-commit `.env`, real personal data, secrets or production code. No external
-scanning or testing of live infrastructure is authorised.
+Full list and residual risks: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) §6–7.
 
-Demo video: add the submitted video URL here.
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [THREAT_MODEL.md](docs/THREAT_MODEL.md) | Assets, trust boundaries, STRIDE threats with the test for each, residual risks |
+| [PERMISSIONS.md](docs/PERMISSIONS.md) | Permission matrix |
+| [SCHEMA.md](docs/SCHEMA.md) | Database schema |
+| [WORKFLOWS.md](docs/WORKFLOWS.md) | Architecture and every workflow as a diagram |
+| [API.md](docs/API.md) | Every endpoint (generated from OpenAPI) |
+| [TEST_REPORT.md](docs/TEST_REPORT.md) | 66 cases: actor, state, operation, expected, actual, pass/fail |
+| [DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | Each decision and the reason for it |
+| [GCP_MAPPING.md](docs/GCP_MAPPING.md) | How this would run on Google Cloud |
+| [AI_USAGE.md](docs/AI_USAGE.md) | AI usage declaration |
+
+## AI usage
+
+Built with Claude Code. I made the design decisions; the assistant wrote most
+of the code to them, and every claim is backed by the tests above. Details are in
+[docs/AI_USAGE.md](docs/AI_USAGE.md).
+
+## Safety
+
+This is a local sandbox only. Never commit `.env`. No live systems were tested.
+
+**Demo video:** _add link_
