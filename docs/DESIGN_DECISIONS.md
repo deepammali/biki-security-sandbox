@@ -1047,6 +1047,9 @@ effects (16) need submissions and the report queue to exist.
 |---|---|---|
 | D109 | Custom 422 handler returns only `loc`, `msg`, `type` for each error | FastAPI's default includes the submitted `input`, which echoed passwords back (found and verified before the fix) |
 | D110 | Unhandled errors → 500 `{"detail": "internal error", "error_id"}`; traceback logged server-side with the same id | No internals reach the client; errors stay traceable |
+| D111 | Body limit 1 MB (15 MB + 64 KB on upload routes), checked on `Content-Length` and by counting bytes as they arrive; over the limit the middleware answers 413 itself | Lying or chunked requests are still stopped; FastAPI would otherwise turn the cut-off into a generic 400 |
+| D112 | Global rate limit: 300 requests per minute per client IP, sliding window in process memory, 429 + `Retry-After`, one `rate_limited` abuse event per IP per window | Simple and explainable; limitation: per process and reset on restart — a shared store (Redis, or Cloud Armor on GCP) for multiple instances |
+| D113 | Integrity failures recorded as `integrity` events: `conflicting_submission`, `attempt_limit_reached`, `stale_correction` (via `security_event_service`) | Part F: authentication, authorisation and integrity failures are told apart; input for detection (part I) |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

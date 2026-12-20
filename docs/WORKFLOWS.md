@@ -36,6 +36,7 @@ Contents
 26. [Lessons: untrusted content (INC-007)](#26-lessons-untrusted-content-inc-007)
 27. [Uploading and downloading lesson files](#27-uploading-and-downloading-lesson-files)
 28. [Error responses](#28-error-responses)
+29. [Size limits, rate limits and security events](#29-size-limits-rate-limits-and-security-events)
 
 ---
 
@@ -954,3 +955,32 @@ flowchart LR
   without exposing anything to the client.
 
 Tests: `test_errors.py` (4 tests).
+
+## 29. Size limits, rate limits and security events
+
+```mermaid
+flowchart TD
+    R["Request"] --> RL{"Over 300 requests this minute<br/>from this IP?"}
+    RL -->|"yes"| T["429 + Retry-After<br/>one abuse event per IP per window"]
+    RL -->|"no"| SZ{"Declared size over the limit?<br/>1 MB, or 15 MB on upload routes"}
+    SZ -->|"yes"| B["413 request too large"]
+    SZ -->|"no"| C["Count bytes as they arrive"]
+    C -->|"passes the limit mid-stream"| B
+    C -->|"within limit"| APP["Normal handling"]
+    APP --> EV["Security events by category"]
+    EV --> E1["authentication: login failed / throttled / succeeded"]
+    EV --> E2["authorisation: access denied (404/403)"]
+    EV --> E3["integrity: conflicting submission, attempt limit, stale correction"]
+    EV --> E4["abuse: rate limited"]
+    EV --> E5["privacy: export requested / rejected"]
+```
+
+- Size limits are enforced twice: the declared `Content-Length`, and a byte
+  count while the body arrives (a lying or chunked request is still cut
+  off). Verified live: 2 MB declared → 413, 2 MB chunked → 413.
+- The rate window is in memory: per process and reset on restart (see
+  D112). Login has its own stricter throttle (workflow 6); the tutor gets
+  its own limit (feature 35).
+- Events carry ids, IPs and counts — never message content or passwords.
+
+Tests: `test_limits.py` (5 tests).

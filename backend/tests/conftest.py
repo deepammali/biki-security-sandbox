@@ -16,12 +16,19 @@ from sqlalchemy import text
 import app.main  # noqa: F401  (imports the app, which binds the default engine)
 from app.core import clock, config
 from app.core import db as app_db
+from app.api import limits
 from app.api.deps import CSRF_HEADER
 from app.tools.setup_db import admin_connection, copy_database, drop_database
 
 DEMO_PASSWORD = os.environ["DEMO_PASSWORD"]
 logging.getLogger("httpx").setLevel(logging.WARNING)  # the test client's own request log
 CLIENT_IP = "203.0.113.10"  # documentation range (RFC 5737), never a real host
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    """Every test starts with an empty rate-limit window."""
+    limits.reset()
 
 
 @pytest.fixture

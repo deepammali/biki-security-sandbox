@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from app.api import admin, assessments, auth, consent, exports, lessons, records
 from app.api import errors
 from app.api.deps import require_csrf_header
+from app.api.limits import BodySizeLimit, RateLimit
 from app.api.headers import AccessLogMiddleware, NoStoreMiddleware, SecurityHeadersMiddleware
 from app.core import config, logging_setup
 from app.core.db import init_engine
@@ -31,6 +32,9 @@ app.add_middleware(AccessLogMiddleware)
 # header must be allowed for it, and is therefore refused for anyone else.
 app.add_middleware(CORSMiddleware, allow_origins=[config.FRONTEND_ORIGIN], allow_credentials=True,
                    allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type", "X-BIKI-CSRF"])
+# Outermost: refuse floods and oversized bodies before any other work (feature 31).
+app.add_middleware(BodySizeLimit)
+app.add_middleware(RateLimit)
 app.include_router(auth.router)
 app.include_router(records.router)
 app.include_router(admin.router)

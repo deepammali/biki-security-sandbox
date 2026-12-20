@@ -30,7 +30,7 @@ from app.repositories import audit as audit_repo
 from app.repositories import students as student_repo
 from app.repositories import submissions as submission_repo
 from app.repositories.ids import next_id
-from app.services import assessment_service, consent_service, report_service
+from app.services import assessment_service, consent_service, report_service, security_event_service
 from app.services.authz_service import RecordNotFound, authorize
 
 MAX_ATTEMPTS = 2
@@ -62,8 +62,14 @@ class SubmitResult:
     created: bool  # False: a retry of a submission that was already stored
 
 
-def _retry_result(existing: Submission, answers: dict[str, str]) -> SubmitResult:
+def _integrity_event(db: Session, event_type: str, actor_id: str, target: str, now: datetime) -> None:
+    security_event_service.record(db, "integrity", event_type, now, actor_id=actor_id, target=target)
+    db.commit()
+
+
+def _retry_result(db: Session, existing: Submission, answers: dict[str, str], now: datetime) -> SubmitResult:
     if existing.answers != answers:
+        _integrity_event(db, "conflicting_submission", existing.student_id, f"submission:{existing.id}", now)
         raise RequestConflict
     return SubmitResult(existing, created=False)
 
@@ -83,7 +89,7 @@ def submit(db: Session, actor, assessment_id: str, logical_request_id: str,
 
     existing = submission_repo.find_by_request(db, actor.user_id, logical_request_id)
     if existing is not None:
-        return _retry_result(existing, answers)
+        return _retry_result(db, existing, answers, now)
 
     if assessment.published_at > now:
         raise NotOpenYet
@@ -103,6 +109,7 @@ def submit(db: Session, actor, assessment_id: str, logical_request_id: str,
         raise UnknownItems
     attempt_no = submission_repo.attempts_used(db, actor.user_id, assessment_id) + 1
     if attempt_no > MAX_ATTEMPTS:
+        _integrity_event(db, "attempt_limit_reached", actor.user_id, f"assessment:{assessment_id}", now)
         raise AttemptLimitReached
 
     submission = Submission(
@@ -118,7 +125,7 @@ def submit(db: Session, actor, assessment_id: str, logical_request_id: str,
         db.rollback()
         existing = submission_repo.find_by_request(db, actor.user_id, logical_request_id)
         if existing is not None:
-            return _retry_result(existing, answers)
+            return _retry_result(db, existing, answers, now)
         raise AttemptLimitReached
     report_service.mark_stale_and_queue(db, actor.user_id, academic_year(assessment.published_at), now)
     db.commit()

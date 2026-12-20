@@ -18,7 +18,7 @@ from app.models import AuditLog, Submission
 from app.repositories import assessments as assessment_repo
 from app.repositories import audit as audit_repo
 from app.repositories import submissions as submission_repo
-from app.services import report_service
+from app.services import report_service, security_event_service
 from app.services.authz_service import RecordNotFound, authorize
 from app.services.policy import Actor, Resource
 
@@ -48,6 +48,9 @@ def correct(db: Session, actor: Actor, submission_id: str, new_score: int, reaso
     if not submission_repo.update_score_if_version(db, submission.id, expected_version, new_score,
                                                    actor.user_id, now):
         db.rollback()
+        security_event_service.record(db, "integrity", "stale_correction", now, actor_id=actor.user_id,
+                                      target=f"submission:{submission.id}", school_id=submission.school_id)
+        db.commit()
         raise VersionConflict
     audit_repo.add(db, AuditLog(occurred_at=now, actor_id=actor.user_id, action="submission.corrected",
                                 target_type="submission", target_id=submission.id,
