@@ -36,6 +36,17 @@ services:
       db:
         condition: service_healthy
 
+  # React app (built, served by `vite preview` with strict page headers).
+  # The browser talks only to this origin; /api is forwarded to the API (4.2).
+  frontend:
+    build: ./frontend
+    environment:
+      API_TARGET: http://api:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - api
+
   # Background jobs (report recompute), as the restricted app role.
   worker:
     build: ./backend

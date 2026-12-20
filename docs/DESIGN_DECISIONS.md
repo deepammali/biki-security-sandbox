@@ -1084,5 +1084,52 @@ after.
 | K6 | If a job fails, it is re-read after rollback; in that gap another worker could claim it | Harmless here (one worker); a status update guarded by the job id and status would close it |
 | K7 | Rate limit in process memory (D112), audit entries never purged (D95), inactive accounts not deleted (D96), no guardian account creation (D60) | Recorded with their decisions |
 
+## 4. Frontend (React + TypeScript)
+
+### 4.1 Offline queue in IndexedDB, per account (Deepam)
+
+Unsent submissions live in IndexedDB, keyed by user id. Only pending
+submissions (assessment id, answers, retry key, status) are stored — never
+tokens, records or personal details. The signed-in user sees only their own
+queue; it is wiped on logout and on account switch (1.17d), and an item is
+removed once the server accepts or rejects it.
+Rejected: localStorage (string-only, synchronous, shared by every tab and
+readable by any script on the page); memory only (loses work on reload).
+
+### 4.2 Same origin via the dev-server proxy (Deepam)
+
+The browser loads the app from `localhost:5173` and calls `/api/...` on the
+same origin; the frontend server forwards to the API. Cookies stay
+first-party, so `SameSite=Strict` works without cross-site exceptions; the
+CORS allowlist (D97) remains as a second guard. Rejected: separate origin
+with CORS (cross-port cookie behaviour differs by browser).
+
+### 4.3 Cross-tab logout: BroadcastChannel + server check (Deepam)
+
+The tab that signs out broadcasts it; every other tab clears its screen and
+in-memory data at once. Each tab also re-checks `/auth/me` when it gains
+focus, so a missed message still cannot show stale data.
+Rejected: server check only (other tabs keep showing data until used).
+
+### 4.4 Role pages + evidence panel (Deepam)
+
+A sidebar with the real flows per role (records, consent, assessments,
+lessons, offline/sync) and an evidence panel showing the last API requests
+and responses (passwords redacted, memory only, cleared on logout). Plain
+CSS, no UI library.
+
+### 4.5 Frontend implementation choices (Claude, for review)
+
+| # | Choice | Reason |
+|---|---|---|
+| F1 | Vite 8, React 19, TypeScript 5.9 (strict); plain CSS; no router (page held in state) | Smallest setup that meets "React + TypeScript, minimal functional UI" |
+| F2 | In Docker the app is **built** and served by `vite preview` as the unprivileged `node` user, with page headers: CSP `script-src 'self'` (no inline scripts), nosniff, `frame-ancestors 'none'`, no-store | 2.2: a strict CSP needs a build without inline scripts; the dev server injects some |
+| F3 | One API client: same-origin `/api`, CSRF header on writes, `cache: "no-store"`; evidence panel keeps the last 8 calls in memory with passwords redacted | One place to review; nothing personal persisted by the panel |
+| F4 | Queue rules: 201/200 → remove; 403/404/409/422 → failed (never auto-retried); no answer, 5xx, 429, 401 → stays pending; resend on sign-in, every 15 s, on the `online` event and on "Sync now"; the retry key is generated once on the device | Brief E: lost acknowledgements retry safely, failed responses remain failed |
+| F5 | Signing out with unsent items asks for confirmation, then wipes them | 1.17d keeps shared devices clean; the warning stops silent loss of work |
+| F6 | Identity is never stored in the browser; a tab re-checks `/auth/me` on focus; a sign-in in one tab makes the others re-check (account switch) | INC-006: no stale identity or data across tabs |
+| F7 | "Work offline" switch on the sync page simulates no connection (memory only, resets on reload) | Lets the demo show offline behaviour without unplugging the network |
+| F8 | Browser tests run on the host with Playwright 1.66 (Chromium) against the running stack; the global setup resets the database; `E2E_ENV_FILE` picks the env file | Docker's disk is small (the Playwright image is ~2 GB); host Chromium is ~150 MB |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

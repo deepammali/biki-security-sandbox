@@ -13,3 +13,5 @@ backups/*.sha256
 backups/*.sql.gz
 test-results/
 playwright-report/
+frontend/test-results/
+frontend/playwright-report/
