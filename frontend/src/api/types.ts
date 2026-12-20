@@ -29,3 +29,23 @@ export interface AssessmentDetail extends AssessmentSummary { items: AssessmentI
 export interface SubmitResponse { outcome: "created" | "already_stored"; submission: ResultItem }
 
 export interface Lesson { id: string; class_id: string; author_id: string; title: string; body: string; created_at: string }
+
+export interface Incident {
+  id: number;
+  opened_at: string;
+  subject_user_id: string;
+  school_id: string | null;
+  rules: string[];
+  severity: "low" | "medium" | "high";
+  status: "open" | "contained" | "closed";
+  summary: string;
+  evidence: Record<string, unknown>;
+  actions: string[];
+  closed_by: string | null;
+  resolution: string | null;
+}
+
+export interface IncidentDetail {
+  incident: Incident;
+  timeline: { at: string; kind: string; description: string }[];
+}

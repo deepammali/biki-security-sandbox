@@ -3,7 +3,8 @@
     "argv": [
       "/opt/homebrew/Cellar/node/26.13.1_4/bin/node",
       "/Users/deepammali/biki/frontend/node_modules/.bin/playwright",
-      "test"
+      "test",
+      "--reporter=json,line"
     ],
     "configFile": "/Users/deepammali/biki/frontend/playwright.config.ts",
     "rootDir": "/Users/deepammali/biki/frontend/e2e",
@@ -80,14 +81,10 @@
     "quiet": false,
     "reporter": [
       [
-        "list",
-        null
+        "json"
       ],
       [
-        "json",
-        {
-          "outputFile": "../evidence/e2e-results.json"
-        }
+        "line"
       ]
     ],
     "reportSlowTests": {
@@ -125,12 +122,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 356,
+                  "duration": 341,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T12:40:53.056Z",
+                  "startTime": "2026-12-20T16:41:32.730Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -140,7 +137,7 @@
           ],
           "id": "938300ed68fe3b47f7ef-4c56b50b8fa25c5a0c6f",
           "file": "sandbox.spec.ts",
-          "line": 13,
+          "line": 15,
           "column": 1
         },
         {
@@ -159,12 +156,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 261,
+                  "duration": 230,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T12:40:53.505Z",
+                  "startTime": "2026-12-20T16:41:33.162Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -174,7 +171,7 @@
           ],
           "id": "938300ed68fe3b47f7ef-d37ee250825661895360",
           "file": "sandbox.spec.ts",
-          "line": 21,
+          "line": 23,
           "column": 1
         },
         {
@@ -193,12 +190,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 53,
+                  "duration": 51,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T12:40:53.768Z",
+                  "startTime": "2026-12-20T16:41:33.393Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -208,7 +205,7 @@
           ],
           "id": "938300ed68fe3b47f7ef-2527e818b383022ccc16",
           "file": "sandbox.spec.ts",
-          "line": 33,
+          "line": 35,
           "column": 1
         },
         {
@@ -227,12 +224,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 642,
+                  "duration": 613,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T12:40:53.822Z",
+                  "startTime": "2026-12-20T16:41:33.445Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -242,7 +239,7 @@
           ],
           "id": "938300ed68fe3b47f7ef-be36e7608b90e0eaf98d",
           "file": "sandbox.spec.ts",
-          "line": 41,
+          "line": 43,
           "column": 1
         },
         {
@@ -261,12 +258,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 428,
+                  "duration": 409,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T12:40:54.466Z",
+                  "startTime": "2026-12-20T16:41:34.059Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -276,7 +273,7 @@
           ],
           "id": "938300ed68fe3b47f7ef-4a08a8f2167606214fdb",
           "file": "sandbox.spec.ts",
-          "line": 62,
+          "line": 64,
           "column": 1
         },
         {
@@ -295,12 +292,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 733,
+                  "duration": 718,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T12:40:54.895Z",
+                  "startTime": "2026-12-20T16:41:34.470Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -310,7 +307,7 @@
           ],
           "id": "938300ed68fe3b47f7ef-aa9649c1f5f327f4eefe",
           "file": "sandbox.spec.ts",
-          "line": 76,
+          "line": 78,
           "column": 1
         },
         {
@@ -329,12 +326,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 634,
+                  "duration": 633,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T12:40:55.630Z",
+                  "startTime": "2026-12-20T16:41:35.189Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -344,7 +341,7 @@
           ],
           "id": "938300ed68fe3b47f7ef-30d5babae65c672105bb",
           "file": "sandbox.spec.ts",
-          "line": 95,
+          "line": 97,
           "column": 1
         },
         {
@@ -363,12 +360,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 476,
+                  "duration": 460,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T12:40:56.265Z",
+                  "startTime": "2026-12-20T16:41:35.823Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -378,7 +375,45 @@
           ],
           "id": "938300ed68fe3b47f7ef-79843d1d93607fba6796",
           "file": "sandbox.spec.ts",
-          "line": 115,
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "INC-011: a contained admin incident is reviewed and closed in the incident view",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1488,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-12-20T16:41:36.284Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "938300ed68fe3b47f7ef-dd3a1d04d94fddda4ee5",
+          "file": "sandbox.spec.ts",
+          "line": 130,
           "column": 1
         }
       ]
@@ -386,9 +421,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-20T12:40:50.486Z",
-    "duration": 6277.689,
-    "expected": 8,
+    "startTime": "2026-12-20T16:41:30.149Z",
+    "duration": 7647.837,
+    "expected": 9,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

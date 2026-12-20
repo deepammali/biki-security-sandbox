@@ -18,12 +18,13 @@ import { EvidencePanel } from "./components/EvidencePanel";
 import { listItems, sync, wipeOthers, wipeUser, type QueueItem } from "./offline/queue";
 import { AssessmentsPage } from "./pages/AssessmentsPage";
 import { GuardianPage } from "./pages/GuardianPage";
+import { IncidentsPage } from "./pages/IncidentsPage";
 import { LessonsPage } from "./pages/LessonsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { StudentsPage } from "./pages/StudentsPage";
 import { SyncPage } from "./pages/SyncPage";
 
-type Page = "overview" | "records" | "assessments" | "lessons" | "children" | "sync";
+type Page = "overview" | "records" | "assessments" | "lessons" | "children" | "sync" | "incidents";
 
 const PAGES: Record<Identity["role"], { id: Page; label: string }[]> = {
   student: [{ id: "overview", label: "Overview" }, { id: "records", label: "My records" },
@@ -32,8 +33,8 @@ const PAGES: Record<Identity["role"], { id: Page; label: string }[]> = {
     { id: "assessments", label: "Assessments" }, { id: "lessons", label: "Lessons" }],
   guardian: [{ id: "overview", label: "Overview" }, { id: "children", label: "My children" }],
   school_admin: [{ id: "overview", label: "Overview" }, { id: "records", label: "Students" },
-    { id: "assessments", label: "Assessments" }, { id: "lessons", label: "Lessons" }],
-  platform_admin: [{ id: "overview", label: "Overview" }],
+    { id: "assessments", label: "Assessments" }, { id: "lessons", label: "Lessons" }, { id: "incidents", label: "Incidents" }],
+  platform_admin: [{ id: "overview", label: "Overview" }, { id: "incidents", label: "Incidents" }],
 };
 
 const SYNC_EVERY_MS = 15000;
@@ -155,6 +156,7 @@ export function App() {
         {page === "assessments" && <AssessmentsPage identity={identity} onQueued={() => runSync(identity.id)} />}
         {page === "lessons" && <LessonsPage />}
         {page === "children" && <GuardianPage />}
+        {page === "incidents" && <IncidentsPage identity={identity} />}
         {page === "sync" && <SyncPage items={queue} lastMessage={syncMessage}
           onSync={() => runSync(identity.id)} onChanged={() => refreshQueue(identity.id)} />}
       </main>

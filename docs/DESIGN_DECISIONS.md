@@ -1193,6 +1193,7 @@ data).
 | L18 | Restore only into a new, isolated database; the live one is never overwritten by the tool | Brief: disposable copies for destructive tests |
 | L19 | Recovery journal = restrictive audit entries copied by the worker to `JOURNAL_DIR`; replay verifies every line's HMAC before applying any | 1.17e; a forged line cannot lock out an admin |
 | L20 | Job dedupe predicate made literal SQL: a bound parameter stopped matching the partial index once psycopg prepared the statement | Found by the replay test; regression test added |
+| L21 | Incidents page in the React app: the same API as the tests; the close form appears only for the platform admin, and the server enforces it anyway | Brief I: a minimal administrator incident view |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

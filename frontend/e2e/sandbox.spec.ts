@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { envFile, REPO } from "./env";
 /**
  * Browser checks through the real React app → proxy → FastAPI → PostgreSQL.
  * Nothing is mocked except, where stated, the network (to simulate offline
@@ -123,4 +125,33 @@ test("a refused submission stays failed and is not retried", async ({ page }) =>
   await page.getByRole("button", { name: "Sync now" }).click();
   await expect(page.getByTestId("queue-status")).toHaveText("failed");
   expect(retried).toBe(false);
+});
+
+test("INC-011: a contained admin incident is reviewed and closed in the incident view", async ({ page }) => {
+  // ADM-001 pulls 4 official records and tries a role change, through the real proxy and API.
+  await signIn(page, "schooladmin1@example.invalid");
+  for (const s of ["STU-001", "STU-002", "STU-003", "STU-004"]) {
+    expect((await page.request.get(`/api/exports/students/${s}/official-record`)).status()).toBe(200);
+  }
+  const denied = await page.request.post("/api/admin/users/TCH-001/role",
+    { headers: { "X-BIKI-CSRF": "1" }, data: { role: "school_admin", reason: "make me more admins" } });
+  expect(denied.status()).toBe(403);
+  // One detection pass, as the worker runs it every minute.
+  execFileSync("docker", ["compose", "--env-file", envFile(), "exec", "-T", "api", "python", "-c",
+    "from app.core import clock, config; from app.core.db import SessionLocal, init_engine; " +
+    "from app.services import detection_service as d; init_engine(config.app_db_url()); " +
+    "s = SessionLocal(); d.run(s, clock.now())"], { cwd: REPO });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();            // sessions revoked
+
+  await signIn(page, "platformadmin@example.invalid");
+  await openPage(page, "Incidents");
+  await page.getByRole("button", { name: /ADM-001 · high · contained/ }).click();
+  const card = page.getByTestId("incident-detail");
+  await expect(card).toContainText("sessions_revoked, exports_restricted");
+  await expect(card).toContainText("export.official_record student:STU-001");
+  await card.getByLabel("Resolution").fill("Confirmed end-of-term export; role attempt was a mistake.");
+  await card.getByLabel("Lift export restriction").check();
+  await card.getByRole("button", { name: "Close incident" }).click();
+  await expect(card.getByRole("heading", { level: 2 })).toContainText("closed");
 });

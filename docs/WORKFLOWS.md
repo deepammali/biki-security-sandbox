@@ -1268,7 +1268,9 @@ flowchart TD
 - **Recovery:** review the timeline, close with a resolution, lift the
   export restriction; the person signs in again (sessions are not restored).
 
-Tests: `test_detection.py` (7 tests).
+Tests: `test_detection.py` (7 tests) and the browser test "INC-011: a contained admin incident is reviewed and closed in the incident view".
+
+UI: the **Incidents** page (platform admin: list, timeline, close and lift; school admin: their school, read only).
 
 ## 39. Encrypted backup, restore and journal replay (INC-012)
 
