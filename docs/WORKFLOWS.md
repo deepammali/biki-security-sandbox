@@ -1,12 +1,13 @@
 # Workflows
 
-How each implemented workflow runs, step by step: who calls what, which
+How each implemented workflow runs, as a diagram and step by step: who calls what, which
 layer does what (api → services → repositories, DESIGN_DECISIONS 3.2), what
 is written to the database, and which tests prove it. Updated with every
 feature.
 
 Contents
 
+0. [Architecture overview](#0-architecture-overview)
 1. [Local setup and reset](#1-local-setup-and-reset)
 2. [Running the tests](#2-running-the-tests)
 3. [Login](#3-login)
@@ -19,7 +20,36 @@ Contents
 
 ---
 
+## 0. Architecture overview
+
+```mermaid
+flowchart LR
+    B["Browser (React)"] -->|"HTTPS, cookie, X-BIKI-CSRF"| MW["Middleware<br/>no-store headers"]
+    MW --> API["api/<br/>routes, schemas, CSRF, session"]
+    API --> SVC["services/<br/>rules, permission check, transactions"]
+    SVC --> REPO["repositories/<br/>queries only"]
+    REPO --> DB[("PostgreSQL<br/>as biki_app")]
+    TOOLS["tools/<br/>setup_db, seed, schema_dump"] -->|"as owner"| DB
+```
+
+Each layer calls only the one below (enforced by `tests/test_architecture.py`).
+
+---
+
 ## 1. Local setup and reset
+
+```mermaid
+flowchart TD
+    A["setup_db (owner role)"] --> B["Create or update role biki_app"]
+    B --> C["Drop and recreate biki_baseline"]
+    C --> D["Apply schema.sql, then grants.sql"]
+    D --> E{"seed.py validates dataset"}
+    E -->|"rule broken"| X["Stop: nothing imported"]
+    E -->|"all valid"| F["Load data into designed tables"]
+    F --> G["Advance id sequences"]
+    G --> H["Mark biki_baseline as template"]
+    H --> I["Create working db biki as a copy"]
+```
 
 **Command:** `docker compose run --rm tools python -m app.tools.setup_db`
 (owner role; the API never has these credentials).
@@ -47,6 +77,15 @@ Files: `app/tools/setup_db.py`, `app/tools/seed.py`, `sql/schema.sql`,
 
 ## 2. Running the tests
 
+```mermaid
+flowchart LR
+    T["Each test"] --> C["CREATE DATABASE biki_test_x<br/>TEMPLATE biki_baseline"]
+    C --> R["Real FastAPI app via TestClient<br/>talks to copy as biki_app"]
+    R --> A["Assert response AND database state"]
+    A --> D["Drop the copy"]
+    K["fake_clock"] -.->|"injected time"| R
+```
+
 **Command:** `docker compose run --rm tools pytest`
 
 1. For each test, `CREATE DATABASE biki_test_… TEMPLATE biki_baseline` (a
@@ -63,6 +102,39 @@ tested without waiting. Nothing is mocked except time. Raw output:
 `evidence/pytest-results.txt`.
 
 ## 3. Login
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant A as api/auth.py
+    participant S as auth_service
+    participant T as throttle_service
+    participant D as Database
+    B->>A: POST /auth/login (email, password, CSRF header)
+    A->>A: CSRF header and strict body check
+    A->>S: login(email, password, old cookie, socket IP)
+    S->>D: find user by email
+    S->>T: is_throttled?
+    alt throttled
+        T->>D: insert login_throttled event
+        S-->>A: LoginThrottled
+        A-->>B: 429 too many attempts
+    else not throttled
+        S->>S: Argon2id verify (dummy hash if no user)
+        alt wrong email, password or inactive account
+            T->>D: insert login_failed event
+            S-->>A: LoginFailed
+            A-->>B: 401 invalid email or password
+        else correct
+            S->>D: insert login_succeeded event
+            S->>D: revoke browser's previous session
+            S->>D: insert session (token hash, expiry by role)
+            S-->>A: token + lifetime
+            A-->>B: 200 id, role + HttpOnly Secure SameSite cookie
+        end
+    end
+```
 
 `POST /auth/login` with `{"email", "password"}` and header `X-BIKI-CSRF: 1`.
 
@@ -85,6 +157,16 @@ Tests: `test_auth.py`, `test_throttle.py`.
 
 ## 4. Authenticated request (session check)
 
+```mermaid
+flowchart TD
+    R["Request with biki_session cookie"] --> H["SHA-256 of token"]
+    H --> L["Load session + user"]
+    L --> Q{"Not revoked, before expires_at,<br/>idle under 30 min, user active?"}
+    Q -->|"no"| U["401 not signed in"]
+    Q -->|"yes"| S["last_seen_at = now<br/>(idle timer only)"]
+    S --> I["Route gets identity from the session"]
+```
+
 Every protected route depends on `current_session` (`api/deps.py`).
 
 1. Read the `biki_session` cookie; hash it; load the session and its user.
@@ -103,6 +185,22 @@ Tests: `test_me_returns_identity_from_session_only`,
 
 ## 5. Logout and sign out everywhere
 
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as api/auth.py
+    participant S as auth_service
+    participant D as Database
+    B->>A: POST /auth/logout
+    A->>S: session check, then logout
+    S->>D: set revoked_at on this session
+    A-->>B: 204 + cookie cleared
+    B->>A: POST /auth/logout-all
+    A->>S: revoke_all_sessions(user)
+    S->>D: UPDATE sessions SET revoked_at WHERE user and not revoked
+    A-->>B: 204 + cookie cleared (all devices signed out)
+```
+
 - `POST /auth/logout`: session check (workflow 4) → set `revoked_at` on this
   session → clear the cookie → 204. A copied token stops working at once.
 - `POST /auth/logout-all`: session check → one bulk
@@ -115,6 +213,19 @@ Tests: `test_logout_revokes_session_server_side`,
 `test_sign_out_everywhere_ends_sessions_on_every_device`.
 
 ## 6. Login throttling and guardian alert
+
+```mermaid
+flowchart TD
+    L["Login attempt"] --> H["HMAC of email + socket IP"]
+    H --> C{"login_failed in last 15 min:<br/>email+IP at least 5, or IP at least 20?"}
+    C -->|"yes"| T["Log login_throttled (not counted)<br/>429, Retry-After 900"]
+    C -->|"no"| P{"Password correct?"}
+    P -->|"yes"| OK["Normal login"]
+    P -->|"no"| F["Log login_failed, 401"]
+    F --> N{"This failure is the 5th<br/>and account is a student?"}
+    N -->|"yes"| G["Notify each verified guardian<br/>(notifications row + ids-only log)"]
+    N -->|"no"| E["Done"]
+```
 
 Runs inside login (workflow 3, steps 4 and 6).
 
@@ -139,6 +250,16 @@ Tests: `test_throttle.py` (10 tests).
 
 ## 7. Protections on every request
 
+```mermaid
+flowchart LR
+    R["Request"] --> C{"Method not GET/HEAD/OPTIONS<br/>and no X-BIKI-CSRF: 1?"}
+    C -->|"yes"| X["403 missing CSRF header"]
+    C -->|"no"| H["Route handler"]
+    H --> M["Middleware adds Cache-Control: no-store<br/>and Pragma: no-cache"]
+    X --> M
+    M --> B["Response to browser"]
+```
+
 - **CSRF** (`api/deps.py`): any non-GET request without `X-BIKI-CSRF: 1`
   → 403. Cross-site forms cannot add the header; with `SameSite=Strict` this
   blocks CSRF, including login CSRF.
@@ -150,6 +271,18 @@ Tests: `test_state_change_without_csrf_header_is_refused`,
 `test_headers.py`.
 
 ## 8. Authorisation: may this user do this to this record?
+
+```mermaid
+flowchart TD
+    S["Valid session"] --> A["load_actor: role + school, class,<br/>teacher classes, verified children"]
+    A --> R["Service loads record, builds Resource<br/>from database facts"]
+    R --> M{"Record exists?"}
+    M -->|"no"| NF["404 not found"]
+    M -->|"yes"| P{"can(actor, action, resource):<br/>role has action AND scope matches?"}
+    P -->|"yes"| OK["Continue"]
+    P -->|"no"| E["Insert access_denied event"]
+    E --> NF2["404 not found<br/>(same as missing)"]
+```
 
 Used by every route that touches a record (from feature 9 on). Matrix:
 [PERMISSIONS.md](PERMISSIONS.md).
@@ -189,6 +322,24 @@ ignored, denial recorded and turned into "not found", 403 for role-level
 denials).
 
 ## 9. Reading student records
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (STU-001)
+    participant A as api/records.py
+    participant S as records_service
+    participant P as policy.can
+    participant D as Database
+    B->>A: GET /reports/LIR-011
+    A->>A: id matches ^LIR-[0-9]{3,}$
+    A->>S: get_report(actor, LIR-011)
+    S->>D: load report + its student (STU-011)
+    S->>P: view_report, scope own: STU-011 is not STU-001
+    P-->>S: denied
+    S->>D: insert access_denied event
+    S-->>A: RecordNotFound
+    A-->>B: 404 not found (same as LIR-999)
+```
 
 All routes are `GET` and need a session (workflow 4). Each route checks the
 id format (else 422), calls `services/records_service.py` with the caller's
