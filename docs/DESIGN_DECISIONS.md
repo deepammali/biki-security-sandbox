@@ -819,6 +819,7 @@ business rules and decisions above; approved by Deepam, including P1–P8.
 | D11 | Every authenticated request refreshes `last_seen_at`; the absolute expiry is never extended | Implements idle vs absolute timers (1.14) |
 | D12 | Tests run in Docker against real PostgreSQL, each on a fresh copy of the baseline template, with an injected clock | Real execution, no mocks; expiry tested without waiting |
 | D13 | `GET /auth/me` (feature 6) built together with feature 1 | Needed to test that sessions expire and stay alive with activity |
+| D14 | Feature 2's "revoke all" is one service function (`revoke_all_sessions`) with a single bulk UPDATE; exposed now only as the user's own "sign out everywhere" (`POST /auth/logout-all`) | Admins revoking other users' sessions needs the policy check (feature 8); account disable (feature 5) and incident containment (part I) will call the same function |
 
 ### 3.2 Layered architecture: API → service → repository (Deepam)
 

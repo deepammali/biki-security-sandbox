@@ -104,3 +104,14 @@ def logout(db: Session, session: AuthSession, now: datetime) -> None:
     if session.revoked_at is None:
         session.revoked_at = now
     db.commit()
+
+
+def revoke_all_sessions(db: Session, user_id: str, now: datetime) -> int:
+    """End every session of a user, on every device (feature 2).
+
+    Used by "sign out everywhere" now; account disable (feature 5) and
+    incident containment (Level 2, part I) reuse it.
+    """
+    count = session_repo.revoke_all_for_user(db, user_id, now)
+    db.commit()
+    return count

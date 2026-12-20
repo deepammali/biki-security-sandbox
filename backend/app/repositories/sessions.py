@@ -1,6 +1,8 @@
 """Queries on login sessions."""
 
-from sqlalchemy import select
+from datetime import datetime
+
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import AuthSession, User
@@ -18,3 +20,13 @@ def get_with_user(db: Session, token_hash: bytes) -> tuple[AuthSession, User] | 
         .where(AuthSession.token_hash == token_hash)
     ).first()
     return (row[0], row[1]) if row else None
+
+
+def revoke_all_for_user(db: Session, user_id: str, now: datetime) -> int:
+    """Revoke every not-yet-revoked session of a user; returns how many."""
+    result = db.execute(
+        update(AuthSession)
+        .where(AuthSession.user_id == user_id, AuthSession.revoked_at.is_(None))
+        .values(revoked_at=now)
+    )
+    return result.rowcount

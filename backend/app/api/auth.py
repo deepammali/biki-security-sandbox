@@ -50,3 +50,12 @@ def logout(response: Response, db: Session = Depends(get_db),
     session, _user = auth
     auth_service.logout(db, session, clock.now())
     clear_session_cookie(response)
+
+
+@router.post("/logout-all", status_code=204)
+def logout_all(response: Response, db: Session = Depends(get_db),
+               auth: tuple[AuthSession, User] = Depends(current_session)):
+    """Sign out everywhere: ends this user's sessions on every device."""
+    _session, user = auth
+    auth_service.revoke_all_sessions(db, user.id, clock.now())
+    clear_session_cookie(response)

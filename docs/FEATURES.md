@@ -13,7 +13,7 @@ Status: `todo` / `doing` / `done`.
 | # | Feature | Source | Status |
 |---|---|---|---|
 | 1 | Login (email + password hash); logout revokes the session immediately | A | done |
-| 2 | Session check on every request: absolute + idle expiry per role; revoke one / all sessions of a user | A, 1.14 | doing (expiry + single revoke done; revoke-all todo) |
+| 2 | Session check on every request: absolute + idle expiry per role; revoke one / all sessions of a user | A, 1.14 | done (`POST /auth/logout-all`; admin-triggered revoke comes with features 5 and 8) |
 | 3 | Login throttling by account + IP, cooldown, guardian notification | A, 1.21 | todo |
 | 4 | Restricted provisioning: school admin creates teachers/students in own school; platform admin creates school admins; no self-registration into staff roles; role change by admins only, never self | A | todo |
 | 5 | Account disable | A | todo |

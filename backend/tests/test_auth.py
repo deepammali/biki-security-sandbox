@@ -1,6 +1,9 @@
-"""Feature 1: login and logout (brief part A). Real API + real PostgreSQL."""
+"""Features 1, 2, 6: login, sessions, logout (brief part A). Real API + real PostgreSQL."""
 
-from app.api.deps import COOKIE_NAME
+from fastapi.testclient import TestClient
+
+import app.main
+from app.api.deps import COOKIE_NAME, CSRF_HEADER
 from app.services.auth_service import hash_token
 from tests.conftest import login
 
@@ -109,3 +112,24 @@ def test_absolute_lifetime_ends_an_active_session(client, fake_clock):
         assert client.get("/auth/me").status_code == 200
     fake_clock.advance(minutes=20)
     assert client.get("/auth/me").status_code == 401
+
+
+def test_sign_out_everywhere_ends_sessions_on_every_device(client, sql, fake_clock):
+    """Feature 2: one device signs out everywhere; the other device's token dies too."""
+    with TestClient(app.main.app, base_url="https://testserver", headers={CSRF_HEADER: "1"}) as phone:
+        login(client, STUDENT)
+        login(phone, STUDENT)
+        login(phone, STUDENT_2)  # another user's session must not be touched
+        login(phone, STUDENT)
+        assert sql("SELECT count(*) FROM sessions WHERE user_id = 'STU-001' AND revoked_at IS NULL")[0][0] == 2
+
+        assert client.post("/auth/logout-all").status_code == 204
+        assert sql("SELECT count(*) FROM sessions WHERE user_id = 'STU-001' AND revoked_at IS NULL")[0][0] == 0
+        assert phone.get("/auth/me").status_code == 401
+        assert client.get("/auth/me").status_code == 401
+        # STU-002's session was revoked earlier by the shared-browser rule, not by this call.
+        assert sql("SELECT count(*) FROM sessions WHERE user_id = 'STU-002'")[0][0] == 1
+
+
+def test_sign_out_everywhere_requires_a_session(client):
+    assert client.post("/auth/logout-all").status_code == 401
