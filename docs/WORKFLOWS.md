@@ -15,6 +15,7 @@ Contents
 6. [Login throttling and guardian alert](#6-login-throttling-and-guardian-alert)
 7. [Protections on every request](#7-protections-on-every-request)
 8. [Authorisation: may this user do this to this record?](#8-authorisation-may-this-user-do-this-to-this-record)
+9. [Reading student records](#9-reading-student-records)
 
 ---
 
@@ -186,3 +187,41 @@ Tests: `test_policy.py` (25 matrix cases, including both incidents and
 P1–P4), `test_authz.py` (facts loaded from the database, unverified links
 ignored, denial recorded and turned into "not found", 403 for role-level
 denials).
+
+## 9. Reading student records
+
+All routes are `GET` and need a session (workflow 4). Each route checks the
+id format (else 422), calls `services/records_service.py` with the caller's
+Actor, and shapes the answer with a fixed response model.
+
+| Route | Action checked | Returns |
+|---|---|---|
+| `/students` | `view_student_profile` per row | students the caller may see: self / teacher's classes / verified children / admin's school; platform admin gets `[]` |
+| `/students/{id}` | `view_student_profile` | id, display name, school, class (no email, no age band) |
+| `/students/{id}/results` | `view_scores` on the student, then on each submission | official scores per attempt, no answers |
+| `/students/{id}/reports` | `view_report` | the student's yearly reports, with `is_stale` |
+| `/submissions/{id}` | `view_submission_answers` | one attempt with the student's answers (never answer keys); not for guardians (P2) |
+| `/reports/{id}` | `view_report` | one report |
+
+Steps inside the service (same for every route):
+1. Load the record; missing → 404.
+2. Describe it as a Resource from the database: students and reports use
+   the student's current school/class; submissions use the issuing school
+   and the assessment's class (so after a transfer, old marks stay with the
+   school that issued them).
+3. `authorize` (workflow 8): denied → `access_denied` event + 404.
+4. Lists are narrowed by a scoped query, then every row is re-checked with
+   `can()`.
+
+Client input that cannot change the outcome: query parameters such as
+`?school_id=` or `?role=`, and headers such as `X-Role` are ignored; JSON
+bodies with unknown fields are rejected (422).
+
+Incident evidence:
+- INC-001: STU-001 → `/reports/LIR-001` 200; `/reports/LIR-011` 404, body
+  identical to a non-existent `/reports/LIR-999`; one `access_denied` event.
+- INC-002: TCH-001 → `/students/STU-001` 200 (comparison case);
+  `/students/STU-011` 404; one `access_denied` event.
+
+Tests: `test_records.py` (16 tests: both incidents, scope per role, fields
+per role, ignored client fields, malformed ids, strict bodies, transfer).

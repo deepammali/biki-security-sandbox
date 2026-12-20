@@ -886,5 +886,17 @@ Decision: when a user asks for a record they may not see, the API answers
 | D25 | Break-glass scope is denied outright until feature 12 adds the justified, audited path | No half-built exceptional access |
 | D26 | Every denial (404 or 403) writes an `access_denied` security event (category `authorisation`, target `action:kind:id`) | Admins see the real reason behind a 404; input for detection (Level 2, part I) |
 
+### 3.7 Features 9–11: scoped reads, response fields, strict requests
+
+| # | Choice | Reason |
+|---|---|---|
+| D27 | Read routes: `GET /students`, `/students/{id}`, `/students/{id}/results`, `/students/{id}/reports`, `/submissions/{id}`, `/reports/{id}` | The minimum the brief's flows need (role-specific records, result history) |
+| D28 | List routes narrow by scope in the query (own / classes / children / school), then re-check every row with `can()` | The list can never show more than the policy allows, even if a query is wrong |
+| D29 | Resource attributes: student and report → the student's current school/class; submission → issuing school and the assessment's class | Applies 1.7 and 1.29 C13: after a transfer, old marks stay with the school that issued them |
+| D30 | `/students/{id}/results` checks the student first, then filters each submission with `can()` | A new school's teacher sees the student but not the old school's marks (tested) |
+| D31 | Response models are allowlists; no model contains email, age band, answer keys or password hashes; answers only in `SubmissionDetail` | Fields cannot leak by accident (brief C: unnecessary personal fields absent) |
+| D32 | Record ids in paths must match their format (e.g. `^STU-[0-9]{3,}$`), else 422 | Malformed or injection-shaped input never reaches a query |
+| D33 | All request bodies extend `StrictRequest` (`extra="forbid"`); a test reads the OpenAPI description and fails if any body accepts unknown fields | Client-supplied role/school/score fields are rejected, and new endpoints cannot forget it |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

@@ -11,7 +11,7 @@ Layers (DESIGN_DECISIONS 3.2), each calling only the one below:
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth
+from app.api import auth, records
 from app.api.deps import require_csrf_header
 from app.api.headers import NoStoreMiddleware
 from app.core import config
@@ -21,6 +21,7 @@ from app.services import authz_service
 app = FastAPI(title="BIKI security sandbox", dependencies=[Depends(require_csrf_header)])
 app.add_middleware(NoStoreMiddleware)
 app.include_router(auth.router)
+app.include_router(records.router)
 
 
 @app.exception_handler(authz_service.RecordNotFound)
