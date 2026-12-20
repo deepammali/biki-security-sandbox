@@ -1,0 +1,848 @@
+# Design decisions
+
+Decisions made by Deepam Mali, recorded in the order they were taken.
+
+## 1. Database schema
+
+### 1.1 Entities (15)
+
+teachers, students, guardians, consents, platform_admins, school_admins,
+schools, classes, subjects, assessments, submissions, security_events,
+audit_logs, ai_interactions, learning_reports
+
+### 1.2 Relationships (as first stated)
+
+1. schools - one to many - teachers
+2. schools - one to many - students
+3. teachers - many to many - classes
+4. students - one to one - classes *(open: data shows one class to many students)*
+5. guardians - many to many - students
+6. schools - one to many - subjects *(open: subjects in the data are shared across schools)*
+7. schools - one to many - school_admins
+8. subjects - one to many - assessments
+9. assessments - one to many - submissions, one per student *(open: the rules allow two attempts per student)*
+10. students - one to many - consents, one per guardian
+
+### 1.3 Join tables
+
+Agreed: many-to-many relationships use join tables
+(`teacher_classes`, `guardian_students`).
+
+### 1.4 Where constraints are enforced
+
+Principle: enforce a rule in the schema where the schema can express it;
+where it cannot, enforce it in code.
+
+Concern raised: students move to a new class each year (promotion), so the
+student → class link changes over time. Promotion can also move a student
+to a different school, so "a student always belongs to one school" is not a
+real expectation over time.
+
+### 1.5 Tenant column on every school-owned table
+
+Decision: every school-owned table carries `school_id`.
+In Deepam's words: "school_id on each stage simplifies lot of things
+without fixing me to not use hierarchy."
+
+- Tables: students, teachers, school_admins, classes, assessments,
+  submissions, ai_interactions (learning_reports removed in 1.29).
+- Guard against mismatch: composite foreign keys, e.g.
+  `(class_id, school_id) → classes(id, school_id)`, so a row's school can
+  never disagree with its class's school.
+- Promotion or transfer updates `class_id` and `school_id` together.
+  Historical submissions keep their own `school_id`, so they stay with
+  the school that issued them.
+- Tenant checks are one filter (`WHERE school_id = :my_school`); the
+  hierarchy (school → class → student → submission) is still available
+  through joins when needed.
+- Why not derive school from class: considered (normalised, no duplicate
+  data), rejected because tenant filtering on every query would need joins
+  and is easier to get wrong.
+
+### 1.6 Subjects are global (assumption)
+
+Decision: `subjects` is one global table shared by all schools; it has no
+`school_id`. This replaces relationship 6 (schools - one to many - subjects).
+
+Assumption: a subject is shared reference data (a name such as "Physics")
+and holds nothing private about a school. Tenant isolation for academic
+content comes from `assessments.school_id`, not from the subject.
+
+Data check: the dataset's subjects have no `school_id`, and every subject is
+used by assessments in both schools (e.g. SUBJ-001 Physics by ASM-001 in
+SCH-001 and ASM-007 in SCH-002). The data supports this assumption.
+
+### 1.7 Submission school check: at write time only
+
+Decision: when a submission is created, the student's current school (and
+class) must match the assessment's. After that, retrieval uses the
+submission's own `school_id`, not the student's current school.
+
+- Schema: `(assessment_id, school_id) → assessments(id, school_id)` keeps the
+  submission's school tied to the assessment permanently.
+- Code: the student check runs inside the submission transaction. The
+  student's current `class_id` must equal the assessment's `class_id`
+  ("only enrolled students may submit"), which also implies the same school.
+  The student row is read with a lock (`SELECT ... FOR SHARE`) so a
+  transfer can't happen between the check and the insert.
+- Why not a foreign key to the student's school: a foreign key is checked
+  for the life of the row, not just at insert. A later transfer would then
+  be blocked (or, with ON UPDATE CASCADE, would rewrite old submissions into
+  the new school). A rule that only applies at one moment belongs in code,
+  per 1.4.
+
+### 1.8 Relationships 4 and 9 (revised)
+
+- 4. students - many to one - classes. A student has one current class
+  (`students.class_id`). Promotion or transfer overwrites it; no enrollment
+  history table. Historical records stay correct because they carry their own
+  `school_id` (1.5, 1.7). Known limitation: "which class was this student in
+  last year" cannot be queried.
+- 9. assessments - one to many - submissions, at most 2 attempts per student
+  per assessment.
+
+### 1.9 Attempt limit enforced in the database (Option A)
+
+Decision: `UNIQUE (student_id, assessment_id, attempt_no)` and
+`CHECK (attempt_no BETWEEN 1 AND 2)` on submissions.
+
+- The server assigns `attempt_no`; the client never sends it.
+- Two simultaneous submits for the same attempt: only one insert succeeds.
+- Error handling: the API catches the database's unique/check violation and
+  returns a clear, safe response (e.g. 409 "attempt limit reached" or
+  "attempt already submitted"), never the raw database error.
+- Trade-off accepted: the limit of 2 is fixed in the schema. The dataset's
+  `max_attempts` is 2 for every assessment; the importer rejects any other
+  value rather than silently ignoring it.
+
+### 1.10 Submission time window
+
+Data check: assessments have only `published_at` (all 2026-11-17T12:00:00Z);
+there is no deadline or duration field. All 100 seed submissions were made
+after publication.
+
+- Enforced now: a submission is rejected if the server's time is before
+  `published_at`.
+- Suggestion (not in the data): add a nullable `closes_at` to assessments;
+  reject submissions after it. Use the server's clock, never a
+  client-supplied time. Caveat to resolve if adopted: work completed offline
+  before the deadline but synced after it. Client timestamps are untrusted,
+  so a late sync would be rejected unless a grace rule is defined.
+- Considered and rejected: signing the submission (with its time) on the
+  device and encrypting it with the server's public key. A signature made on
+  the device proves who signed, not that the time is true: the device owner
+  controls the key, the clock and the code. Public-key encryption gives
+  secrecy, not trust. (Encrypting pending work at rest remains useful for
+  shared browsers, INC-006.)
+- Assumption (Deepam): devices are not offline for long; disconnections are
+  short network disruptions. The client keeps its clock synced with the
+  server while online.
+- Proposed, pending confirmation: the server-synced client time is used for
+  the UI (accurate countdown, warning before the deadline) and stored as an
+  untrusted `client_claimed_at`. Enforcement uses only the server's receipt
+  time: accept if received by `closes_at` + a short grace period sized for a
+  network disruption.
+
+### 1.11 Retry key is unique per student
+
+Decision: `UNIQUE (student_id, logical_request_id)` on submissions.
+
+- The device generates `logical_request_id` once per piece of work and
+  reuses it on every resend.
+- Server handling: key already seen with the same answers → retry, return
+  the stored result, create nothing; key seen with different answers →
+  conflict, 409, nothing overwritten; key not seen → new attempt.
+- `student_id` comes from the login session, never from the request body.
+- Why per student rather than global: keys are client-generated. A global
+  key would let one student's key collide with another's, either returning
+  the other student's result (leak) or blocking their submission.
+- Dataset: INC-004 / OFF-001..003 (original send, retry after lost
+  acknowledgement, conflicting revision from a second device). The 100 seed
+  submissions each have a distinct key.
+
+### 1.12 Remaining relationships
+
+1. schools - one to many - classes
+2. classes - one to many - assessments
+3. students - one to many - ai_interactions
+4. students - one to many - learning_reports
+5. learning_reports - no direct relation - submissions
+6. guardians - one to many - consents
+
+Note on 5: a report is derived from **all** of its student's submissions, so
+it is found through `student_id`; no join table is needed. Data check: every
+seed report's `source_submission_ids` is exactly that student's 5
+submissions, its `mean_score` matches them, and each student has one report.
+When any submission of a student changes, that student's report is
+recomputed. The importer verifies `source_submission_ids` rather than
+storing them.
+
+### 1.13 Access control: RBAC + ABAC
+
+Decision: a hybrid of RBAC and ABAC.
+
+- RBAC (role layer): does this role have this permission at all?
+  e.g. a teacher may read submissions; a student may not correct marks.
+- ABAC (attribute layer): do the attributes of the actor and the record
+  match? Attributes come only from the server (session and database), never
+  from the request:
+  - actor: role, `school_id`, assigned class ids (teacher), verified child
+    ids (guardian), own id;
+  - record: `school_id`, `class_id`, `student_id`, owner;
+  - context: consent status (for tutoring, assessment processing,
+    analytics).
+- Both layers must allow; either one denying is a denial.
+- Examples: INC-001 (student reads another student's report) passes the role
+  check but fails the attribute check (`student_id` ≠ own id). INC-002
+  (teacher from School 1 reads a School 2 student) fails on `school_id`.
+
+Role → permission mapping: **fixed in code** (one mapping in one module).
+
+- Deciding question (Deepam): how mutable is the mapping, and how often
+  does it change? Here: the 5 roles come from the business rules; a new
+  permission only exists with new endpoint code; changes happen only when a
+  feature ships, through code review. No role is meant to redefine other
+  roles at runtime.
+- Tables were rejected: they suit frequent runtime changes by
+  non-developers (e.g. per-school custom roles), which the brief does not
+  require, and anyone able to edit them could grant themselves anything.
+- What *is* mutable and stored as data: role **assignment** (which user has
+  which role; changed only by school/platform admins, never for oneself) and
+  **attributes** (class assignments, guardian links, consent status).
+
+### 1.13a Account structure: one `users` table plus role profiles
+
+Decision: Option B. In Deepam's words: "naturally option B solves the
+problem well with allowing ease of maintenance."
+
+- `users`: id, email (UNIQUE across all accounts), password hash, `role`
+  (CHECK one of student, teacher, guardian, school_admin, platform_admin),
+  status.
+- Role profile tables (students, teachers, guardians, school_admins,
+  platform_admins) keep role-specific data and reference `users` by foreign
+  key.
+- Role assignment is the single column `users.role`; only school/platform
+  admins may change it, never for themselves.
+- `sessions`, `audit_logs` (actor) and `security_events` (actor) all
+  reference `users` with a real foreign key.
+- The importer splits each dataset account into a `users` row and a profile
+  row.
+- Rejected: five standalone role tables (matches the dataset, but login
+  searches 5 tables, sessions and audit actors cannot use a foreign key, and
+  email uniqueness across roles cannot be enforced).
+
+### 1.13b Profile ↔ role consistency: code check
+
+Gap: a foreign key from a profile table to `users` only checks that the user
+exists, not that the user has the matching role (e.g. a `students` row could
+point to a teacher).
+
+Decision: **code check**.
+
+- All profile creation goes through one function that checks `users.role`
+  first; both the importer and admin provisioning use it.
+- A test attaches a student profile to a teacher and expects rejection.
+
+Options considered:
+
+- Composite foreign key: a constant `role` column per profile table (pinned
+  by CHECK) plus `(user_id, role) → users(id, role)`. Rejected — Deepam: it
+  is redundant for a table's name to be a value in one of its own columns,
+  identifying the type of profile the table is specifically made for.
+- Trigger: database-enforced with no extra column, but the rule is hidden
+  in SQL and harder to read and debug.
+
+This is a stated exception to 1.4: the schema could express the rule, but
+only through the redundant column or a trigger.
+
+### 1.14 Sessions: server-side tokens
+
+Decision: server-based session tokens with a fixed expiry, which also expire
+after 30 minutes with no activity.
+
+- Absolute lifetime (counted from login, never reset) by role:
+
+  | Role | Absolute lifetime | Idle timeout |
+  |---|---|---|
+  | student | 8 hours | 30 minutes |
+  | teacher | 3 hours | 30 minutes |
+  | guardian | 1 hour | 30 minutes |
+  | school_admin, platform_admin | 1 hour | 30 minutes |
+
+- Why both timers: the idle timeout resets on every request, so on its own
+  an active (or stolen, or auto-refreshing) session would never end; the
+  absolute lifetime caps it.
+- Considered: admins at 30 minutes absolute. Rejected because it equals the
+  idle timeout, making the idle timer meaningless and cutting off admins
+  mid-task.
+- The per-role values live in code next to the RBAC mapping; at login the
+  server sets `sessions.expires_at` from `users.role`.
+- Pending offline work survives a forced re-login, so expiry mid-assessment
+  loses no answers.
+- Implies a `sessions` table (an addition to the 15 entities).
+- Logout and revocation delete or mark the session row, so the token stops
+  working immediately.
+
+### 1.15 Previous versions and consent history go into audit_logs
+
+Decision: when a teacher corrects a mark, the previous version is recorded in
+`audit_logs`. Consent changes (with time and guardian) are recorded in
+`audit_logs` too.
+
+### 1.16 Append-only logs
+
+Decision: `audit_logs` and `security_events` are append-only.
+
+Enforcement: **database permissions alone, for now.**
+
+- Two database roles: an owner role used only for migrations and seeding,
+  and an app role used by the API at runtime.
+- The app role has INSERT and SELECT on `audit_logs` and `security_events`,
+  but no UPDATE or DELETE. A bug or SQL injection in the API cannot alter or
+  remove log rows.
+- Limitation: the owner role or a database superuser can still change the
+  logs. Permissions stop the application, not someone with full database
+  control; tamper evidence (Level 2, part H) would address that.
+- Considered: a trigger rejecting UPDATE/DELETE (also blocks the owner,
+  unless dropped), alone or combined with permissions. Not adopted for now.
+
+### 1.17 Deletion and retention
+
+Discussed last, because laws and compliance apply (see 1.17a–e).
+
+Reference: Deepam supplied a summary of India's DPDP Act 2023 / DPDP Rules
+2025 and global child-privacy rules (COPPA, GDPR, UK Children's Code) to
+guide this. Its legal specifics (e.g. 1-year audit log retention, 48-hour
+pre-deletion notice, CERT-In 180-day logs) are treated as design
+assumptions, not verified legal advice; the brief itself states the
+exercise "is not a legal compliance certification".
+
+#### 1.17a Erasure mechanism: pseudonymise
+
+Decision: Option B (Deepam: "seems right", after reviewing standard
+practice).
+
+- Erasure is one explicit transaction: content tables are hard-deleted per
+  the retention schedule; the `users` row stays as a shell (email, display
+  name, age band blanked, password scrambled, status `erased`); an
+  `audit_logs` entry records who erased whom, when and why.
+- Foreign keys stay `ON DELETE RESTRICT` permanently (resolves C4): nothing
+  is deleted by cascade; erasure deletes rows explicitly.
+- Pseudonymised is not anonymised: the shell and audit trail are still
+  personal data, so they hold ids, action types, dates and scores only (no
+  names, emails or message text), are admin-only, and are deleted when their
+  retention period ends.
+- Rejected: hard delete with cascades (destroys the audit trail, conflicts
+  with append-only logs); soft delete (data still stored — not erasure).
+- Known alternative, not needed now: crypto-shredding (per-person keys
+  destroyed on erasure), for personal data in stores that cannot be edited.
+
+#### 1.17b Records the school needs: export, then erase
+
+Decision: Option B. Before erasure, the school admin exports the student's
+official academic record; then the platform fully erases.
+
+- Assumption: schools keep official records in their own systems; BIKI is
+  not the system of record.
+- Platform risk is limited to the transfer, so the export is controlled:
+  only the student's school admin (`can()` check); official-record fields
+  only (assessments, official scores, dates, class, school — no answers,
+  chats or analytics); generated on request and streamed, never stored on
+  the server; recorded in `audit_logs`; erasure runs only after the export
+  is confirmed.
+- After safe delivery, the exported copy is the school's responsibility.
+- Also demonstrates part C's role-limited exports.
+- Rejected: a restricted hold on the platform (keeps identifiable data
+  longer on the platform); full erasure with no export (could destroy a
+  record the school must keep).
+
+#### 1.17c Consent withdrawal: delete nothing now, auto-delete after 90 days
+
+Decision: Option C. In Deepam's words: consent withdrawal deletes nothing;
+only confirmed deletion results in deletion; with no policy in the
+documents, assume that after 90 days the data qualifies for auto-deletion.
+
+- Withdrawing a purpose stops its processing immediately (1.22, 1.23) and
+  deletes nothing.
+- 90 days after a purpose is withdrawn (assumption: the documents give no
+  period), that purpose's data qualifies for deletion:
+  - `tutoring` → the child's `ai_interactions`;
+  - `learning_analytics` → the child's `learning_reports`;
+  - `assessment_processing` → nothing auto-deleted: official scores are the
+    school's record and go through export-then-erase (1.17b).
+- The guardian is notified at least 48 hours before it runs (reference:
+  DPDP Rule 8 notice). Granting the purpose again before then cancels the
+  deletion.
+- Implementation: a scheduled job (`jobs` with a `run_after` time) and a
+  `deletion_notice` notification.
+- The product context's "historical records may remain under documented
+  retention rules" is satisfied: they remain for the documented 90 days.
+
+#### 1.17d Retention schedule
+
+Decision: adopted as below. Periods marked *assumption* are not given by the
+documents. A daily purge job applies the schedule; every purge writes an
+audit entry.
+
+| Data | Kept for | Why |
+|---|---|---|
+| Active accounts and profiles | While enrolled / active | Needed to use the platform |
+| Inactive accounts | Eligible for deletion after 1 year without login, 48-hour notice first *(assumption)* | Reference: inactivity expiry with notice |
+| Guardian accounts with no remaining children | Inactive-account rule | No purpose left |
+| Staff accounts (teachers, admins) who leave | Disabled immediately by the school admin; erased after the inactive period | Access ends the day they leave; audit trail stays |
+| Erased account shell | 1 year after erasure, then hard-deleted | Pseudonymous proof of erasure (reference: 1-year minimum) |
+| Schools, classes, subjects | While the school is active | Reference data, not personal |
+| Assessments, items, answer keys | While any submission points to them | RESTRICT keys; needed to explain scores |
+| `teacher_classes` | Removed when the teacher leaves the class | A stale link would grant access |
+| `guardian_students`, verified | Removed when the child is erased or turns 18 | Purpose ends with the child's record |
+| `guardian_students`, never verified | Auto-deleted after 14 days | Reference: purge pending records after 7–14 days; limits fake claims (INC-010) |
+| Submissions (scores, answers) | While enrolled at the school; then export-then-erase | School's academic record (1.17b) |
+| Learning reports | While enrolled; 90 days after analytics withdrawal | 1.17c |
+| AI interactions | Current + previous academic year while enrolled *(assumption)*; 90 days after tutoring withdrawal | Reference: learning data only while active; 1.17c |
+| Consents | As long as the account, plus 1 year after erasure | Proof that processing was lawful |
+| Audit logs | As long as the record they describe, plus 1 year | Correction history; reference: 1-year minimum |
+| Security events (incl. raw IP) | 180 days | Reference: CERT-In rolling logs |
+| Sessions | 30 days after expiry / revocation | Recent-login investigation |
+| Jobs (finished / cancelled) | 30 days | Debugging |
+| Notifications | 90 days | Shows a notice was sent |
+| Lessons and lesson files | While the class / school is active | Teacher content, not child data |
+| Uploaded files on disk | Deleted together with their `lesson_files` row | Avoids orphaned files |
+| Application log lines | 30 days; ids only, no personal details | Logs are a store too (part C) |
+| Browser storage (offline queue, cache) | Cleared on logout and account switch; a queued item removed once the server confirms or rejects it | Server cannot reach it; shared browsers (INC-006) |
+| School export file | Never stored on the server (streamed) | 1.17b |
+| Backups | Rolling 30 days | Recovery window (Level 2, part J) |
+
+Known limitation: control should pass from guardian to student at 18
+(reference), but only an age band is stored, not a birth date, so the
+birthday cannot be detected precisely. Not fixed by storing birth dates
+(data minimisation).
+
+#### 1.17e Recovery after corruption (planned for Level 2, part J; deferred)
+
+Deepam's view: data lost since the last backup has no solution; data
+restored that should not be there is the real problem. Refinement: some
+lost data becomes wrong data (a lost consent withdrawal restores
+"granted").
+
+- After a restore, re-establish every change that reduced rights or data
+  since the backup:
+  - erasures, consent withdrawals, account disables, role downgrades,
+    teacher-class removals, guardian-link revocations → replayed from an
+    external journal;
+  - sessions → revoke all after restore (everyone logs in again);
+  - 90-day deletions and retention purges → re-run the purge job (rule- and
+    date-based, so it repairs itself);
+  - mark corrections → lost; mark all reports stale so none mixes old and
+    new scores;
+  - audit / security evidence → copies shipped outside the database.
+- External journal: one append-only file, not a second database (it is
+  tiny, append-only and read only during restore; a live replica would copy
+  the corruption too). Written by the job queue (event row in the same
+  transaction as the change, then copied out). Each line holds ids, event
+  type and time, plus the previous line's hash (tamper-evident).
+  Sandbox: a separate Docker volume (same physical disk — stated
+  limitation). GCP: Cloud Storage bucket with versioning and retention
+  lock.
+- Also protects the seed importer from re-creating erased students.
+- Residual risk: an event committed seconds before corruption, not yet
+  copied out, is missing from the journal.
+- Level 1 position: documented limitation — an erased child could reappear
+  if a backup older than their erasure were restored.
+
+### 1.18 Assessment items and answer keys: two tables
+
+Decision: `assessment_items` (the questions) and
+`assessment_item_answer_keys` (the correct answers), so answer keys are
+never in the rows used to show an assessment.
+
+- `points` is on `assessment_items`: students are told what each question is
+  worth. `assessment_item_answer_keys` holds only the answer key.
+- `assessment_item_answer_keys` has one row per item: `item_id` is both its
+  primary key and a foreign key to `assessment_items` (one key per item).
+- Only the marking code reads `assessment_item_answer_keys`; marks are
+  computed on the server (5 items × 20 points in the seed).
+- Defence in depth: the separate table makes the default safe (a query for
+  an assessment cannot pick up keys by accident); the per-role field
+  allowlist in code is the second layer. A test asserts that no
+  student-facing response contains an answer key.
+- Student responses use an explicit allowlist of fields per role, so a new
+  column is hidden by default.
+- Code check: every item must have an answer row; items and their answers
+  are created in one transaction (the schema cannot require the reverse
+  side of a one-to-one).
+
+### 1.19 Optimistic concurrency on submissions
+
+Decision: submissions carry `version`, `last_updated_by` (FK to `users`,
+Deepam's addition) and `updated_at`; updates use optimistic concurrency, and
+every change is audited in the same transaction.
+
+- Only teacher corrections update a submission. Students never edit a
+  submitted attempt: a resend is a retry and different work under the same
+  key is a 409 conflict (1.11, e.g. OFF-003).
+- The client sends the version it saw. The server runs
+  `UPDATE ... SET ..., version = version + 1, last_updated_by = :actor,
+  updated_at = now() WHERE id = :id AND version = :seen_version`.
+- 1 row changed → success. 0 rows changed → 409 "changed by someone else;
+  reload and try again"; nothing is overwritten.
+- In the same transaction, an `audit_logs` entry records the old and new
+  values, reason, actor and version change (1.15). `last_updated_by` and the
+  audit entry are written together or not at all.
+- Rejected: last write wins (silently loses a correction — forbidden by the
+  product rules); pessimistic locking (a lock held while a page is open
+  cannot work across web requests or offline devices).
+
+### 1.20 Lessons and uploads: narrow Option B
+
+Decision: lesson text plus validated attachments stored on local disk.
+
+- Data check: the dataset has no lessons, files or upload fields. Lessons are
+  synthetic local fixtures (per the incident file's instructions), including
+  the INC-007 executable-content test text.
+- Requirements driving it: part F ("oversized uploads", "upload validation",
+  "reject ... unsafe uploads"); INC-007 (untrusted lesson text); Content
+  Studio (teacher-uploaded lessons owned by school and class).
+- `lessons`: id, school_id, class_id, author user_id, title, body (text),
+  created_at. The body is what INC-007 and the mock AI use.
+- `lesson_files`: id, lesson_id, school_id, original name, stored name,
+  content type, size, checksum. Access is inherited from the lesson's school
+  and class through the same `can()` check.
+- Narrow scope (types and size revised in 1.29 C15):
+  - allowlist of file types and one size limit,
+    enforced before the whole file is read;
+  - type checked from the file's actual contents, not its extension or the
+    browser's claimed type;
+  - stored under a random name, outside anything the web server serves
+    (blocks path traversal and direct access);
+  - downloads sent with `Content-Disposition: attachment` and
+    `X-Content-Type-Options: nosniff`, so the browser never runs them;
+  - attachments are never parsed or given to the AI.
+- Why disk over database (Option C): keeps the database small and maps to
+  Cloud Storage on GCP; backups must include the upload folder.
+- Rejected: text-only lessons (Option A) — never stores or serves a file, so
+  it cannot show defences against disguised files or path traversal.
+
+### 1.21 Login abuse protection
+
+Decision: failed logins are logged in `security_events`; throttling is by
+account + IP (after N failures within a time window, attempts are rejected
+for a short cooldown, with no permanent lock); the guardian(s) are emailed
+when a cooldown is activated.
+
+- Throttling counts recent `login_failed` events in `security_events`, so
+  that table needs an index on (event type, account/IP, time).
+- Failed logins for unknown emails have no user to link to: the attempted
+  identifier is stored as a hash, not in plain text (privacy-safe logs).
+- Guardian email applies to student accounts and goes only to verified
+  guardians. In the sandbox it is simulated (written locally, never sent).
+  The project may not contact real addresses.
+- Rejected: a lock counter on `users` (anyone who knows a child's email
+  could lock the account out).
+
+### 1.22 Consent purposes: fixed columns, three states each
+
+Deepam's rule: if consent purposes can change, store a list; if they are
+fixed, use one column per purpose.
+
+Applied: the product context fixes exactly three purposes for this exercise
+(tutoring, assessment processing, learning analytics), and adding a purpose
+would need new enforcement code anyway, so they are fixed columns on
+`consents`: `tutoring`, `assessment_processing`, `learning_analytics`.
+
+Each column has three states (Deepam, replacing booleans), named as in the
+brief: `pending`, `granted`, `withdrawn`.
+
+- A purpose is allowed only when its column is `granted`. `pending` (never
+  given) and `withdrawn` (given, then revoked) both block it; the
+  difference is kept for history and display.
+- Consent is per purpose: a guardian can grant tutoring and refuse
+  analytics.
+- Import mapping from the dataset's single status: pending / granted /
+  withdrawn → the same value in all three columns.
+- No overall `status` column: it would duplicate the three purpose columns.
+  An overall label, when the UI needs one, is derived in code.
+
+### 1.23 Report recomputation: event-driven
+
+Decision: event-driven. This also settles queued work: a `jobs` table in
+Postgres.
+
+- A correction's transaction marks the student's report stale and inserts a
+  recompute job. Both commit or neither does, so the event cannot be lost
+  and a failed correction leaves nothing behind.
+- A worker picks up pending jobs (`SELECT ... FOR UPDATE SKIP LOCKED`) and
+  re-checks consent right before running.
+- When `learning_analytics` is not `granted`, pending recompute jobs for that
+  student are cancelled (INC-005's queued task) and the report stays stale.
+- When a guardian grants `learning_analytics` again, a stale report is
+  queued for recomputation automatically.
+- UI (Deepam): when consent is not granted or withdrawn, the UI shows that a
+  report recalculation is pending and why, so a stale report is never shown
+  as current.
+- A stale report marked as such is not an inconsistent report; the brief's
+  concern is a report that silently shows wrong numbers.
+- Rejected: periodic scanning (reports stale for up to the scan interval;
+  no queued item for a consent withdrawal to cancel).
+
+### 1.24 Simulated emails: notifications table + log line
+
+Decision: simulated emails (e.g. guardian alert when a login cooldown
+starts) are written to a `notifications` table and also as an application
+log line. Tests assert on the `notifications` table. Nothing is sent.
+
+- The log line must not contain the child's personal details (privacy-safe
+  logs); it references ids only.
+
+### 1.25 Student data kept
+
+Decision: keep `display_name`, `email` and `age_band`.
+
+- `email`: login (on `users`). `display_name`: teacher class lists.
+  `age_band`: age-appropriate handling (Level 2, part G). Already minimal:
+  a band (e.g. 13–15), not a date of birth.
+- Masked in exports, never written to logs.
+
+### 1.26 Untrusted dataset events
+
+Decision: the 100 `security_events` are imported, marked as seed
+observations (for detection demos); the 30 `offline_events` are not
+imported but replayed through the API in tests (e.g. INC-004), so they pass
+the same validation as real requests.
+
+### 1.27 Guardian verification: empty until verified
+
+Decision: a `guardian_students` link row is created when an adult claims to
+be a child's guardian, with `verified_at` and `verified_by` empty; they are
+filled in when someone with authority (e.g. the school admin) confirms it.
+
+- Every guardian check is "link exists AND `verified_at` is set". An
+  unverified adult (INC-010) is denied.
+- Only verified guardians can see a child's summary or change the child's
+  consent.
+- Seed: every dataset guardian is already verified, so the importer sets
+  `verified_at` from `relationship_verified_at`.
+
+### 1.28 Choices made while drafting the schema (delegated to Claude)
+
+Deepam asked Claude to draft [SCHEMA.md](SCHEMA.md) and resolve open choices
+along the way. Each is listed here for Deepam's review; any can be reversed.
+
+| # | Choice | Reason |
+|---|---|---|
+| C1 | `text` ids; seed rows keep dataset ids, new rows get prefix + UUID; logs/queues use `bigint` identity | Dataset ids stay recognisable in tests and evidence; UUIDs can't be guessed or enumerated |
+| C2 | All times `timestamptz` in UTC | Avoids time-zone bugs; brief's baseline is UTC |
+| C3 | Fixed value sets as `text` + CHECK, not Postgres enum types | Same safety, easier to change in a migration |
+| C4 | Every foreign key `ON DELETE RESTRICT` for now | Nothing disappears by accident until deletion/retention is decided (1.17) |
+| C5 | Passwords hashed with Argon2id (`argon2-cffi`) | Current recommended password hash; established library (brief: no custom crypto) |
+| C6 | `users.status` (active / disabled) | Lets an admin disable an account; login and every request check it |
+| C7 | `platform_admins` table kept with only `user_id` | Every role has a profile, so the profile/role check (1.13b) is uniform |
+| C8 | `verified_by` may be empty when `verified_at` is set, only for seed links | The dataset gives a verification time but no verifier; inventing one would be false provenance |
+| C9 | `consents` has no `school_id` | Consent belongs to the child and guardian and moves with the child (agreed earlier) |
+| C10 | With several guardians, a purpose is allowed only if every consent row has it `granted` | Most protective: any one verified guardian can stop processing |
+| C11 | `assessment_items.prompt`, seeded with placeholders | The UI needs something to show; the dataset has no question text |
+| C12 | A submission without `assessment_processing` consent is rejected, not stored ungraded; dataset `status` / `max_score` dropped | Storing the answers is itself processing; keeps one state (graded) |
+| C13 | A report covers the student's submissions in their **current** school; a transfer marks it stale; `ai_interactions` and reports use a plain FK to students | A composite key to `students(user_id, school_id)` would block transfers (same reason as 1.7). Refines 1.12 ("all submissions" → "all submissions in the current school") and 1.5 |
+| C14 | Dataset `session_id` on AI interactions renamed `conversation_id` | Avoids confusion with login sessions |
+| C15 | Upload limit 5 MB; PDF and PNG only *(superseded in 1.29)* | Narrow scope (1.20); large enough for a worksheet |
+| C16 | Session tokens: 32 random bytes (`secrets`), stored as SHA-256 hash | A leaked table exposes no usable tokens; a fast hash is safe because the token is random, unlike a password |
+| C17 | At most one pending job per student and kind (partial unique index) | Repeated corrections don't pile up duplicate recomputes |
+| C18 | `notifications` stores a template name and ids, no message body | Keeps personal details out of the outbox |
+| C19 | `security_events.category`: authentication / authorisation / integrity / abuse / privacy | Part F asks to distinguish authentication, authorisation and integrity failures |
+| C20 | Login email and client IP in security events stored as HMAC (keyed hash) | Throttling can still match repeats, but the log doesn't hold plain emails or IPs; the key is a server secret |
+
+Count: the schema has 25 tables (see SCHEMA.md), up from the original 15
+entities: `users`, `sessions`, two join tables, `assessment_items`,
+`assessment_item_answer_keys`, `lessons`, `lesson_files`, `jobs`,
+`notifications` were added by the decisions above.
+
+### 1.29 Review of the drafting choices (Deepam)
+
+Decided:
+
+- **C13 revised: learning reports belong to the student only.** Deepam: the
+  report is associated with the student irrespective of school, and spans
+  classes. Data check: reports have no `school_id`; each covers several
+  subjects (all 20) within the student's one class. `learning_reports` has no
+  `school_id`; it covers all of the student's submissions. Access goes
+  through the student's current school/class. Known consequence: after a
+  transfer, the new school's staff see a report that includes marks from
+  the old school (aggregate only, not the old submissions themselves).
+- **C12 confirmed with detail:** a submission without
+  `assessment_processing` consent is dropped mid-request and not stored; an
+  `audit_logs` entry records that it was rejected (without the answers); the
+  client is told, and keeps the work locally so it can be submitted later
+  (e.g. if consent is given, or an exception is granted after the deadline).
+- **C10 confirmed as policy:** a purpose is allowed only if every linked
+  guardian's consent row has it `granted`. Not stated in the documents
+  (the data has one guardian per child), so it is an assumption. Checked in
+  code before every restricted operation (submission, tutoring, analytics
+  jobs).
+- **C4:** stays as RESTRICT until deletion/retention is decided, last.
+- **C16 confirmed:** the client receives the raw token; the server stores
+  only its hash and hashes the presented token on each request to look it
+  up.
+- **C20 revised:** client IP is stored as-is (`inet`), so attacks from many
+  addresses (e.g. a simulated DDoS) can be analysed by address and range.
+  The attempted login email stays hashed (users sometimes type a password
+  into the email field). Raw IPs are personal data: `security_events` access
+  is restricted to admins, and its retention is part of 1.17.
+
+- **C5 confirmed:** no separate salt column. Argon2id generates a random
+  salt per password and stores it inside the hash string in
+  `password_hash`.
+- **C15 revised (assumption — the documents give no size or file types):**
+  allowed types PDF, PNG, DOCX, PPTX, XLSX; size under 15 MB.
+  - "PPT" is taken as PPTX (the modern format). Legacy binary `.ppt` is not
+    accepted: it is hard to validate and can carry macros.
+  - DOCX/PPTX/XLSX are ZIP archives: checked by contents (ZIP signature plus
+    the expected Office part), macro-enabled content rejected, and the
+    unpacked size bounded while inspecting (zip-bomb protection).
+- **C10 clarified:** yes, one guardian's withdrawal halts that purpose even
+  if other guardians still consent.
+
+- **C13 refined: one report per student per academic year.**
+  `UNIQUE (student_id, academic_year)`; the year is derived from each
+  assessment's `published_at`. Past years' reports are kept separately.
+- **C1 revised: readable `XXX-NNN` ids generated by Postgres sequences.**
+  - Each entity table has its own pattern as a CHECK, e.g.
+    `id ~ '^SUB-[0-9]{3,}$'` (3 or more digits, so it does not stop at 999),
+    plus the primary key's uniqueness.
+  - New ids come from a sequence per table:
+    `DEFAULT 'SUB-' || lpad(nextval('sub_seq')::text, 3, '0')`. No race
+    between simultaneous inserts.
+  - The importer keeps dataset ids and moves each sequence past the highest
+    seeded number.
+  - `users` ids use the role's prefix (STU, TCH, GRD, ADM, PLT), one sequence
+    per prefix. Assessment items are `<assessment id>-Q<position>`, built
+    from the unique position (no sequence needed).
+  - Operational and log tables (`sessions`, `jobs`, `notifications`,
+    `audit_logs`, `security_events`) keep sequential `bigint` ids.
+  - Trade-off accepted: sequential ids are guessable; every access still
+    goes through `can()`, so a guessed id returns "forbidden".
+
+### 1.30 Academic year rule (delegated to Claude, for review)
+
+- **C21:** the academic year runs **1 April – 31 March** (the usual Indian
+  school year, e.g. CBSE), labelled like `2026-27`. An assessment published
+  on 2026-11-17 belongs to `2026-27`. All seed data falls in `2026-27`.
+- **C22:** new tables without a dataset prefix use `LSN-` (lessons) and
+  `FIL-` (lesson files).
+
+## 2. Implementation foundations
+
+### 2.1 Schema setup: one `schema.sql`
+
+Decision: a single SQL file creates all tables, constraints, indexes and the
+two database roles (owner, app — 1.16). A setup script applies it before
+seeding. No migration tool. *(Revised in 2.4: `schema.sql` is generated from
+the ORM models; roles and permissions move to `grants.sql`.)*
+
+### 2.2 Session token: HttpOnly cookie, CSRF check, XSS safeguards
+
+Decision: the session token travels in an `HttpOnly`, `Secure`,
+`SameSite=Strict` cookie, with a CSRF check (custom header required on
+state-changing requests). Deepam's addition: stronger XSS safeguards, by
+making everything users enter on the platform non-executable:
+
+- React renders user content as text only (no `dangerouslySetInnerHTML`);
+  lesson bodies are shown as plain text (INC-007).
+- A Content-Security-Policy that forbids inline scripts.
+- Uploaded files are downloaded with `Content-Disposition: attachment` and
+  `nosniff` (1.20), never rendered inline.
+- Rejected: bearer token held by JavaScript (any XSS could read it; a reload
+  loses it unless stored where XSS can read it).
+
+### 2.3 Local run: Docker Compose
+
+Decision: one `docker compose up` starts Postgres, the API, the worker and
+the frontend. Matches the brief's Docker preference; evaluators get the
+same setup.
+
+### 2.4 Database access: SQLAlchemy ORM as the source of truth
+
+Decision: the schema is defined once, in SQLAlchemy 2.x ORM models.
+(Revises 2.1: `schema.sql` is now generated, not hand-written.)
+
+| Piece | Role |
+|---|---|
+| ORM models | Single source of truth for tables, keys, CHECKs, partial indexes, id sequences |
+| `schema.sql` | Generated from the models and committed, so the whole schema can be read in one file; a test regenerates it and fails if it differs (drift check) |
+| `grants.sql` | Hand-written: database roles (owner, app) and permissions — the app role gets INSERT + SELECT only on `audit_logs` and `security_events` (1.16). The ORM cannot express permissions |
+| `seed.py` | Validates the dataset and loads it through the models; creates local demo accounts with test passwords (Argon2id) |
+| `lazy="raise"` on every relationship | Related rows are never loaded implicitly; an accidental load fails loudly instead of leaking data (e.g. answer keys) |
+
+- SQL injection: ORM queries are parameterised, as plain SQL with bound
+  parameters would be.
+- Query logging (`echo=True`) can show the exact SQL any endpoint runs.
+- Considered: plain SQL with psycopg (equally safe and fully visible, but
+  Deepam preferred the ORM to take database-layer management out of the
+  active work area); SQLAlchemy Core.
+
+### 2.5 Seeding and scenario demos
+
+Decision: `seed.py` populates the database, and also prepares each scenario
+demo.
+
+- Baseline: the dataset, validated and imported (seed observations of
+  `security_events` included; `offline_events` kept for replay, 1.26).
+- Scenario fixtures: what the dataset lacks is created locally (e.g. the
+  INC-007 lesson with its harmless test marker, an unverified adult for
+  INC-010).
+- Reset: the brief requires preserving baseline data and using disposable
+  copies for destructive tests. The seeded baseline is kept as a template
+  database; each test or demo runs on a fresh copy
+  (`CREATE DATABASE … TEMPLATE baseline`), so nothing destructive touches
+  the baseline.
+
+### 2.6 Permission matrix
+
+The brief requires a permission matrix for all roles and verified guardian
+links. See [PERMISSIONS.md](PERMISSIONS.md) — drafted by Claude from the
+business rules and decisions above; approved by Deepam, including P1–P8.
+
+## 3. Implementation choices (made by Claude while building, for review)
+
+### 3.1 Foundations and feature 1 (login / logout)
+
+| # | Choice | Reason |
+|---|---|---|
+| D1 | Ids are generated in code by `app.repositories.ids.next_id`, which takes the next number from the prefix's Postgres sequence (not a column default) | `users` ids depend on the role (STU/TCH/…), so one mechanism for every table; still race-free; the format CHECK stays in the database |
+| D2 | No `relationship()` attributes at all; every join is explicit | Stronger than `lazy="raise"`: nothing can load implicitly. If one is ever added it must use `lazy="raise"` |
+| D3 | `jobs.school_id` removed | Reports are no longer school-owned (1.29 C13), so a report job has no school |
+| D4 | `schema.sql` is generated in a fixed order (sequences; tables parents-first; each table's indexes sorted by name) | Byte-for-byte stable output, so the drift test is reliable |
+| D5 | Database setup is an explicit command (`docker compose run --rm tools python -m app.tools.setup_db`); `docker compose up` never wipes data | Rebuilding is destructive; it should never happen by accident |
+| D6 | The API container receives only the app role's password; owner credentials go only to the `tools` service (setup, seeding, tests) | Least privilege: a compromised API cannot alter logs or the schema |
+| D7 | All 45 seeded demo accounts use one local `DEMO_PASSWORD` from `.env`, each hashed with its own salt | Evaluators can sign in as any role; no credential is in the code |
+| D8 | Login failures (unknown email, wrong password, disabled or erased account) return one message; an unknown email is checked against a dummy hash; emails are case-insensitive | Response text and timing do not reveal which accounts exist |
+| D9 | Logging in revokes any session the browser already holds | Shared browser (INC-006): the previous child's session dies when the next person signs in |
+| D10 | CSRF check: header `X-BIKI-CSRF: 1` required on every non-GET request, including login | A cross-site form cannot set it; also blocks login CSRF |
+| D11 | Every authenticated request refreshes `last_seen_at`; the absolute expiry is never extended | Implements idle vs absolute timers (1.14) |
+| D12 | Tests run in Docker against real PostgreSQL, each on a fresh copy of the baseline template, with an injected clock | Real execution, no mocks; expiry tested without waiting |
+| D13 | `GET /auth/me` (feature 6) built together with feature 1 | Needed to test that sessions expire and stay alive with activity |
+
+### 3.2 Layered architecture: API → service → repository (Deepam)
+
+Decision: the backend follows a layered architecture; each layer calls only
+the one below it.
+
+```
+backend/app/
+  api/           HTTP only: routes, request/response schemas, cookies,
+                 status codes, CSRF and session dependencies
+  services/      business rules; owns transactions (commit); no HTTP, no SQL;
+                 failures are plain exceptions the API turns into responses
+  repositories/  every database query; stage changes, never commit
+  models.py      tables (ORM), the schema's source of truth (2.4)
+  core/          shared helpers: config, db engine, clock, passwords,
+                 academic year
+  tools/         one-off commands: setup_db, seed, schema_dump
+```
+
+- Enforced by `tests/test_architecture.py`: `api` may not import
+  repositories or build SQL; `services` may not import FastAPI or build SQL;
+  `repositories` may not import FastAPI, services or api.
+- Rejected: two layers (queries inside services) — fewer files, but queries
+  scattered and rules mixed with data access.
+
+### Open questions
+- None for the schema. Deferred to Level 2: recovery journal (1.17e).

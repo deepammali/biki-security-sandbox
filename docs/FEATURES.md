@@ -1,0 +1,97 @@
+# Backend features expected by the documents
+
+Sources: brief section letter (A–J), PC = product context, INC = incident,
+SUB = submission instructions, REF = frontend reference image. Numbers in
+the form 1.x point to [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md).
+
+Status: `todo` / `doing` / `done`.
+
+## Level 1 (mandatory)
+
+### A. Identity and sessions
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| 1 | Login (email + password hash); logout revokes the session immediately | A | done |
+| 2 | Session check on every request: absolute + idle expiry per role; revoke one / all sessions of a user | A, 1.14 | doing (expiry + single revoke done; revoke-all todo) |
+| 3 | Login throttling by account + IP, cooldown, guardian notification | A, 1.21 | todo |
+| 4 | Restricted provisioning: school admin creates teachers/students in own school; platform admin creates school admins; no self-registration into staff roles; role change by admins only, never self | A | todo |
+| 5 | Account disable | A | todo |
+| 6 | "Who am I" endpoint (role comes from the server) | A, B | done (`GET /auth/me`) |
+| 7 | `Cache-Control: no-store` on protected responses | A, INC-006 | todo |
+
+### B. Tenant authorisation
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| 8 | One policy check `can(actor, action, record)` (role + attributes) on every endpoint | B, 1.13 | todo |
+| 9 | Scoped reads per role (own data / own classes / verified children / own school / no routine child content for platform admin) | B, PC, INC-001, INC-002 | todo |
+| 10 | Field-level filtering via per-role response models | B, 1.18 | todo |
+| 11 | Reject client-supplied role / school / ownership fields (unknown fields rejected) | B, F | todo |
+| 12 | Exceptional platform-admin access: justification required, audited | PC | todo |
+
+### C. Privacy and consent
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| 13 | Guardian link claim + verification by school admin (simulated) | C, 1.27 | todo |
+| 14 | Per-purpose consent view / update by verified guardians; history in audit log | C, PC, 1.22 | todo |
+| 15 | Consent checked before tutoring, submissions, analytics; jobs re-check | C, INC-005 | todo |
+| 16 | Withdrawal effects: cancel pending jobs, block sessions on next request, schedule 90-day deletion with 48-hour notice | C, 1.17c | todo |
+| 17 | Guardian summary view (approved summaries, not raw AI chats) | PC | todo |
+| 18 | Role-limited exports; school-admin export of the official record | C, 1.17b | todo |
+| 19 | Masking in responses; privacy-safe logs | C | todo |
+| 20 | Erasure (pseudonymise) and export-then-erase | C, 1.17a–b | todo |
+| 21 | Daily retention purge job | C, 1.17d | todo |
+
+### D. Academic integrity
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| 22 | Assessment view for students (items, no keys) | D, 1.18 | todo |
+| 23 | Submit: server marking, enrolment, 2 attempts, not before `published_at`, consent, retry key, 409 on conflict, one transaction | D, INC-003, INC-004 | todo |
+| 24 | Teacher correction: reason, version check, audit, report stale + job | D, 1.19 | todo |
+| 25 | Report recompute worker; one report per year; staleness shown | D, 1.23 | todo |
+| 26 | Result history for students and guardians | PC | todo |
+
+### E. Web and sync (backend side)
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| 27 | Retry-safe submission with explicit outcomes (created / already stored / conflict / rejected) | E, INC-004 | todo |
+| 28 | CSRF protection (if cookie sessions), CORS allowlist, security headers (CSP, nosniff) | E | todo |
+| 29 | Lessons: teacher creates for own class; class members read; body returned as plain text | E, INC-007 | todo |
+| 30 | Uploads with validation; authorised download with safe headers | F, 1.20 | todo |
+
+### F. API security
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| 31 | Strict schema validation, request size limit, rate limits (login, tutor) | F | todo |
+| 32 | Safe errors; 401 authentication / 403 authorisation / 409–422 integrity | F | todo |
+| 33 | Security event recording by category, no personal details | F, C19 | todo |
+| 34 | Secrets from environment; `.env.example` | F, SUB | todo |
+| 35 | Mock AI tutor endpoint, consent-gated and rate-limited | F, PC | todo |
+| 36 | Dependency vulnerability scans (`pip-audit`, `npm audit`) — evidence | F, SUB | todo |
+
+## Level 2 (optional)
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| 37 | G: AI context limited to own data, injection resistance, tool authorisation, verified adult–child messaging, safeguarding escalation | G, INC-008, INC-010 | todo |
+| 38 | H: hash-chained audit log, verification, restricted access, incident reconstruction | H, INC-009 | todo |
+| 39 | I: detection rules, severity, two containment actions, admin incident view | I, INC-011 | todo |
+| 40 | J: encrypted + checksummed backup/restore, journal replay, measured RPO/RTO, GCP mapping | J, INC-012 | todo |
+
+Schema note: Level 1 features are covered by [SCHEMA.md](SCHEMA.md).
+Level 2 would add tables not yet designed (e.g. messages and safeguarding
+events for G, incidents for I, the recovery journal for J).
+
+## Cross-cutting
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| 41 | Seed importer: validates the data and creates local demo accounts with test passwords | SUB, PC | todo |
+| 42 | Dev-only demo / evidence view of requests and stored state | REF | todo |
+| 43 | API documentation (OpenAPI) | SUB | todo |
+| 44 | ≥ 18 Level 1 tests (+8 for Level 2), one through the real React → API path | Brief p.7 | todo |
