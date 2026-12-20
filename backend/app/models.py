@@ -97,6 +97,8 @@ class User(Base):
     role: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default="active")
     created_at: Mapped[datetime] = mapped_column(TS)
+    # Containment (Level 2 I): exports blocked until a person lifts it.
+    exports_restricted: Mapped[bool] = mapped_column(server_default="false")
 
 
 class Student(Base):
@@ -404,6 +406,33 @@ class SafeguardingEvent(Base):
     notes: Mapped[str | None] = mapped_column(Text)
 
 
+# ------------------------------------------- detection (Level 2 I)
+
+
+class Incident(Base):
+    """A detected pattern of security events about one account (5.3)."""
+
+    __tablename__ = "incidents"
+    __table_args__ = (
+        one_of("severity", ("low", "medium", "high"), "severity"),
+        one_of("status", ("open", "contained", "closed"), "status"),
+        Index(None, "subject_user_id", "status"),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    opened_at: Mapped[datetime] = mapped_column(TS)
+    subject_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    school_id: Mapped[str | None] = mapped_column(ForeignKey("schools.id"))
+    rules: Mapped[list[str]] = mapped_column(JSONB)          # which detection rules fired
+    severity: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="open")
+    summary: Mapped[str] = mapped_column(Text)               # neutral wording, ids only
+    evidence: Mapped[dict[str, Any]] = mapped_column(JSONB)  # counts and event ids, no content
+    actions: Mapped[list[str]] = mapped_column(JSONB)        # containment actions taken
+    closed_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    closed_at: Mapped[datetime | None] = mapped_column(TS)
+    resolution: Mapped[str | None] = mapped_column(Text)
+
+
 # -------------------------------------------------------------- operations
 
 
@@ -455,7 +484,7 @@ class Notification(Base):
 
     __tablename__ = "notifications"
     __table_args__ = (one_of("template", ("login_cooldown", "deletion_notice", "break_glass_access", "erasure_request",
-                            "safeguarding_alert"), "template"),)
+                            "safeguarding_alert", "incident_opened"), "template"),)
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     template: Mapped[str] = mapped_column(Text)

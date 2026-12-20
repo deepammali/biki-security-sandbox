@@ -345,3 +345,36 @@ class SafeguardingEventOut(ResponseModel):
 class ReviewRequest(StrictRequest):
     outcome: Literal["reviewed", "escalated"]
     notes: str = Field(min_length=5, max_length=1000)
+
+
+# -------------------------------------------------------------- incidents
+
+class IncidentOut(ResponseModel):
+    id: int
+    opened_at: datetime
+    subject_user_id: str
+    school_id: str | None
+    rules: list[str]
+    severity: str
+    status: str
+    summary: str
+    evidence: dict
+    actions: list[str]
+    closed_by: str | None
+    resolution: str | None
+
+
+class TimelineEntry(BaseModel):
+    at: datetime
+    kind: str
+    description: str
+
+
+class IncidentDetailOut(BaseModel):
+    incident: IncidentOut
+    timeline: list[TimelineEntry]
+
+
+class CloseIncidentRequest(StrictRequest):
+    resolution: str = Field(min_length=5, max_length=1000)
+    lift_restrictions: bool = False

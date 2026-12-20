@@ -380,7 +380,7 @@ profile/role code check is uniform [C7].
 |---|---|---|---|
 | id | bigint identity | no | PK |
 | recipient_id | text | no | FK → users(id) |
-| template | text | no | CHECK IN (login_cooldown, deletion_notice, break_glass_access, erasure_request, safeguarding_alert) [1.17c, 3.10, 3.14, 5.2] |
+| template | text | no | CHECK IN (login_cooldown, deletion_notice, break_glass_access, erasure_request, safeguarding_alert, incident_opened) [1.17c, 3.10, 3.14, 5.2, 5.3] |
 | subject_user_id | text | yes | FK → users(id); the account it is about |
 | created_at | timestamptz | no | |
 
@@ -388,6 +388,27 @@ No message body: the template name and ids are enough, and keep personal
 details out [C18].
 
 ---
+
+## Incidents (Level 2 I) [5.3]
+
+### incidents
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint identity | no | PK |
+| opened_at | timestamptz | no | |
+| subject_user_id | text | no | FK → users; the account the signals are about |
+| school_id | text | yes | FK → schools; for school admins' read-only view |
+| rules | jsonb | no | Detection rules that fired |
+| severity | text | no | CHECK IN (low, medium, high) |
+| status | text | no | CHECK IN (open, contained, closed) |
+| summary | text | no | Neutral wording, ids only |
+| evidence | jsonb | no | Counts and event ids, no content |
+| actions | jsonb | no | Containment actions taken |
+| closed_by / closed_at / resolution | | yes | Recovery by the platform admin |
+
+`users.exports_restricted` (boolean, default false) is the export-restriction
+containment flag.
 
 ## Messaging (Level 2 G) [5.2]
 

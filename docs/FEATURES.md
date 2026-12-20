@@ -86,7 +86,7 @@ is committed.
 |---|---|---|---|
 | 37 | G: AI context limited to own data, injection resistance, tool authorisation, verified adult–child messaging, safeguarding escalation | G, INC-008, INC-010 | done |
 | 38 | H: hash-chained audit log, verification, restricted access, incident reconstruction | H, INC-009 | done |
-| 39 | I: detection rules, severity, two containment actions, admin incident view | I, INC-011 | todo |
+| 39 | I: detection rules, severity, two containment actions, admin incident view | I, INC-011 | done (API; UI page next) |
 | 40 | J: encrypted + checksummed backup/restore, journal replay, measured RPO/RTO, GCP mapping | J, INC-012 | todo |
 
 Schema note: Level 1 features are covered by [SCHEMA.md](SCHEMA.md).

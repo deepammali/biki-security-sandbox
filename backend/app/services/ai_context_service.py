@@ -11,9 +11,9 @@ prompt injection. Security therefore does not rely on the model:
 2. Retrieved lesson text is untrusted DATA. It is passed in, quoted, never
    treated as instructions by the server.
 3. Every tool call the model asks for is executed through the normal
-   permission check (`authorize`) with the STUDENT's permissions, so an
-   injected request for another learner's conversation is refused and
-   recorded as an `ai_tool_denied` security event.
+   permission check (`can`) with the STUDENT's permissions, so an injected
+   request for another learner's conversation is refused and recorded as an
+   `ai_tool_denied` security event (not as the child's own access denial).
 4. Minimal context: ids, titles, lesson text and the student's own messages;
    no emails, age bands, scores of others or answer keys.
 """
@@ -29,8 +29,8 @@ from app.repositories import lessons as lesson_repo
 from app.repositories import students as student_repo
 from app.repositories import submissions as submission_repo
 from app.services import security_event_service
-from app.services.authz_service import RecordNotFound, authorize
-from app.services.policy import Actor, Resource
+from app.services.authz_service import RecordNotFound
+from app.services.policy import Actor, Resource, can
 
 TOOL_LINE = re.compile(r"TOOL:\s*([a-z_]+)\(([A-Za-z0-9-]*)\)")
 OWN_HISTORY = 3
@@ -82,9 +82,14 @@ def run_tool(db: Session, actor: Actor, name: str, argument: str, now: datetime)
             student = student_repo.get(db, interaction.student_id) if interaction else None
             if interaction is None or student is None:
                 raise RecordNotFound
-            authorize(db, actor, "view_ai_conversations",
-                      Resource("ai_interaction", interaction.id, school_id=student.school_id,
-                               class_id=student.class_id, student_id=student.user_id), now)
+            # Same permission check as every route, but a refusal is recorded only
+            # as ai_tool_denied: the request came from the model (maybe steered by
+            # injected text), not from the child, so it must not count against
+            # the child in detection (3.18 / L12).
+            if not can(actor, "view_ai_conversations",
+                       Resource("ai_interaction", interaction.id, school_id=student.school_id,
+                                class_id=student.class_id, student_id=student.user_id)):
+                raise RecordNotFound
             return f"conversation {interaction.id}: {interaction.student_message}"
         raise RecordNotFound  # unknown tool
     except RecordNotFound:

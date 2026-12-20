@@ -23,10 +23,20 @@ from app.repositories import profiles as profile_repo
 from app.repositories import security_events as event_repo
 from app.repositories import students as student_repo
 from app.repositories import submissions as submission_repo
+from app.repositories import users as user_repo
 from app.services.authz_service import RecordNotFound, authorize
 from app.services.policy import Actor, Resource
 
 TEACHER_EXPORT_FIELDS = {"student_id", "display_name", "official_scores"}  # P7
+
+
+class ExportsRestricted(Exception):
+    """Containment (Level 2 I): this account's exports are blocked pending review."""
+
+
+def _not_restricted(db: Session, actor: Actor) -> None:
+    if user_repo.get(db, actor.user_id).exports_restricted:
+        raise ExportsRestricted
 
 
 class FieldNotAllowed(Exception):
@@ -57,6 +67,7 @@ def _record(db: Session, actor: Actor, event_type: str, action: str, target_type
 
 
 def class_export(db: Session, actor: Actor, class_id: str, fields: list[str], now: datetime) -> list[dict]:
+    _not_restricted(db, actor)
     school_class = profile_repo.get_class(db, class_id)
     if school_class is None:
         raise RecordNotFound
@@ -87,6 +98,7 @@ def class_export(db: Session, actor: Actor, class_id: str, fields: list[str], no
 
 
 def official_record(db: Session, actor: Actor, student_id: str, now: datetime) -> OfficialRecord:
+    _not_restricted(db, actor)
     student = student_repo.get(db, student_id)
     if student is None:
         raise RecordNotFound

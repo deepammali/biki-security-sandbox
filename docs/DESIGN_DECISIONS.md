@@ -1184,6 +1184,11 @@ data).
 | L9 | A blocked adult→child attempt answers 404 (like a missing child), stores no message text, opens a `blocked_contact` event and notifies the school admins; child→child is refused without an event | 3.5 (no existence leak); brief G: minimal evidence, human escalation |
 | L10 | Review outcomes: `reviewed` or `escalated` (audited); escalation notifies the platform admin, who sees only escalated events | A person decides; the platform admin does not browse children's matters routinely |
 | L11 | INC-010 fixture: seeded guardian account GRD-017 with an unverified claim on STU-001 | A concrete "unverified adult" for the test and demo |
+| L12 | Detection: six rules over 15 minutes of live events, summed per account (thresholds in the table in WORKFLOWS 38); 2+ rules raise severity one level | Simple, explainable signals covering the brief's list |
+| L13 | Containment actions: revoke all sessions + `users.exports_restricted`; applied automatically only for high severity on teacher / school admin / guardian; never for children (capped at medium), never for the platform admin (someone must respond) | 5.3; brief I: at least two controlled containment actions, consider false positives |
+| L14 | A tutor tool refusal is recorded as `ai_tool_denied`, not `access_denied`, so injected lesson text cannot make a child look like they were probing | Found by the detection test: INC-008's poisoned lesson made STU-001 look suspicious |
+| L15 | Dataset observations are analysed with the same rules (`tools/analyse_observations.py`) but never trigger containment | They are untrusted observations, not authoritative events |
+| L16 | New table `incidents` (28 tables), `incident_opened` notification; incident view `GET /admin/incidents[/id]` (platform admin; school admin read-only for their school) with a reconstructed timeline; close/lift by the platform admin, audited | Brief I: minimal administrator incident view, escalation and recovery |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

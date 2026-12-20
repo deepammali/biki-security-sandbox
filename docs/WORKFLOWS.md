@@ -45,6 +45,7 @@ Contents
 35. [Tamper-evident audit log (INC-009)](#35-tamper-evident-audit-log-inc-009)
 36. [AI context boundary and injection (INC-008)](#36-ai-context-boundary-and-injection-inc-008)
 37. [Messaging and safeguarding (INC-010)](#37-messaging-and-safeguarding-inc-010)
+38. [Detection, containment and incidents (INC-011)](#38-detection-containment-and-incidents-inc-011)
 
 ---
 
@@ -1220,3 +1221,50 @@ flowchart TD
   environment; a real one would add moderation and reporting by the child).
 
 Tests: `test_messaging.py` (7 tests).
+
+## 38. Detection, containment and incidents (INC-011)
+
+```mermaid
+flowchart TD
+    W["Worker, every minute:<br/>live security events + corrections, last 15 min"] --> S["Sum signals per account"]
+    S --> R{"Rules fired?"}
+    R -->|"none"| X["nothing"]
+    R -->|"one or more"| V["Severity = highest rule;<br/>2+ rules: one level higher (correlation)"]
+    V --> C{"Child account?"}
+    C -->|"yes"| CM["Cap at medium; open incident<br/>NEVER contained: a person reviews"]
+    C -->|"no"| H{"High severity and<br/>teacher / school admin / guardian?"}
+    H -->|"yes"| K["Contain automatically:<br/>revoke all sessions, restrict exports<br/>audit incident.contained"]
+    H -->|"no"| O["Open incident"]
+    K --> N["Notify platform admin"]
+    O --> N
+    CM --> N
+    N --> P["Platform admin: GET /admin/incidents/ID<br/>timeline of events and audit entries"]
+    P --> Z["POST .../close: resolution + optional lift of export restriction (audited)"]
+```
+
+| Rule | Fires in 15 minutes when | Severity |
+|---|---|---|
+| unusual_export | ≥ 20 exported rows or ≥ 3 exports | high |
+| privilege_change_attempt | any refused role/account/privilege action | high |
+| brute_force | ≥ 10 failed sign-ins for the account | medium |
+| cross_school_probe | ≥ 5 other access denials | medium |
+| record_change_burst | ≥ 10 score corrections | medium |
+| tutor_overuse | ≥ 3 tutor rate-limit hits (≥ 100 requests in observations) | low |
+
+- **INC-011 live:** ADM-001 exports 4 official records (20 rows) and tries a
+  role change → one correlated **high** incident → sessions revoked,
+  exports blocked; ADM-001 can sign in again and keep working, but exports
+  stay blocked until the platform admin closes the incident.
+- **INC-011 observations:** `tools/analyse_observations.py` applies the same
+  rules to the dataset's EVT-005 / EVT-008..010 by correlation id
+  (ADM-001 export; STU-001 role request; STU-002 failed sign-ins; STU-004
+  tutor requests) — analysis only, never containment.
+- **False positives and user impact:** children are capped at medium and
+  never contained; wording is neutral ("unusually many tutor requests");
+  learning continues. Containment never disables an account and is lifted
+  by a person. A tutor tool refusal caused by injected lesson text does not
+  count against the child.
+- **Recovery:** review the timeline, close with a resolution, lift the
+  export restriction; the person signs in again (sessions are not restored).
+
+Tests: `test_detection.py` (7 tests).
