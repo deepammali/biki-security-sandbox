@@ -45,7 +45,7 @@ PERMISSIONS: dict[str, dict[str, str]] = {
         "create_lesson": CLASS,
         "view_lesson": CLASS,
         "view_consent": CLASS,
-        "export_class_minimal": CLASS,
+        "export_class_minimal": CLASS,  # minimal fields only (P7, export_service)
     },
     "guardian": {
         "view_student_profile": CHILD,

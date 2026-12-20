@@ -45,7 +45,7 @@ is committed.
 | 15 | Consent checked before tutoring, submissions, analytics; jobs re-check | C, INC-005 | doing (submissions and jobs done; tutoring with 35) |
 | 16 | Withdrawal effects: cancel pending jobs, block sessions on next request, schedule 90-day deletion with 48-hour notice | C, 1.17c | done (INC-005) |
 | 17 | Guardian summary view (approved summaries, not raw AI chats) | PC | done (`GET /guardian/summary`) |
-| 18 | Role-limited exports; school-admin export of the official record | C, 1.17b | todo |
+| 18 | Role-limited exports; school-admin export of the official record | C, 1.17b | done (`POST /exports/class`, `GET /exports/students/{id}/official-record`) |
 | 19 | Masking in responses; privacy-safe logs | C | todo |
 | 20 | Erasure (pseudonymise) and export-then-erase | C, 1.17a–b | todo |
 | 21 | Daily retention purge job | C, 1.17d | todo |

@@ -230,3 +230,12 @@ class ChildSummaryOut(ResponseModel):
     reports: list[Report]
     results: list[ResultItem]
     consent: ConsentStates
+
+
+# ---------------------------------------------------------------- exports
+
+class ClassExportRequest(StrictRequest):
+    """Fields are checked by the service so that asking for unnecessary ones
+    (email, age band, answers…) is refused and recorded, not just ignored."""
+    class_id: str = Field(pattern=r"^CLS-[0-9]{3,}$")
+    fields: list[Annotated[str, Field(max_length=40)]] = Field(min_length=1, max_length=20)

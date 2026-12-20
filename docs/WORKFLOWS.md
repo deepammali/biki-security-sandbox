@@ -29,6 +29,7 @@ Contents
 19. [Report recompute worker](#19-report-recompute-worker)
 20. [What a consent withdrawal does (INC-005)](#20-what-a-consent-withdrawal-does-inc-005)
 21. [Guardian summary](#21-guardian-summary)
+22. [Exports](#22-exports)
 
 ---
 
@@ -765,3 +766,26 @@ flowchart LR
 - Never includes raw answers or AI tutor conversations (product context).
 
 Tests: `test_summary.py` (4 tests).
+
+## 22. Exports
+
+```mermaid
+flowchart TD
+    T["Teacher: POST /exports/class<br/>class_id + requested fields"] --> TA{"Teaches the class?"}
+    TA -->|"no"| N1["404 + event"]
+    TA -->|"yes"| TF{"Every field in<br/>student_id, display_name, official_scores?"}
+    TF -->|"no, e.g. email, age_band"| R["403 fields not allowed<br/>security event export_rejected<br/>no data returned"]
+    TF -->|"yes"| TO["rows for that class<br/>audit export.class (fields, row count)<br/>event export_requested"]
+    S["School admin: GET /exports/students/ID/official-record"] --> SA{"Student in admin's school?"}
+    SA -->|"no"| N2["404 + event"]
+    SA -->|"yes"| SO["attachment: official scores issued by this school,<br/>no answers, AI chats or analytics<br/>audit export.official_record"]
+```
+
+- A teacher export is all-or-nothing: one unnecessary field refuses it and
+  leaves a privacy event for admins (input for unusual-export detection,
+  Level 2 part I / INC-011).
+- The official record is the export step of export-then-erase (1.17b): only
+  records issued by the admin's school, sent as a download, never stored.
+- Exports are audited with fields and row counts, never their content.
+
+Tests: `test_exports.py` (5 tests).
