@@ -311,3 +311,37 @@ class AuditVerificationOut(ResponseModel):
     entries: int
     head_id: int | None
     problems: list[dict]
+
+
+# ------------------------------------------------- messaging, safeguarding
+
+class SendMessageRequest(StrictRequest):
+    recipient_id: str = Field(pattern=r"^(STU|TCH|GRD|ADM|PLT)-[0-9]{3,}$")
+    body: str = Field(min_length=1, max_length=2000)
+
+
+class MessageOut(ResponseModel):
+    """`body` is untrusted text: shown as text, never as HTML."""
+    id: str
+    student_id: str
+    sender_id: str
+    recipient_id: str
+    body: str
+    created_at: datetime
+
+
+class SafeguardingEventOut(ResponseModel):
+    id: int
+    occurred_at: datetime
+    kind: str
+    actor_id: str
+    student_id: str
+    school_id: str
+    status: str
+    reviewed_by: str | None
+    notes: str | None
+
+
+class ReviewRequest(StrictRequest):
+    outcome: Literal["reviewed", "escalated"]
+    notes: str = Field(min_length=5, max_length=1000)

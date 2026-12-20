@@ -63,7 +63,7 @@ MAX_UPLOAD_BYTES = 15 * 1024 * 1024 - 1  # under 15 MB (DESIGN_DECISIONS 1.29 C1
 
 # Readable ids (1.29 C1): one sequence per prefix; app.repositories.ids.next_id formats them.
 ID_PREFIXES = ("STU", "TCH", "GRD", "ADM", "PLT", "SCH", "CLS", "SUBJ", "ASM",
-               "SUB", "LIR", "CON", "AI", "LSN", "FIL")
+               "SUB", "LIR", "CON", "AI", "LSN", "FIL", "MSG")
 ID_SEQUENCES = [Sequence(f"{p.lower()}_id_seq", metadata=Base.metadata) for p in ID_PREFIXES]
 
 
@@ -361,6 +361,49 @@ class LessonFile(Base):
     created_at: Mapped[datetime] = mapped_column(TS)
 
 
+# ------------------------------------------------- messaging (Level 2 G)
+
+
+class Message(Base):
+    """Adult-child messages between verified pairs only (5.2); visible to the
+    student's school admin."""
+
+    __tablename__ = "messages"
+    __table_args__ = (
+        prefixed_id("MSG"),
+        CheckConstraint("char_length(body) BETWEEN 1 AND 2000", name="body"),
+    )
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    school_id: Mapped[str] = mapped_column(ForeignKey("schools.id"))
+    student_id: Mapped[str] = mapped_column(ForeignKey("students.user_id"))  # the child involved
+    sender_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    body: Mapped[str] = mapped_column(Text)  # untrusted text, shown as text
+    created_at: Mapped[datetime] = mapped_column(TS)
+
+
+class SafeguardingEvent(Base):
+    """A blocked or worrying adult-child contact, for a human to review.
+    Minimal evidence: who, which child, when, what kind — never the message."""
+
+    __tablename__ = "safeguarding_events"
+    __table_args__ = (
+        one_of("kind", ("blocked_contact",), "kind"),
+        one_of("status", ("open", "reviewed", "escalated"), "status"),
+        Index(None, "school_id", "status"),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    occurred_at: Mapped[datetime] = mapped_column(TS)
+    kind: Mapped[str] = mapped_column(Text)
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    student_id: Mapped[str] = mapped_column(ForeignKey("students.user_id"))
+    school_id: Mapped[str] = mapped_column(ForeignKey("schools.id"))
+    status: Mapped[str] = mapped_column(Text, server_default="open")
+    reviewed_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(TS)
+    notes: Mapped[str | None] = mapped_column(Text)
+
+
 # -------------------------------------------------------------- operations
 
 
@@ -411,8 +454,8 @@ class Notification(Base):
     """A simulated email: template + ids only, no message body (C18)."""
 
     __tablename__ = "notifications"
-    __table_args__ = (one_of("template", ("login_cooldown", "deletion_notice", "break_glass_access", "erasure_request"),
-               "template"),)
+    __table_args__ = (one_of("template", ("login_cooldown", "deletion_notice", "break_glass_access", "erasure_request",
+                            "safeguarding_alert"), "template"),)
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     template: Mapped[str] = mapped_column(Text)

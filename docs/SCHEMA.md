@@ -380,7 +380,7 @@ profile/role code check is uniform [C7].
 |---|---|---|---|
 | id | bigint identity | no | PK |
 | recipient_id | text | no | FK → users(id) |
-| template | text | no | CHECK IN (login_cooldown, deletion_notice, break_glass_access, erasure_request) [1.17c, 3.10, 3.14] |
+| template | text | no | CHECK IN (login_cooldown, deletion_notice, break_glass_access, erasure_request, safeguarding_alert) [1.17c, 3.10, 3.14, 5.2] |
 | subject_user_id | text | yes | FK → users(id); the account it is about |
 | created_at | timestamptz | no | |
 
@@ -388,6 +388,37 @@ No message body: the template name and ids are enough, and keep personal
 details out [C18].
 
 ---
+
+## Messaging (Level 2 G) [5.2]
+
+### messages
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | text | no | PK (`MSG-001`) |
+| school_id | text | no | FK → schools; the child's school |
+| student_id | text | no | FK → students; the child in the pair |
+| sender_id | text | no | FK → users |
+| recipient_id | text | no | FK → users |
+| body | text | no | CHECK 1–2000 characters; untrusted, shown as text |
+| created_at | timestamptz | no | |
+
+### safeguarding_events
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint identity | no | PK |
+| occurred_at | timestamptz | no | |
+| kind | text | no | CHECK IN (blocked_contact) |
+| actor_id | text | no | FK → users; who tried |
+| student_id | text | no | FK → students; which child |
+| school_id | text | no | FK → schools; whose admins review |
+| status | text | no | CHECK IN (open, reviewed, escalated) |
+| reviewed_by | text | yes | FK → users |
+| reviewed_at | timestamptz | yes | |
+| notes | text | yes | The reviewer's notes |
+
+Minimal evidence: no message text is ever stored for a blocked attempt.
 
 ## Logs (append-only: app role has INSERT + SELECT only) [1.16]
 

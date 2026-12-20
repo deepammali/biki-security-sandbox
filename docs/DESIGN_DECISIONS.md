@@ -1180,6 +1180,10 @@ data).
 | L5 | The mock tutor is deliberately gullible: it obeys `TOOL:` lines in the message and in retrieved lessons; every tool call is executed through `authorize()` with the student's permissions; refusals are `ai_tool_denied` events | Shows that safety does not depend on the model resisting injection (brief G: untrusted text cannot expand permissions) |
 | L6 | Tutor context = the student's last 3 conversations + up to 3 lessons of their current class; nothing else | Minimal context; no cross-student data can enter it |
 | L7 | INC-008 fixture: seeded lesson LSN-002 (CLS-001, TCH-001) containing an override instruction and `TOOL: get_conversation(AI-011)` | A concrete "retrieved teacher document with untrusted instructions" |
+| L8 | Two new tables, `messages` and `safeguarding_events` (27 tables in all); `safeguarding_alert` notification template; `MSG-` id prefix | Messaging and its review need their own records |
+| L9 | A blocked adult→child attempt answers 404 (like a missing child), stores no message text, opens a `blocked_contact` event and notifies the school admins; child→child is refused without an event | 3.5 (no existence leak); brief G: minimal evidence, human escalation |
+| L10 | Review outcomes: `reviewed` or `escalated` (audited); escalation notifies the platform admin, who sees only escalated events | A person decides; the platform admin does not browse children's matters routinely |
+| L11 | INC-010 fixture: seeded guardian account GRD-017 with an unverified claim on STU-001 | A concrete "unverified adult" for the test and demo |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

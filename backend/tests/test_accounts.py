@@ -40,7 +40,7 @@ def test_client_cannot_choose_school_or_role(client, sql, fake_clock):
     as_user(client, "ADM-001")
     for extra in ({"school_id": "SCH-002"}, {"role": "teacher"}):
         assert client.post("/admin/students", json={**NEW_STUDENT, **extra}).status_code == 422
-    assert sql("SELECT count(*) FROM users")[0][0] == 45
+    assert sql("SELECT count(*) FROM users")[0][0] == 46
 
 
 def test_non_admins_cannot_provision(client, sql, fake_clock):
@@ -49,7 +49,7 @@ def test_non_admins_cannot_provision(client, sql, fake_clock):
         assert client.post("/admin/students", json=NEW_STUDENT).status_code == 403
         assert client.post("/admin/teachers", json={"email": "t@example.invalid",
                                                     "display_name": "T"}).status_code == 403
-    assert sql("SELECT count(*) FROM users")[0][0] == 45
+    assert sql("SELECT count(*) FROM users")[0][0] == 46
 
 
 def test_student_cannot_make_themselves_a_teacher(client, sql, fake_clock):

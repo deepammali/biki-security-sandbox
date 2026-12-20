@@ -31,7 +31,9 @@ def test_old_operational_rows_go_recent_ones_stay(client, sql, fake_clock):
     assert (counts["sessions"], counts["notifications"], counts["jobs"], counts["unverified_claims"]) == (1, 1, 1, 1)
     assert sql("SELECT user_id FROM sessions") == [("STU-001",)]
     assert sql("SELECT count(*) FROM notifications")[0][0] == 1
-    assert sql("SELECT student_id FROM guardian_students WHERE verified_at IS NULL") == [("STU-003",)]
+    assert sql("SELECT guardian_id, student_id FROM guardian_students WHERE verified_at IS NULL "
+               "ORDER BY student_id") == [("GRD-017", "STU-001"),   # INC-010 fixture, claimed 1 day ago: kept
+                                          ("GRD-001", "STU-003")]
     assert sql("SELECT action, after->>'sessions' FROM audit_logs WHERE action = 'retention.purged'") == \
         [("retention.purged", "1")]
 

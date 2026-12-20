@@ -49,7 +49,9 @@ def test_school_admin_verifies_claim_for_own_school(client, sql, fake_clock):
 
     as_user(client, "ADM-001")
     pending = client.get("/admin/guardian-links/pending").json()
-    assert [(p["guardian_id"], p["student_id"]) for p in pending] == [("GRD-001", "STU-002")]
+    assert [(p["guardian_id"], p["student_id"]) for p in pending] == [
+        ("GRD-017", "STU-001"),  # seeded INC-010 fixture: an unverified adult's claim
+        ("GRD-001", "STU-002")]
     assert client.post("/admin/guardian-links/verify",
                        json={"guardian_id": "GRD-001", "student_id": "STU-002"}).status_code == 204
     assert link_state(sql, "GRD-001", "STU-002") == [(True, "ADM-001")]

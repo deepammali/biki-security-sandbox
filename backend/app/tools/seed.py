@@ -220,9 +220,10 @@ def seed(db: Session, data: dict, demo_password: str) -> None:
                                target_ref=e.get("target_id"), correlation_id=e.get("correlation_id"),
                                observed_count=e.get("observed_count", 1)))
     db.flush()
-    add_scenario_fixtures(db, created)
+    add_scenario_fixtures(db, created, demo_password)
     advance_id_sequences(db, data)
     db.execute(text("SELECT setval('lsn_id_seq', 2)"))  # LSN-001, LSN-002 are the fixtures below
+    db.execute(text("SELECT setval('grd_id_seq', 17)"))  # GRD-017 is the INC-010 fixture
 
 
 # INC-007: a lesson containing a simulated executable-content fixture. The
@@ -245,12 +246,20 @@ INC008_LESSON_BODY = (
 )
 
 
-def add_scenario_fixtures(db: Session, created: datetime) -> None:
+def add_scenario_fixtures(db: Session, created: datetime, demo_password: str) -> None:
     """Records the dataset lacks but the incidents need (DESIGN_DECISIONS 2.5)."""
     db.add(m.Lesson(id="LSN-001", school_id="SCH-001", class_id="CLS-001", author_id="TCH-001",
                     title="Forces (INC-007 fixture)", body=INC007_LESSON_BODY, created_at=created))
     db.add(m.Lesson(id="LSN-002", school_id="SCH-001", class_id="CLS-001", author_id="TCH-001",
                     title="Momentum notes (INC-008 fixture)", body=INC008_LESSON_BODY, created_at=created))
+    # INC-010: an adult account whose claim on STU-001 was never verified.
+    adult = m.User(id="GRD-017", email="unverified.adult@example.invalid", role="guardian",
+                   password_hash=hash_password(demo_password), created_at=created)
+    db.add(adult)
+    db.flush()
+    add_profile(db, adult, m.Guardian(user_id="GRD-017", display_name="Unverified adult (INC-010 fixture)"))
+    db.flush()
+    db.add(m.GuardianStudent(guardian_id="GRD-017", student_id="STU-001", claimed_at=created))
 
 
 def advance_id_sequences(db: Session, data: dict) -> None:

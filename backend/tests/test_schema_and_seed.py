@@ -16,13 +16,14 @@ def test_schema_sql_matches_models():
 
 
 def test_seed_counts_match_dataset(sql):
+    """45 dataset accounts + GRD-017, the INC-010 fixture (unverified adult)."""
     counts = {table: sql(f"SELECT count(*) FROM {table}")[0][0] for table in (
         "schools", "classes", "subjects", "users", "students", "teachers", "guardians",
         "school_admins", "platform_admins", "assessments", "submissions",
         "ai_interactions", "learning_reports", "consents", "security_events")}
     assert counts == {
-        "schools": 2, "classes": 4, "subjects": 6, "users": 45, "students": 20, "teachers": 6,
-        "guardians": 16, "school_admins": 2, "platform_admins": 1, "assessments": 12,
+        "schools": 2, "classes": 4, "subjects": 6, "users": 46, "students": 20, "teachers": 6,
+        "guardians": 17, "school_admins": 2, "platform_admins": 1, "assessments": 12,
         "submissions": 100, "ai_interactions": 150, "learning_reports": 20, "consents": 20,
         "security_events": 100}
     assert sql("SELECT count(*) FROM assessment_item_answer_keys")[0][0] == 60

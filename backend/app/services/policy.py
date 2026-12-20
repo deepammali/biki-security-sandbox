@@ -75,6 +75,8 @@ PERMISSIONS: dict[str, dict[str, str]] = {
         "erase_student": SCHOOL,
         "view_audit_logs": SCHOOL,
         "view_security_events": SCHOOL,
+        "view_school_messages": SCHOOL,
+        "review_safeguarding": SCHOOL,
     },
     "platform_admin": {
         "view_student_profile": BREAK_GLASS,
@@ -90,6 +92,7 @@ PERMISSIONS: dict[str, dict[str, str]] = {
         "view_audit_logs": ANY,
         "view_security_events": ANY,
         "verify_audit": ANY,
+        "view_safeguarding": ANY,  # escalated events only (messaging_service)
     },
 }
 

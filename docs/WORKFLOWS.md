@@ -44,6 +44,7 @@ Contents
 34. [Running the browser tests](#34-running-the-browser-tests)
 35. [Tamper-evident audit log (INC-009)](#35-tamper-evident-audit-log-inc-009)
 36. [AI context boundary and injection (INC-008)](#36-ai-context-boundary-and-injection-inc-008)
+37. [Messaging and safeguarding (INC-010)](#37-messaging-and-safeguarding-inc-010)
 
 ---
 
@@ -1190,3 +1191,32 @@ sequenceDiagram
   as text by the frontend.
 
 Tests: `test_ai_context.py` (6 tests).
+
+## 37. Messaging and safeguarding (INC-010)
+
+```mermaid
+flowchart TD
+    S["POST /messages (recipient, body)"] --> P{"Allowed pair?<br/>teacher - student of their class<br/>verified guardian - own child"}
+    P -->|"yes"| M["Store message (school can see it)<br/>201"]
+    P -->|"no, adult to an existing child"| B["Safeguarding event: blocked_contact<br/>(who, which child, when; no message text)<br/>notify school admin(s)<br/>security event contact_blocked"]
+    B --> N["404 not found<br/>(same as a child who does not exist)"]
+    P -->|"no, other cases"| N
+    B --> R["School admin: GET /admin/safeguarding<br/>POST .../review: reviewed or escalated + notes<br/>(audited)"]
+    R -->|"escalated"| E["Platform admin notified;<br/>sees escalated events only"]
+    R -.->|"never automatic"| X["No account is disabled or punished<br/>without a person deciding"]
+```
+
+- **INC-010:** GRD-017 (seeded adult with an unverified claim on STU-001)
+  messages STU-001 → 404, no message stored, an open `blocked_contact`
+  event for ADM-001, and none of the message text kept anywhere.
+- **Escalation path:** school admin reviews → `reviewed` (closed) or
+  `escalated` → platform admin notified and sees it. Real-world next steps
+  (contacting the family, a designated safeguarding lead, authorities) are
+  human decisions outside the system.
+- **Age-appropriate handling:** messages are plain text, capped at 2000
+  characters, shown as text; every adult-child message is visible to the
+  child's school admin.
+- **Limitation:** no content moderation of allowed messages (a mock
+  environment; a real one would add moderation and reporting by the child).
+
+Tests: `test_messaging.py` (7 tests).
