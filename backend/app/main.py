@@ -12,10 +12,12 @@ from fastapi import Depends, FastAPI
 
 from app.api import auth
 from app.api.deps import require_csrf_header
+from app.api.headers import NoStoreMiddleware
 from app.core import config
 from app.core.db import init_engine
 
 app = FastAPI(title="BIKI security sandbox", dependencies=[Depends(require_csrf_header)])
+app.add_middleware(NoStoreMiddleware)
 app.include_router(auth.router)
 
 init_engine(config.app_db_url())

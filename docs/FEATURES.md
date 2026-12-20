@@ -24,7 +24,7 @@ is committed.
 | 4 | Restricted provisioning: school admin creates teachers/students in own school; platform admin creates school admins; no self-registration into staff roles; role change by admins only, never self | A | todo |
 | 5 | Account disable | A | todo |
 | 6 | "Who am I" endpoint (role comes from the server) | A, B | done (`GET /auth/me`) |
-| 7 | `Cache-Control: no-store` on protected responses | A, INC-006 | todo |
+| 7 | `Cache-Control: no-store` on protected responses | A, INC-006 | done (every API response) |
 
 ### B. Tenant authorisation
 

@@ -856,5 +856,11 @@ backend/app/
 | D19 | Guardian alert only for student accounts, only to verified guardians, only on the failure that starts the cooldown | Matches 1.21 without spamming guardians on every further attempt |
 | D20 | Successful logins are also recorded (`login_succeeded`) | Needed later for incident timelines (Level 2, part I); holds no personal data beyond the account id |
 
+### 3.4 Feature 7: no caching
+
+| # | Choice | Reason |
+|---|---|---|
+| D21 | `Cache-Control: no-store` (plus `Pragma: no-cache`) on **every** API response, errors included, via one middleware | Every response is personal; one global rule cannot be forgotten on a new endpoint. The browser-side cache (offline queue, cleared on logout) is the frontend's part (1.17d) |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
