@@ -26,6 +26,7 @@ Contents
 16. [Viewing an assessment](#16-viewing-an-assessment)
 17. [Submitting an assessment](#17-submitting-an-assessment)
 18. [Correcting a score](#18-correcting-a-score)
+19. [Report recompute worker](#19-report-recompute-worker)
 
 ---
 
@@ -677,3 +678,28 @@ sequenceDiagram
   at all.
 
 Tests: `test_corrections.py` (4 tests).
+
+## 19. Report recompute worker
+
+```mermaid
+flowchart TD
+    E["Submission or correction<br/>(same transaction)"] --> Q["report.is_stale = true<br/>+ pending job (one per student and year)"]
+    Q --> W["Worker (docker service, app role)<br/>claims oldest due job<br/>FOR UPDATE SKIP LOCKED"]
+    W --> C{"learning_analytics consent<br/>granted right now?"}
+    C -->|"no"| X["job cancelled<br/>report stays stale (UI shows why)"]
+    C -->|"yes"| R["mean of the year's official scores<br/>report version + 1, is_stale = false<br/>job done"]
+    R --> K["commit together"]
+    W -.->|"error"| F["rollback effect<br/>job failed + error name"]
+```
+
+- The worker (`python -m app.tools.worker`, compose service `worker`)
+  connects as the restricted app role, like the API, and polls every 2
+  seconds when idle.
+- Consent is checked when the job **runs**, not only when it was queued
+  (INC-005: a withdrawal after queueing still stops the recompute).
+- A stale report keeps its last numbers but says `is_stale: true` with
+  `stale_since`, so it is never shown as current.
+- Several workers can run safely: SKIP LOCKED hands each one a different
+  job.
+
+Tests: `test_worker.py` (7 tests).

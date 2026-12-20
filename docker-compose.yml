@@ -32,6 +32,18 @@ services:
       db:
         condition: service_healthy
 
+  # Background jobs (report recompute), as the restricted app role.
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.tools.worker"]
+    environment:
+      DB_HOST: db
+      DB_NAME: biki
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
   # One-off admin tasks with the owner role: database setup, seeding, tests.
   #   docker compose run --rm tools python -m app.tools.setup_db
   #   docker compose run --rm tools pytest

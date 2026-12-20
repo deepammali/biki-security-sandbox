@@ -42,7 +42,7 @@ is committed.
 |---|---|---|---|
 | 13 | Guardian link claim + verification by school admin (simulated) | C, 1.27 | done (`/guardian/links`, `/admin/guardian-links/...`) |
 | 14 | Per-purpose consent view / update by verified guardians; history in audit log | C, PC, 1.22 | done (`GET`/`PUT /students/{id}/consent`) |
-| 15 | Consent checked before tutoring, submissions, analytics; jobs re-check | C, INC-005 | doing (submissions done; jobs with 25, tutoring with 35) |
+| 15 | Consent checked before tutoring, submissions, analytics; jobs re-check | C, INC-005 | doing (submissions and jobs done; tutoring with 35) |
 | 16 | Withdrawal effects: cancel pending jobs, block sessions on next request, schedule 90-day deletion with 48-hour notice | C, 1.17c | todo |
 | 17 | Guardian summary view (approved summaries, not raw AI chats) | PC | todo |
 | 18 | Role-limited exports; school-admin export of the official record | C, 1.17b | todo |
@@ -57,8 +57,8 @@ is committed.
 | 22 | Assessment view for students (items, no keys) | D, 1.18 | done (`/assessments`, `/assessments/{id}`, `/assessments/{id}/answer-keys`) |
 | 23 | Submit: server marking, enrolment, 2 attempts, not before `published_at`, consent, retry key, 409 on conflict, one transaction | D, INC-003, INC-004 | done (`POST /assessments/{id}/submissions`) |
 | 24 | Teacher correction: reason, version check, audit, report stale + job | D, 1.19 | done (`POST /submissions/{id}/corrections`) |
-| 25 | Report recompute worker; one report per year; staleness shown | D, 1.23 | todo |
-| 26 | Result history for students and guardians | PC | todo |
+| 25 | Report recompute worker; one report per year; staleness shown | D, 1.23 | done (compose service `worker`) |
+| 26 | Result history for students and guardians | PC | done (`/students/{id}/results`, `/students/{id}/reports`, built with feature 9) |
 
 ### E. Web and sync (backend side)
 

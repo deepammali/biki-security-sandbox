@@ -989,6 +989,9 @@ effects (16) need submissions and the report queue to exist.
 | D70 | Corrections are allowed whatever the consent state | They keep the school's official record accurate; they are not new processing of the child's data. The report recompute still checks analytics consent (feature 25) |
 | D71 | The conditional UPDATE (`WHERE version = expected`) decides conflicts; 0 rows changed → 409 and nothing is written | No locks held between reading and saving |
 | D72 | One student's submissions are serialised by locking the student row `FOR NO KEY UPDATE` (instead of the `FOR SHARE` lock in 1.7) | Found by the concurrency test: with only a shared lock, a resend arriving while the original was being saved could pass the retry check, then count the original's attempt and wrongly get "attempt limit reached". The test (8 identical requests × 3 students) failed 4/4 runs before the fix and passed 5/5 after. Foreign-key checks from other tables are not blocked by this lock mode |
+| D73 | The worker processes one job per transaction: claim (SKIP LOCKED) → consent check → effect → status, committed together; on error the effect is rolled back and the job marked `failed` with the error's name only | No half-done jobs; no personal data in `last_error` |
+| D74 | Report recompute = mean of the student's official scores in that academic year, rounded to 2 decimals; version + 1; a report is created if the year has none yet | Matches the dataset's rule (1.12, C13) |
+| D75 | Unknown job kinds are marked `failed`; `delete_purpose_data` jobs arrive with feature 16 | Explicit rather than silently ignored |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
