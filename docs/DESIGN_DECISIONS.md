@@ -1031,6 +1031,9 @@ effects (16) need submissions and the report queue to exist.
 | D97 | CORS allows one origin (`FRONTEND_ORIGIN`, default `http://localhost:5173`) with credentials, methods GET/POST/PUT, headers `Content-Type` and `X-BIKI-CSRF` | Other sites can neither read responses nor send the CSRF header |
 | D98 | Every API response: `nosniff`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'…`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`; `/docs` and `/redoc` get a policy allowing the Swagger CDN | API responses are data, never pages; Swagger still renders for evaluators |
 | D99 | No HSTS header | The sandbox runs on plain `http://localhost`; HSTS belongs on the HTTPS deployment (GCP mapping) |
+| D100 | Lesson text is stored and returned unchanged (no server-side HTML sanitising); safety comes from never treating it as HTML: JSON only, nosniff, deny-all CSP, React renders text | Sanitising text that is never HTML would only corrupt it; the risk is in rendering, so the control is there |
+| D101 | The INC-007 fixture (LSN-001, TCH-001, CLS-001) is created by the seed with harmless markers that set `window.__BIKI_INC007_MARKER__` if ever executed | 2.5: scenario fixtures in the seed; gives the browser test something concrete to detect |
+| D102 | Role-change tests now promote TCH-002, because TCH-001 authors the fixture (and so, correctly, cannot be promoted: D45) | Test data consistency |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

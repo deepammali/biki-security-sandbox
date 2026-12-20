@@ -33,6 +33,7 @@ Contents
 23. [What gets logged](#23-what-gets-logged)
 24. [Erasure: request, export, erase](#24-erasure-request-export-erase)
 25. [Retention purge](#25-retention-purge)
+26. [Lessons: untrusted content (INC-007)](#26-lessons-untrusted-content-inc-007)
 
 ---
 
@@ -873,3 +874,25 @@ flowchart TD
   48-hour notice), and purging audit entries; both are documented gaps.
 
 Tests: `test_purge.py` (4 tests).
+
+## 26. Lessons: untrusted content (INC-007)
+
+```mermaid
+flowchart LR
+    T["Teacher of the class<br/>POST /lessons (class_id, title, body)"] --> D[("lessons.body<br/>stored exactly as written")]
+    D --> A["GET /lessons/ID or /classes/ID/lessons<br/>(class students, teachers, school admin)"]
+    A --> J["JSON string + nosniff + CSP default-src 'none'<br/>never served as HTML"]
+    J --> R["React renders it as plain text<br/>(no dangerouslySetInnerHTML)"]
+    R --> B["Browser test: marker never set"]
+```
+
+- The seed creates **LSN-001**, the INC-007 fixture, authored by TCH-001
+  for CLS-001. Its text contains `<script>` and `<img onerror>` markers that
+  would only set `window.__BIKI_INC007_MARKER__` if anything ever ran them.
+- The API's part: store and return the text unchanged, always as JSON, with
+  headers that stop a browser treating it as a page. It does not try to
+  "clean" HTML: lesson text is never HTML.
+- The browser's part (frontend, coming later): render it as text, and a
+  browser test that checks the marker is never set.
+
+Tests: `test_lessons.py` (5 tests).

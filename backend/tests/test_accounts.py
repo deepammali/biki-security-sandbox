@@ -141,19 +141,19 @@ TO_ADMIN = {"role": "school_admin", "reason": "promoted to school admin"}
 
 def test_platform_admin_promotes_teacher_to_school_admin(client, sql, fake_clock):
     with make_client() as teacher_device:
-        as_user(teacher_device, "TCH-001")
+        as_user(teacher_device, "TCH-002")
         as_user(client, "PLT-001")
-        assert client.post("/admin/users/TCH-001/role", json=TO_ADMIN).status_code == 204
+        assert client.post("/admin/users/TCH-002/role", json=TO_ADMIN).status_code == 204
         assert teacher_device.get("/auth/me").status_code == 401  # old privileges' session ended
 
-        assert sql("SELECT role FROM users WHERE id = 'TCH-001'") == [("school_admin",)]
-        assert sql("SELECT school_id FROM school_admins WHERE user_id = 'TCH-001'") == [("SCH-001",)]
-        assert sql("SELECT count(*) FROM teachers WHERE user_id = 'TCH-001'")[0][0] == 0
-        assert sql("SELECT count(*) FROM teacher_classes WHERE teacher_id = 'TCH-001'")[0][0] == 0
+        assert sql("SELECT role FROM users WHERE id = 'TCH-002'") == [("school_admin",)]
+        assert sql("SELECT school_id FROM school_admins WHERE user_id = 'TCH-002'") == [("SCH-001",)]
+        assert sql("SELECT count(*) FROM teachers WHERE user_id = 'TCH-002'")[0][0] == 0
+        assert sql("SELECT count(*) FROM teacher_classes WHERE teacher_id = 'TCH-002'")[0][0] == 0
         rows = sql("SELECT actor_id, reason, before, after FROM audit_logs WHERE action = 'user.role_changed'")
         assert rows == [("PLT-001", "promoted to school admin", {"role": "teacher"}, {"role": "school_admin"})]
 
-        as_user(teacher_device, "TCH-001")  # signs in again with the new role and school scope
+        as_user(teacher_device, "TCH-002")  # signs in again with the new role and school scope
         assert teacher_device.get("/auth/me").json()["role"] == "school_admin"
         assert len(teacher_device.get("/students").json()) == 10
 
@@ -190,8 +190,7 @@ def test_only_platform_admin_changes_roles_and_never_own(client, sql, fake_clock
 
 
 def test_teacher_who_owns_lessons_cannot_be_moved(client, sql, fake_clock):
-    sql("INSERT INTO lessons (id, school_id, class_id, author_id, title, body, created_at) "
-        "VALUES ('LSN-001', 'SCH-001', 'CLS-001', 'TCH-001', 'Forces', 'Text', now())")
+    """TCH-001 authors the seeded INC-007 lesson LSN-001."""
     as_user(client, "PLT-001")
     assert client.post("/admin/users/TCH-001/role", json=TO_ADMIN).status_code == 409
     assert sql("SELECT role FROM users WHERE id = 'TCH-001'") == [("teacher",)]

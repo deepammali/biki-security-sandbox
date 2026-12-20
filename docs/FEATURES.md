@@ -66,7 +66,7 @@ is committed.
 |---|---|---|---|
 | 27 | Retry-safe submission with explicit outcomes (created / already stored / conflict / rejected) | E, INC-004 | done (backend; offline queue in React comes with the frontend) |
 | 28 | CSRF protection (if cookie sessions), CORS allowlist, security headers (CSP, nosniff) | E | done |
-| 29 | Lessons: teacher creates for own class; class members read; body returned as plain text | E, INC-007 | todo |
+| 29 | Lessons: teacher creates for own class; class members read; body returned as plain text | E, INC-007 | done (backend; browser rendering check comes with the frontend) |
 | 30 | Uploads with validation; authorised download with safe headers | F, 1.20 | todo |
 
 ### F. API security

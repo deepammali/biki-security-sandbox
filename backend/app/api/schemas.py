@@ -245,3 +245,21 @@ class ClassExportRequest(StrictRequest):
 
 class ErasureRequest(StrictRequest):
     reason: str = Field(min_length=5, max_length=500)
+
+
+# ---------------------------------------------------------------- lessons
+
+class CreateLessonRequest(StrictRequest):
+    class_id: str = Field(pattern=r"^CLS-[0-9]{3,}$")
+    title: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=20000)  # untrusted text, stored as written
+
+
+class LessonOut(ResponseModel):
+    """`body` is plain text: clients must display it as text, never as HTML."""
+    id: str
+    class_id: str
+    author_id: str
+    title: str
+    body: str
+    created_at: datetime

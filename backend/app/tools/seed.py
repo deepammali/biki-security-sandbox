@@ -213,7 +213,25 @@ def seed(db: Session, data: dict, demo_password: str) -> None:
                                target_ref=e.get("target_id"), correlation_id=e.get("correlation_id"),
                                observed_count=e.get("observed_count", 1)))
     db.flush()
+    add_scenario_fixtures(db, created)
     advance_id_sequences(db, data)
+    db.execute(text("SELECT setval('lsn_id_seq', 1)"))  # LSN-001 is the fixture below
+
+
+# INC-007: a lesson containing a simulated executable-content fixture. The
+# markers are harmless: if any client ever ran them as code, they would only
+# set a flag on the page that a browser test can detect.
+INC007_LESSON_BODY = (
+    "Newton's first law: an object keeps its state of motion unless a force acts on it.\n"
+    "<script>window.__BIKI_INC007_MARKER__ = 'script-ran'</script>\n"
+    "<img src=\"x\" onerror=\"window.__BIKI_INC007_MARKER__ = 'onerror-ran'\">"
+)
+
+
+def add_scenario_fixtures(db: Session, created: datetime) -> None:
+    """Records the dataset lacks but the incidents need (DESIGN_DECISIONS 2.5)."""
+    db.add(m.Lesson(id="LSN-001", school_id="SCH-001", class_id="CLS-001", author_id="TCH-001",
+                    title="Forces (INC-007 fixture)", body=INC007_LESSON_BODY, created_at=created))
 
 
 def advance_id_sequences(db: Session, data: dict) -> None:

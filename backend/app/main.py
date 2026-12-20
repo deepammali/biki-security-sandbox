@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import admin, assessments, auth, consent, exports, records
+from app.api import admin, assessments, auth, consent, exports, lessons, records
 from app.api.deps import require_csrf_header
 from app.api.headers import AccessLogMiddleware, NoStoreMiddleware, SecurityHeadersMiddleware
 from app.core import config, logging_setup
@@ -35,6 +35,7 @@ app.include_router(admin.router)
 app.include_router(consent.router)
 app.include_router(assessments.router)
 app.include_router(exports.router)
+app.include_router(lessons.router)
 
 
 @app.exception_handler(authz_service.RecordNotFound)

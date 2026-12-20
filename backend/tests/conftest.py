@@ -91,6 +91,7 @@ EMAIL = {
     "STU-001": "learner01@example.invalid",
     "STU-002": "learner02@example.invalid",
     "TCH-001": "teacher1@example.invalid",
+    "TCH-002": "teacher2@example.invalid",
     "TCH-003": "teacher3@example.invalid",
     "TCH-004": "teacher4@example.invalid",
     "GRD-001": "guardian1@example.invalid",
