@@ -24,6 +24,7 @@ services:
       DB_HOST: db
       DB_NAME: biki
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set in .env}
+      LOG_HMAC_KEY: ${LOG_HMAC_KEY:?set in .env}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
     ports:
       - "127.0.0.1:8000:8000"
@@ -44,6 +45,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD}
       DEMO_PASSWORD: ${DEMO_PASSWORD:?set in .env}
+      LOG_HMAC_KEY: ${LOG_HMAC_KEY}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       DATASET_PATH: /data/02_BIKI_Synthetic_Dataset.json
     volumes:

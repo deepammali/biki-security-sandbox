@@ -8,12 +8,13 @@ from app.api.schemas import Identity, LoginRequest
 from app.core import clock, config
 from app.core.db import get_db
 from app.models import AuthSession, User
-from app.services import auth_service
+from app.services import auth_service, throttle_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 # One message for every failure, so responses don't reveal which accounts exist.
 LOGIN_FAILED = "invalid email or password"
+LOGIN_THROTTLED = "too many attempts, try again later"
 
 
 def set_session_cookie(response: Response, token: str, max_age: int) -> None:
@@ -28,11 +29,15 @@ def clear_session_cookie(response: Response) -> None:
 
 @router.post("/login", response_model=Identity)
 def login(body: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    ip = throttle_service.clean_ip(request.client.host if request.client else None)
     try:
         result = auth_service.login(db, body.email, body.password,
-                                    request.cookies.get(COOKIE_NAME), clock.now())
+                                    request.cookies.get(COOKIE_NAME), ip, clock.now())
     except auth_service.LoginFailed:
         raise HTTPException(status_code=401, detail=LOGIN_FAILED)
+    except auth_service.LoginThrottled:
+        retry = int(throttle_service.WINDOW.total_seconds())
+        raise HTTPException(status_code=429, detail=LOGIN_THROTTLED, headers={"Retry-After": str(retry)})
     set_session_cookie(response, result.token, int(result.lifetime.total_seconds()))
     return Identity(id=result.user.id, role=result.user.role)
 

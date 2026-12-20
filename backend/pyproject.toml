@@ -24,3 +24,5 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra -p no:cacheprovider"
+# Starlette notice about its test client; not about our code.
+filterwarnings = ["ignore:Using `httpx`"]

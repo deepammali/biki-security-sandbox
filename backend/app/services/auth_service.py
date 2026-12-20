@@ -17,6 +17,7 @@ from app.core.passwords import verify_password
 from app.models import AuthSession, User
 from app.repositories import sessions as session_repo
 from app.repositories import users as user_repo
+from app.services import throttle_service
 
 # role -> (absolute lifetime, idle timeout). Fixed in code like the RBAC
 # mapping (1.13, 1.14).
@@ -31,6 +32,10 @@ SESSION_POLICY: dict[str, tuple[timedelta, timedelta]] = {
 
 class LoginFailed(Exception):
     """Wrong email, wrong password, or an account that may not sign in."""
+
+
+class LoginThrottled(Exception):
+    """Too many recent failures for this account + IP, or this IP (feature 3)."""
 
 
 class NotAuthenticated(Exception):
@@ -65,14 +70,24 @@ def _active(db: Session, token: str, now: datetime) -> tuple[AuthSession, User] 
 
 
 def login(db: Session, email: str, password: str, previous_token: str | None,
-          now: datetime) -> LoginResult:
+          ip: str | None, now: datetime) -> LoginResult:
     user = user_repo.get_by_email(db, email)
+
+    # Throttled attempts are refused before the password is checked, so they
+    # tell an attacker nothing about the password.
+    if throttle_service.is_throttled(db, email, ip, now):
+        throttle_service.record(db, "login_throttled", email, ip, user, now)
+        db.commit()
+        raise LoginThrottled
 
     # Always run the password check (against a dummy hash if the email is
     # unknown) so timing does not reveal whether the account exists.
     password_ok = verify_password(user.password_hash if user else None, password)
     if user is None or not password_ok or user.status != "active":
+        throttle_service.record_failure(db, email, ip, user, now)
+        db.commit()
         raise LoginFailed
+    throttle_service.record(db, "login_succeeded", email, ip, user, now)
 
     # Shared browser (INC-006): signing in revokes whatever session this
     # browser was holding, even if it belonged to someone else.

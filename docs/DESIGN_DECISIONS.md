@@ -845,5 +845,16 @@ backend/app/
 - Rejected: two layers (queries inside services) — fewer files, but queries
   scattered and rules mixed with data access.
 
+### 3.3 Feature 3: login throttling
+
+| # | Choice | Reason |
+|---|---|---|
+| D15 | Limits: 5 failures per account + IP, or 20 failures per IP across accounts, within 15 minutes; then attempts are refused (429, `Retry-After: 900`) until old failures leave the 15-minute window | Common baseline values; numbers live in `throttle_service.py` for Deepam to adjust |
+| D16 | Throttled attempts are logged as `login_throttled` and do not count as failures; the password is not checked while throttled | Waiting is always enough to recover (no permanent lock-out of a child); a throttled attempt reveals nothing about the password |
+| D17 | Same behaviour and message for unknown emails; the email is stored only as HMAC-SHA256 with `LOG_HMAC_KEY` | No account enumeration; no plain emails in logs (1.29 C20) |
+| D18 | Client IP is the socket's peer address only; `X-Forwarded-For` is ignored | A client can forge forwarding headers; behind a real proxy this would be configured explicitly |
+| D19 | Guardian alert only for student accounts, only to verified guardians, only on the failure that starts the cooldown | Matches 1.21 without spamming guardians on every further attempt |
+| D20 | Successful logins are also recorded (`login_succeeded`) | Needed later for incident timelines (Level 2, part I); holds no personal data beyond the account id |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

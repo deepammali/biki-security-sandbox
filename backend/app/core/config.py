@@ -19,6 +19,11 @@ DB_NAME = _env("DB_NAME", "biki")
 COOKIE_SECURE = _env("COOKIE_SECURE", "true").lower() == "true"
 
 
+def log_hmac_key() -> bytes:
+    """Key for hashing login identifiers in security events (1.29 C20)."""
+    return _env("LOG_HMAC_KEY").encode()
+
+
 def db_url(user: str, password: str, database: str) -> str:
     return f"postgresql+psycopg://{user}:{password}@{DB_HOST}:{DB_PORT}/{database}"
 

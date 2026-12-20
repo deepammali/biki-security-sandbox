@@ -19,6 +19,7 @@ from app.api.deps import CSRF_HEADER
 from app.tools.setup_db import admin_connection, copy_database, drop_database
 
 DEMO_PASSWORD = os.environ["DEMO_PASSWORD"]
+CLIENT_IP = "203.0.113.10"  # documentation range (RFC 5737), never a real host
 
 
 @pytest.fixture
@@ -38,7 +39,8 @@ def database():
 @pytest.fixture
 def client(database):
     """HTTPS (so the Secure cookie is sent back) and the CSRF header set."""
-    with TestClient(app.main.app, base_url="https://testserver", headers={CSRF_HEADER: "1"}) as c:
+    with TestClient(app.main.app, base_url="https://testserver", headers={CSRF_HEADER: "1"},
+                    client=(CLIENT_IP, 50000)) as c:
         yield c
 
 
@@ -70,6 +72,12 @@ def fake_clock(monkeypatch):
     fake = FakeClock()
     monkeypatch.setattr(clock, "now", fake.now)
     return fake
+
+
+def make_client(ip: str = CLIENT_IP) -> TestClient:
+    """An extra browser/device, optionally from another IP address."""
+    return TestClient(app.main.app, base_url="https://testserver", headers={CSRF_HEADER: "1"},
+                      client=(ip, 50000))
 
 
 def login(client: TestClient, email: str, password: str = DEMO_PASSWORD):
