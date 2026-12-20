@@ -6,8 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_actor
-from app.api.schemas import (AssignClassRequest, CreateSchoolAdminRequest, CreateStudentRequest,
-                             CreateTeacherRequest, DisableRequest, NewAccountResponse)
+from app.api.schemas import (AssignClassRequest, ChangeRoleRequest, CreateSchoolAdminRequest,
+                             CreateStudentRequest, CreateTeacherRequest, DisableRequest,
+                             NewAccountResponse)
 from app.core import clock
 from app.core.db import get_db
 from app.services import account_service
@@ -67,3 +68,14 @@ def create_school_admin(body: CreateSchoolAdminRequest, db: Session = Depends(ge
 def disable_user(user_id: UserId, body: DisableRequest, db: Session = Depends(get_db),
                  actor: Actor = Depends(current_actor)):
     account_service.disable_user(db, actor, user_id, body.reason, clock.now())
+
+
+@router.post("/users/{user_id}/role", status_code=204)
+def change_role(user_id: UserId, body: ChangeRoleRequest, db: Session = Depends(get_db),
+                actor: Actor = Depends(current_actor)):
+    """Platform admin only: switch an account between teacher and school admin."""
+    try:
+        account_service.change_role(db, actor, user_id, body.role, body.reason, body.display_name,
+                                    clock.now())
+    except account_service.StillOwnsContent:
+        raise HTTPException(status_code=409, detail="teacher still owns lessons")

@@ -79,7 +79,7 @@ Access needs **both** layers to allow it (1.13):
 | P3 | School admins cannot correct marks | PC gives corrections to teachers; admins correcting marks would bypass the teacher's review |
 | P4 | Teachers cannot read students' AI conversations | They are private by default (PC says so for guardians); same principle for staff |
 | P5 | Teachers see consent state for their classes | They need to know why a student cannot submit or use the tutor; state only, no history |
-| P6 | Only the platform admin changes roles | Keeps privilege changes in one place; school admins create accounts with a fixed role |
+| P6 | Only the platform admin changes roles, and only between teacher and school admin in the same school (DESIGN_DECISIONS 3.9) | Keeps privilege changes in one place; school admins create accounts with a fixed role; children and guardians never become staff |
 | P7 | Teacher exports: student id, display name, scores for their class only | Part C: an educator's export must exclude unnecessary fields; anything else in the request is rejected |
 | P8 | Guardians can request erasure; the school admin carries it out after export | Erasure follows export-then-erase (1.17b), which the school controls |
 

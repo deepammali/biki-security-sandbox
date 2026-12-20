@@ -1,10 +1,10 @@
 """Queries on role profiles (students, teachers, guardians, admins) and
 teacher-class links."""
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.models import (GuardianStudent, PlatformAdmin, SchoolAdmin, SchoolClass, Student, Teacher,
+from app.models import (GuardianStudent, Lesson, PlatformAdmin, SchoolAdmin, SchoolClass, Student, Teacher,
                         TeacherClass, User)
 
 
@@ -62,3 +62,21 @@ def teacher_has_class(db: Session, teacher_id: str, class_id: str) -> bool:
 
 def add_teacher_class(db: Session, link: TeacherClass) -> None:
     db.add(link)
+
+
+def school_admin(db: Session, user_id: str) -> SchoolAdmin | None:
+    return db.get(SchoolAdmin, user_id)
+
+
+def teacher_lesson_count(db: Session, teacher_id: str) -> int:
+    return db.scalar(select(func.count()).select_from(Lesson).where(Lesson.author_id == teacher_id))
+
+
+def remove_teacher(db: Session, teacher_id: str) -> None:
+    """Delete a teacher profile and its class links (links first: foreign keys)."""
+    db.execute(delete(TeacherClass).where(TeacherClass.teacher_id == teacher_id))
+    db.execute(delete(Teacher).where(Teacher.user_id == teacher_id))
+
+
+def remove_school_admin(db: Session, user_id: str) -> None:
+    db.execute(delete(SchoolAdmin).where(SchoolAdmin.user_id == user_id))

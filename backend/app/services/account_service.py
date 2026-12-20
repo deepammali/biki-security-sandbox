@@ -145,3 +145,41 @@ def disable_user(db: Session, actor: Actor, target_id: str, reason: str, now: da
     _audit(db, actor, "user.disabled", target.id, school_id, now, reason=reason,
            before={"status": "active"}, after={"status": "disabled"})
     db.commit()
+
+
+STAFF_ROLES = {"teacher", "school_admin"}
+
+
+class StillOwnsContent(Exception):
+    """The teacher still authors lessons, so the teacher profile cannot be removed."""
+
+
+def change_role(db: Session, actor: Actor, target_id: str, new_role: str, reason: str,
+                display_name: str | None, now: datetime) -> None:
+    """Switch an account between teacher and school_admin within its school
+    (DESIGN_DECISIONS 3.9). Only the platform admin; never their own account;
+    student and guardian roles never change."""
+    require_role(db, actor, "change_role", now)
+    target = user_repo.get(db, target_id)
+    if target is None or target.status == "erased":
+        raise RecordNotFound
+    if target.id == actor.user_id or target.role not in STAFF_ROLES or new_role not in STAFF_ROLES:
+        forbid(db, actor, "change_role", f"user:{target_id}", now)
+    if target.role == new_role:
+        return  # nothing to change
+
+    school_id = profile_repo.school_of(db, target)
+    if new_role == "school_admin":  # teacher -> school admin
+        if profile_repo.teacher_lesson_count(db, target.id) > 0:
+            raise StillOwnsContent
+        profile_repo.remove_teacher(db, target.id)
+        profile_repo.add(db, SchoolAdmin(user_id=target.id, school_id=school_id))
+    else:  # school admin -> teacher (no classes until a school admin assigns them)
+        profile_repo.remove_school_admin(db, target.id)
+        profile_repo.add(db, Teacher(user_id=target.id, school_id=school_id, display_name=display_name))
+
+    old_role, target.role = target.role, new_role
+    session_repo.revoke_all_for_user(db, target.id, now)  # new privileges need a fresh login
+    _audit(db, actor, "user.role_changed", target.id, school_id, now, reason=reason,
+           before={"role": old_role}, after={"role": new_role})
+    db.commit()

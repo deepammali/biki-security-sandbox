@@ -912,5 +912,26 @@ Decision: when a user asks for a record they may not see, the API answers
 | D41 | Business-rule refusals (e.g. disabling yourself) are also recorded as `access_denied` events (`authz_service.forbid`) | Every refused privileged action is visible to admins |
 | D42 | No re-enable route yet | Not required by the brief; can be added the same way if needed |
 
+### 3.9 Role changes: staff roles only (Deepam)
+
+Decision: the platform admin may switch an account between **teacher** and
+**school admin** within the same school, never their own account. Student
+and guardian roles never change.
+
+- Narrows P6 (only the platform admin changes roles) to a scope that is
+  safe and testable.
+- Rejected: immutable roles (strictest, but replaces P6 and forces new
+  ids); any role to any role (a child account could become staff).
+
+Implementation choices (Claude, for review):
+
+| # | Choice | Reason |
+|---|---|---|
+| D43 | The profile row is swapped in one transaction with the role; a teacher's class links are removed on promotion; a demoted admin starts as a teacher with no classes | The profile/role code check (1.13b) stays true; a school admin assigns classes explicitly |
+| D44 | Becoming a teacher requires a `display_name` (school admin profiles have none) | The teacher profile needs one |
+| D45 | A teacher who still authors lessons cannot be promoted (409) | Lessons reference the teacher profile (RESTRICT); content ownership must be handed over first |
+| D46 | The account keeps its id (e.g. `TCH-001` as a school admin) | Ids are stable references for the audit trail, not role labels |
+| D47 | All the account's sessions are revoked on a role change | New privileges apply only after a fresh login |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

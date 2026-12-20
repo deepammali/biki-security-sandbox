@@ -19,6 +19,7 @@ Contents
 9. [Reading student records](#9-reading-student-records)
 10. [Creating accounts](#10-creating-accounts)
 11. [Disabling an account](#11-disabling-an-account)
+12. [Changing a staff role](#12-changing-a-staff-role)
 
 ---
 
@@ -448,3 +449,30 @@ flowchart TD
 - Guardians have no school, so only the platform admin can disable them.
 
 Tests: `test_accounts.py` (disable tests).
+
+## 12. Changing a staff role
+
+```mermaid
+flowchart TD
+    R["POST /admin/users/ID/role (role, reason, display_name)"] --> V{"Body valid?<br/>role is teacher or school_admin,<br/>name given when becoming teacher"}
+    V -->|"no"| E1["422"]
+    V -->|"yes"| P{"Caller is platform admin?"}
+    P -->|"no"| F1["403 + event"]
+    P -->|"yes"| T{"Target is staff (teacher or school_admin)<br/>and not the caller?"}
+    T -->|"no"| F2["403 + event"]
+    T -->|"yes"| L{"Becoming school admin while<br/>still authoring lessons?"}
+    L -->|"yes"| C["409 teacher still owns lessons"]
+    L -->|"no"| W["One transaction:<br/>swap profile row, same school<br/>(teacher's class links removed)<br/>users.role = new role<br/>revoke ALL sessions<br/>audit user.role_changed + reason"]
+    W --> OK["204"]
+```
+
+- Only between **teacher** and **school admin**, inside the same school.
+  Student and guardian accounts never change role (a child never becomes
+  staff on the same account).
+- The person keeps their id (e.g. `TCH-001` stays `TCH-001` as a school
+  admin): ids are stable references used by the audit trail, not role
+  labels.
+- All their sessions end, so the new privileges only apply after a fresh
+  login.
+
+Tests: `test_accounts.py` (role change tests).

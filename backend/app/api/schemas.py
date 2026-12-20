@@ -10,9 +10,9 @@ guardians cannot reach (P2).
 """
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class StrictRequest(BaseModel):
@@ -65,6 +65,19 @@ class AssignClassRequest(StrictRequest):
 
 class DisableRequest(StrictRequest):
     reason: str = Field(min_length=5, max_length=500)
+
+
+class ChangeRoleRequest(StrictRequest):
+    """Staff roles only (3.9). A display name is needed when becoming a teacher."""
+    role: Literal["teacher", "school_admin"]
+    reason: str = Field(min_length=5, max_length=500)
+    display_name: DisplayName | None = None
+
+    @model_validator(mode="after")
+    def teacher_needs_name(self):
+        if self.role == "teacher" and not self.display_name:
+            raise ValueError("display_name is required when the new role is teacher")
+        return self
 
 
 class NewAccountResponse(ResponseModel):
