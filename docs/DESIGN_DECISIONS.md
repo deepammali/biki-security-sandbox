@@ -970,5 +970,14 @@ Implementation choices (Claude, for review):
 | D59 | Consent history is the audit log: `consent.changed` with before/after, actor (the verified guardian) and time | 1.15; provenance required by the product context |
 | D60 | No route creates guardian accounts; existing guardians claim children | Guardian onboarding is not in the brief's flows. Known gap: a new guardian account would need an admin route like 3.8 |
 
+### 3.12 Section D, academic integrity (Deepam: build D before 15–16)
+
+Order: section D first, because consent enforcement (15) and withdrawal
+effects (16) need submissions and the report queue to exist.
+
+| # | Choice | Reason |
+|---|---|---|
+| D61 | Assessment routes: list, detail (questions and points), and a separate answer-keys route for teachers of the class | Keys never travel with the questions; P1 keeps them from school admins |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

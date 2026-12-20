@@ -23,6 +23,7 @@ Contents
 13. [Break-glass access](#13-break-glass-access)
 14. [Guardian link: claim and verification](#14-guardian-link-claim-and-verification)
 15. [Viewing and changing consent](#15-viewing-and-changing-consent)
+16. [Viewing an assessment](#16-viewing-an-assessment)
 
 ---
 
@@ -584,3 +585,24 @@ flowchart TD
 - Effects of a withdrawal on active sessions and queued work: feature 16.
 
 Tests: `test_consent.py` (consent tests).
+
+## 16. Viewing an assessment
+
+```mermaid
+flowchart LR
+    S["Student"] -->|"GET /assessments/ASM-001"| Q["assessment_items<br/>questions + points"]
+    T["Teacher of the class"] -->|"GET /assessments/ASM-001"| Q
+    T -->|"GET /assessments/ASM-001/answer-keys"| K["assessment_item_answer_keys"]
+    A["School admin"] -->|"GET /assessments/ASM-001"| Q
+    A -.->|"answer keys: 404 (P1)"| K
+    S -.->|"answer keys: 404"| K
+    M["Marking code (submission)"] --> K
+```
+
+- `GET /assessments`: own class (student), assigned classes (teacher), own
+  school (school admin); empty for guardians and the platform admin.
+- `GET /assessments/{id}`: questions and points; the response model has no
+  answer-key field, and the query never touches the keys table.
+- `GET /assessments/{id}/answer-keys`: teachers of the class only.
+
+Tests: `test_assessments.py`.

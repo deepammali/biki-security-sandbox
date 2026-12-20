@@ -177,3 +177,26 @@ class ConsentResponse(ResponseModel):
     student_id: str
     effective: ConsentStates
     by_guardian: list[GuardianConsent] | None = None  # omitted for students and teachers
+
+
+# ------------------------------------------------------------ assessments
+
+class AssessmentSummary(ResponseModel):
+    id: str
+    title: str
+    subject_id: str
+    class_id: str
+    max_score: int
+    published_at: datetime
+
+
+class AssessmentItemOut(ResponseModel):
+    """A question for display: no answer key field exists here (1.18)."""
+    id: str
+    position: int
+    prompt: str
+    points: int
+
+
+class AssessmentDetailOut(AssessmentSummary):
+    items: list[AssessmentItemOut]
