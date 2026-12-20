@@ -1,0 +1,57 @@
+# Values come from .env (copy .env.example). Each service receives only the
+# variables it needs: the API never sees the database owner's password.
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:5433:5432"   # local debugging only, never exposed beyond this machine
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 2s
+      retries: 30
+
+  # The API connects as the restricted app role (see backend/sql/grants.sql).
+  api:
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_NAME: biki
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # One-off admin tasks with the owner role: database setup, seeding, tests.
+  #   docker compose run --rm tools python -m app.tools.setup_db
+  #   docker compose run --rm tools pytest
+  tools:
+    build: ./backend
+    profiles: ["tools"]
+    environment:
+      DB_HOST: db
+      DB_NAME: biki
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?set in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      DATASET_PATH: /data/02_BIKI_Synthetic_Dataset.json
+    volumes:
+      - ./BIKI_Cybersecurity_Candidate_Kit_Deepam_Mali:/data:ro
+      - ./backend:/backend
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:
