@@ -131,3 +131,49 @@ class Report(ResponseModel):
     computed_at: datetime
     is_stale: bool
     stale_since: datetime | None
+
+
+# ------------------------------------------------------ guardians, consent
+
+StudentRef = Annotated[str, Field(pattern=r"^STU-[0-9]{3,}$")]
+GuardianRef = Annotated[str, Field(pattern=r"^GRD-[0-9]{3,}$")]
+ConsentChoice = Literal["granted", "withdrawn"]  # a guardian cannot set "pending"
+
+
+class ClaimLinkRequest(StrictRequest):
+    student_id: StudentRef
+
+
+class LinkRequest(StrictRequest):
+    guardian_id: GuardianRef
+    student_id: StudentRef
+
+
+class PendingClaim(ResponseModel):
+    guardian_id: str
+    student_id: str
+    claimed_at: datetime
+
+
+class ConsentUpdate(StrictRequest):
+    """All three purposes, stated explicitly every time (unbundled consent)."""
+    tutoring: ConsentChoice
+    assessment_processing: ConsentChoice
+    learning_analytics: ConsentChoice
+
+
+class ConsentStates(ResponseModel):
+    tutoring: str
+    assessment_processing: str
+    learning_analytics: str
+
+
+class GuardianConsent(ConsentStates):
+    guardian_id: str
+    updated_at: datetime
+
+
+class ConsentResponse(ResponseModel):
+    student_id: str
+    effective: ConsentStates
+    by_guardian: list[GuardianConsent] | None = None  # omitted for students and teachers

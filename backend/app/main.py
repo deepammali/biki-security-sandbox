@@ -11,7 +11,7 @@ Layers (DESIGN_DECISIONS 3.2), each calling only the one below:
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import admin, auth, records
+from app.api import admin, auth, consent, records
 from app.api.deps import require_csrf_header
 from app.api.headers import NoStoreMiddleware
 from app.core import config
@@ -23,6 +23,7 @@ app.add_middleware(NoStoreMiddleware)
 app.include_router(auth.router)
 app.include_router(records.router)
 app.include_router(admin.router)
+app.include_router(consent.router)
 
 
 @app.exception_handler(authz_service.RecordNotFound)

@@ -21,6 +21,8 @@ Contents
 11. [Disabling an account](#11-disabling-an-account)
 12. [Changing a staff role](#12-changing-a-staff-role)
 13. [Break-glass access](#13-break-glass-access)
+14. [Guardian link: claim and verification](#14-guardian-link-claim-and-verification)
+15. [Viewing and changing consent](#15-viewing-and-changing-consent)
 
 ---
 
@@ -515,3 +517,70 @@ sequenceDiagram
   `/students` lists nothing.
 
 Tests: `test_break_glass.py` (8 tests).
+
+## 14. Guardian link: claim and verification
+
+```mermaid
+sequenceDiagram
+    participant G as Guardian (GRD-001)
+    participant S as School admin (ADM-001)
+    participant A as API + guardian_link_service
+    participant D as Database
+    G->>A: POST /guardian/links (STU-002)
+    A->>D: student exists and not yet claimed?
+    alt yes
+        A->>D: guardian_students row, verified_at empty
+        A->>D: audit guardian_link.claimed
+    else no (unknown student or repeat)
+        A->>A: store nothing
+    end
+    A-->>G: 202 claim recorded (same answer either way)
+    Note over G,D: Unverified link: every guardian check fails (404)
+    S->>A: GET /admin/guardian-links/pending
+    A-->>S: claims for students of ADM-001's school only
+    S->>A: POST /admin/guardian-links/verify (GRD-001, STU-002)
+    A->>A: authorize: student in admin's school? (else 404)
+    A->>D: verified_at = now, verified_by = ADM-001
+    A->>D: audit guardian_link.verified
+    A-->>S: 204
+    Note over G,D: GRD-001 can now see STU-002 and manage consent
+```
+
+- **Claim** (`POST /guardian/links`, guardians only): always 202, so a
+  claim can never be used to discover which student ids exist.
+- **Verify / reject** (`POST /admin/guardian-links/verify|reject`): only the
+  school admin of the student's school (simulated identity check). Reject
+  deletes a pending claim; a verified link cannot be "rejected" (409).
+- Both steps are audited.
+
+Tests: `test_consent.py` (guardian link tests).
+
+## 15. Viewing and changing consent
+
+```mermaid
+flowchart TD
+    V["GET /students/ID/consent"] --> VA{"view_consent allowed?<br/>own, class, verified child, school"}
+    VA -->|"no"| N1["404"]
+    VA -->|"yes"| VE["Effective state per purpose:<br/>granted only if EVERY row granted,<br/>withdrawn if ANY row withdrawn,<br/>else pending"]
+    VE --> VR{"Caller role"}
+    VR -->|"school admin"| R1["effective + every guardian's row"]
+    VR -->|"guardian"| R2["effective + own row only"]
+    VR -->|"student, teacher"| R3["effective only"]
+    U["PUT /students/ID/consent<br/>all three purposes: granted or withdrawn"] --> UA{"change_consent allowed?<br/>verified child only"}
+    UA -->|"no"| N2["404"]
+    UA -->|"yes"| UR["Create guardian's row if first change<br/>set all three purposes<br/>audit consent.changed before/after"]
+    UR --> V
+```
+
+- Consent is per purpose (tutoring, assessment processing, learning
+  analytics) and per verified guardian.
+- **Effective consent** follows C10: any one verified guardian's withdrawal
+  stops that purpose, even if another guardian grants it.
+- A guardian must state all three purposes on every change (no bundled or
+  implied consent) and cannot set "pending".
+- A newly verified guardian has no row until their first change, so
+  verification alone does not alter the effective state.
+- History: every change is an audit entry with who, when, before and after.
+- Effects of a withdrawal on active sessions and queued work: feature 16.
+
+Tests: `test_consent.py` (consent tests).

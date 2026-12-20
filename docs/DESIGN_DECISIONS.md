@@ -958,5 +958,17 @@ Implementation choices (Claude, for review):
 | D52 | All school admins of the student's school are notified (`break_glass_access` notification template added) | A second person always knows; the dataset has one admin per school |
 | D53 | `/students` stays empty for the platform admin even with a grant | Break-glass opens a named student, not browsing |
 
+### 3.11 Features 13 and 14: guardian links and consent
+
+| # | Choice | Reason |
+|---|---|---|
+| D54 | A claim always answers 202 with the same body, whether the student exists, was already claimed, or is new | Claiming cannot be used to discover student ids |
+| D55 | Verification is done by the school admin of the student's school (a simulated identity check) and audited; reject deletes a pending claim; a verified link cannot be rejected (409) | Brief C: simulated guardian verification; verified links are removed only by retention rules (1.17d) |
+| D56 | A guardian's consent row is created on their first change; until then a newly verified guardian has no row and does not alter the effective state | Verification alone should not suddenly block a child's learning |
+| D57 | Every change states all three purposes as granted or withdrawn; "pending" cannot be set | Unbundled, explicit consent (reference: no bundled or implied consent) |
+| D58 | Visibility: school admins see every guardian's row; a guardian sees only their own row; students and teachers see only the effective state | Co-guardians' individual decisions stay private (e.g. separated parents); P5 |
+| D59 | Consent history is the audit log: `consent.changed` with before/after, actor (the verified guardian) and time | 1.15; provenance required by the product context |
+| D60 | No route creates guardian accounts; existing guardians claim children | Guardian onboarding is not in the brief's flows. Known gap: a new guardian account would need an admin route like 3.8 |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
