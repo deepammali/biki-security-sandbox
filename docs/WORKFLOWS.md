@@ -32,6 +32,7 @@ Contents
 22. [Exports](#22-exports)
 23. [What gets logged](#23-what-gets-logged)
 24. [Erasure: request, export, erase](#24-erasure-request-export-erase)
+25. [Retention purge](#25-retention-purge)
 
 ---
 
@@ -843,3 +844,22 @@ sequenceDiagram
   and audit entries with ids and counts — no email, name, answers or chats.
 
 Tests: `test_erasure.py` (5 tests).
+
+## 25. Retention purge
+
+```mermaid
+flowchart TD
+    W["Worker: once a day (app role)"] --> P["Delete:<br/>sessions 30 days after expiry/revocation<br/>finished jobs after 30 days<br/>notifications after 90 days<br/>unverified guardian claims after 14 days<br/>AI conversations older than previous academic year<br/>erased account's consents + links 1 year after erasure"]
+    P --> A["audit retention.purged (counts only)"]
+    O["Operator: tools/purge_logs.py (owner role)"] --> S["Delete security events older than 180 days"]
+    X["Audit log"] -.->|"append-only: not purged by the app"| K["kept (limitation, see 3.14)"]
+```
+
+- Runs automatically in the `worker` service the first time it runs each
+  day; verified live (it wrote its `retention.purged` entry on start).
+- Security events need the owner role because the app role cannot delete
+  log rows (1.16): `docker compose run --rm tools python -m app.tools.purge_logs`.
+- Not implemented: deleting accounts after 1 year of inactivity (with the
+  48-hour notice), and purging audit entries; both are documented gaps.
+
+Tests: `test_purge.py` (4 tests).

@@ -1019,6 +1019,10 @@ effects (16) need submissions and the report queue to exist.
 | D90 | Erase deletes submissions, learning reports and AI conversations; cancels jobs; revokes sessions; replaces email (`erased-<id>@erased.invalid`), name and age band; sets an unusable password and status `erased` — one transaction | 1.17a pseudonymisation; the id stays so audit entries and keys remain valid |
 | D91 | **Conflict resolved:** 1.17d keeps consent rows for 1 year after erasure but removes guardian links at erasure; consent rows reference the links (foreign key), so both are kept until the shell's 1-year purge, and an erased student is filtered out of every student query | The schema cannot hold consents without links; hiding the student achieves the intent (the guardian loses access) — for Deepam's review |
 | D92 | A guardian's erasure request is an audit entry plus a notification to the school admins (`erasure_request` template added); it deletes nothing by itself | P8: the school controls export-then-erase |
+| D93 | The daily purge runs inside the worker (first loop iteration of each day), as the app role, and records one `retention.purged` audit entry with counts | No extra scheduler; every purge is provable |
+| D94 | Security events (180 days) are purged by an owner-role command (`tools/purge_logs.py`), run by an operator | The app role cannot delete log rows (1.16) — deleting logs is deliberately an operator action |
+| D95 | **Gap:** audit entries are never purged by the app ("record lifetime + 1 year" in 1.17d is not enforced) | Append-only by design; an owner-role task like D94 would be needed |
+| D96 | **Gap:** deleting accounts after 1 year of inactivity, with the 48-hour notice, is not implemented | Needs a last-activity field and a notice flow; the deletion-notice mechanism from feature 16 could be reused |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
