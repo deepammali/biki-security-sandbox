@@ -1,1 +1,15 @@
 .aider*
+.DS_Store
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+frontend/dist/
+backups/*.enc
+backups/*.sha256
+backups/*.sql.gz
+test-results/
+playwright-report/
