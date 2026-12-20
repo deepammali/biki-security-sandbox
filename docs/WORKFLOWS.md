@@ -24,6 +24,7 @@ Contents
 14. [Guardian link: claim and verification](#14-guardian-link-claim-and-verification)
 15. [Viewing and changing consent](#15-viewing-and-changing-consent)
 16. [Viewing an assessment](#16-viewing-an-assessment)
+17. [Submitting an assessment](#17-submitting-an-assessment)
 
 ---
 
@@ -606,3 +607,37 @@ flowchart LR
 - `GET /assessments/{id}/answer-keys`: teachers of the class only.
 
 Tests: `test_assessments.py`.
+
+## 17. Submitting an assessment
+
+```mermaid
+flowchart TD
+    R["POST /assessments/ID/submissions<br/>logical_request_id + answers (no score field)"] --> V{"Strict body?"}
+    V -->|"no, e.g. official_score sent"| E422["422"]
+    V -->|"yes"| A{"Assessment in student's current class?<br/>(authorize + student row locked FOR SHARE)"}
+    A -->|"no"| N404["404"]
+    A -->|"yes"| K{"Retry key already stored<br/>for this student?"}
+    K -->|"same answers"| R200["200 already_stored<br/>(the original result)"]
+    K -->|"different answers"| C409["409 conflicting answers"]
+    K -->|"no"| O{"Published?"}
+    O -->|"no"| N409["409 not open yet"]
+    O -->|"yes"| G{"assessment_processing consent<br/>granted by every guardian?"}
+    G -->|"no"| F403["audit submission.rejected (no answers)<br/>403, nothing stored"]
+    G -->|"yes"| L{"Attempts used under 2?"}
+    L -->|"no"| L409["409 attempt limit reached"]
+    L -->|"yes"| W["One transaction:<br/>score from answer keys<br/>insert submission (attempt_no by server)<br/>mark year's report stale + queue recompute"]
+    W --> C201["201 created"]
+    W -.->|"any step fails"| RB["rollback: no submission,<br/>no stale flag, no job"]
+```
+
+- Explicit outcomes for the offline queue (feature 27): **201** created,
+  **200** already stored (retry), **409** conflict / limit / not open,
+  **403** no consent, **404** not enrolled. A failed response stays failed:
+  nothing is stored.
+- Two identical requests arriving together: the database's unique keys let
+  only one insert win; the other is answered as a retry.
+- INC-003: a body with `official_score` is rejected (422); SUB-001 stays 40.
+- INC-004: replaying OFF-001 and OFF-002 returns the stored SUB-001;
+  OFF-003 (different answers, older base version, second device) gets 409.
+
+Tests: `test_submissions.py` (13 tests).

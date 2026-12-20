@@ -24,3 +24,9 @@ def list_in_classes(db: Session, class_ids: Iterable[str]) -> list[Student]:
 def list_by_ids(db: Session, student_ids: Iterable[str]) -> list[Student]:
     return list(db.scalars(select(Student).where(Student.user_id.in_(list(student_ids)))
                            .order_by(Student.user_id)))
+
+
+def lock_for_share(db: Session, student_id: str) -> Student | None:
+    """Read the student row with a shared lock until the transaction ends, so
+    a class change or transfer cannot slip in between check and insert (1.7)."""
+    return db.scalars(select(Student).where(Student.user_id == student_id).with_for_update(read=True)).first()

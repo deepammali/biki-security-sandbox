@@ -200,3 +200,19 @@ class AssessmentItemOut(ResponseModel):
 
 class AssessmentDetailOut(AssessmentSummary):
     items: list[AssessmentItemOut]
+
+
+# ------------------------------------------------------------ submissions
+
+AnswerChoice = Annotated[str, Field(pattern=r"^[A-Z]$")]
+
+
+class SubmitRequest(StrictRequest):
+    """No score field exists: marks are computed on the server (INC-003)."""
+    logical_request_id: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_.:-]+$")
+    answers: dict[Annotated[str, Field(max_length=40)], AnswerChoice] = Field(min_length=1, max_length=50)
+
+
+class SubmitResponse(ResponseModel):
+    outcome: Literal["created", "already_stored"]
+    submission: ResultItem

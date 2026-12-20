@@ -2,14 +2,15 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_actor
-from app.api.schemas import AssessmentDetailOut, AssessmentItemOut, AssessmentSummary
+from app.api.schemas import (AssessmentDetailOut, AssessmentItemOut, AssessmentSummary, ResultItem,
+                             SubmitRequest, SubmitResponse)
 from app.core import clock
 from app.core.db import get_db
-from app.services import assessment_service
+from app.services import assessment_service, submission_service
 from app.services.policy import Actor
 
 router = APIRouter(tags=["assessments"])
@@ -37,3 +38,31 @@ def get_answer_keys(assessment_id: AssessmentId, db: Session = Depends(get_db),
                     actor: Actor = Depends(current_actor)):
     """Teachers of the class only."""
     return assessment_service.answer_keys(db, actor, assessment_id, clock.now())
+
+
+SUBMIT_ERRORS = {
+    submission_service.NotOpenYet: (409, "assessment is not open yet"),
+    submission_service.ConsentRequired: (403, "guardian consent required for assessment processing"),
+    submission_service.AttemptLimitReached: (409, "attempt limit reached"),
+    submission_service.RequestConflict: (409, "conflicting answers for an existing request id"),
+    submission_service.UnknownItems: (422, "answers refer to unknown questions"),
+}
+
+
+@router.post("/assessments/{assessment_id}/submissions", response_model=SubmitResponse,
+             status_code=201)
+def submit(assessment_id: AssessmentId, body: SubmitRequest, response: Response,
+           db: Session = Depends(get_db), actor: Actor = Depends(current_actor)):
+    """Explicit outcomes for the offline queue (feature 27): 201 created,
+    200 already stored (a retry), 409 conflict / limit / not open, 403 no
+    consent. Failed responses stay failed: nothing is stored."""
+    try:
+        result = submission_service.submit(db, actor, assessment_id, body.logical_request_id,
+                                           body.answers, clock.now())
+    except tuple(SUBMIT_ERRORS) as exc:
+        status, detail = SUBMIT_ERRORS[type(exc)]
+        raise HTTPException(status_code=status, detail=detail)
+    if not result.created:
+        response.status_code = 200
+    return SubmitResponse(outcome="created" if result.created else "already_stored",
+                          submission=ResultItem.model_validate(result.submission))

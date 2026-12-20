@@ -978,6 +978,13 @@ effects (16) need submissions and the report queue to exist.
 | # | Choice | Reason |
 |---|---|---|
 | D61 | Assessment routes: list, detail (questions and points), and a separate answer-keys route for teachers of the class | Keys never travel with the questions; P1 keeps them from school admins |
+| D62 | Check order: enrolment → retry key → published → consent → attempt limit → score → insert | A genuine retry is answered from what is stored even if consent was withdrawn afterwards (no new processing happens) |
+| D63 | Outcomes: 201 created, 200 already stored, 409 conflict / attempt limit / not open, 403 consent required, 404 not enrolled, 422 bad input | Explicit outcomes the offline queue can act on (brief E) |
+| D64 | If two requests race, the database unique keys decide; the loser is answered as a retry (same key) or 409 (attempt taken) | Race-free without locks held across requests |
+| D65 | Answers: a map of item id → one capital letter; unanswered items score 0; unknown items → 422 | Matches the dataset; keeps marking simple |
+| D66 | Without consent, only an audit entry with the retry key is written (no answers) | C12: storing answers would itself be processing |
+| D67 | Normal submissions are not audited; the submission row is its own record | Audit is kept for sensitive operations (corrections, consent, privilege) |
+| D68 | Report stale flag and recompute job are written in the submission's transaction (`report_service.mark_stale_and_queue`); a test forces a failure and checks nothing is left behind | Brief D: a failed write leaves no partial result or inconsistent report |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
