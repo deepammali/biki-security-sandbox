@@ -3,7 +3,8 @@
 
 Order of checks, all in one transaction:
  1. enrolment: the assessment belongs to the student's current class
-    (authorize, then re-read the student row with a shared lock);
+    (authorize, then re-read the student row under a lock that also makes
+    one student's submissions run one at a time);
  2. retry key: the same key with the same answers returns the stored
     result (no new row); the same key with different answers is a conflict;
  3. the assessment is open (published);
@@ -76,7 +77,7 @@ def submit(db: Session, actor, assessment_id: str, logical_request_id: str,
            answers: dict[str, str], now: datetime) -> SubmitResult:
     assessment = assessment_service.load(db, assessment_id)
     authorize(db, actor, "submit_assessment", assessment_service.resource(assessment), now)
-    student = student_repo.lock_for_share(db, actor.user_id)
+    student = student_repo.lock_for_submission(db, actor.user_id)
     if student is None or student.class_id != assessment.class_id:
         raise RecordNotFound  # class changed since the session's facts were loaded
 

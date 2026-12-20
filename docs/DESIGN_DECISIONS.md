@@ -980,7 +980,7 @@ effects (16) need submissions and the report queue to exist.
 | D61 | Assessment routes: list, detail (questions and points), and a separate answer-keys route for teachers of the class | Keys never travel with the questions; P1 keeps them from school admins |
 | D62 | Check order: enrolment → retry key → published → consent → attempt limit → score → insert | A genuine retry is answered from what is stored even if consent was withdrawn afterwards (no new processing happens) |
 | D63 | Outcomes: 201 created, 200 already stored, 409 conflict / attempt limit / not open, 403 consent required, 404 not enrolled, 422 bad input | Explicit outcomes the offline queue can act on (brief E) |
-| D64 | If two requests race, the database unique keys decide; the loser is answered as a retry (same key) or 409 (attempt taken) | Race-free without locks held across requests |
+| D64 | If two requests race, the database unique keys are the last line of defence; the loser is answered as a retry (same key) or 409 (attempt taken) | The schema guarantees no duplicate even if the code is wrong |
 | D65 | Answers: a map of item id → one capital letter; unanswered items score 0; unknown items → 422 | Matches the dataset; keeps marking simple |
 | D66 | Without consent, only an audit entry with the retry key is written (no answers) | C12: storing answers would itself be processing |
 | D67 | Normal submissions are not audited; the submission row is its own record | Audit is kept for sensitive operations (corrections, consent, privilege) |
@@ -988,6 +988,7 @@ effects (16) need submissions and the report queue to exist.
 | D69 | Corrections are a separate route (`POST /submissions/{id}/corrections`) taking the new score, a reason (10+ characters) and the version the teacher saw | Explicit, reviewable action; the version makes conflicts detectable (1.19) |
 | D70 | Corrections are allowed whatever the consent state | They keep the school's official record accurate; they are not new processing of the child's data. The report recompute still checks analytics consent (feature 25) |
 | D71 | The conditional UPDATE (`WHERE version = expected`) decides conflicts; 0 rows changed → 409 and nothing is written | No locks held between reading and saving |
+| D72 | One student's submissions are serialised by locking the student row `FOR NO KEY UPDATE` (instead of the `FOR SHARE` lock in 1.7) | Found by the concurrency test: with only a shared lock, a resend arriving while the original was being saved could pass the retry check, then count the original's attempt and wrongly get "attempt limit reached". The test (8 identical requests × 3 students) failed 4/4 runs before the fix and passed 5/5 after. Foreign-key checks from other tables are not blocked by this lock mode |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

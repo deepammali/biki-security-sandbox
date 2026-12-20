@@ -88,19 +88,26 @@ def test_inc004_replay_of_dataset_offline_events(client, sql, fake_clock):
 
 
 def test_simultaneous_identical_requests_store_one_row(client, sql, fake_clock):
-    as_user(client, "STU-001")
-    cookie = client.cookies
-    answers = {"ASM-003-Q1": "C"}
+    """8 identical requests at once, for each CLS-001 student with consent
+    granted (STU-003 withdrawn, STU-005 pending): exactly one is stored and the other 7
+    are answered as retries (never "attempt limit reached")."""
+    for n in (1, 2, 4):
+        student = f"STU-00{n}"
+        with make_client() as login_browser:
+            login_browser.post("/auth/login", json={"email": f"learner0{n}@example.invalid",
+                                                    "password": os.environ["DEMO_PASSWORD"]})
+            cookie = dict(login_browser.cookies)
 
-    def send(_):
-        with make_client() as device:
-            device.cookies.update(cookie)
-            return submit(device, "ASM-003", "REQ-RACE", answers).status_code
+        def send(_):
+            with make_client() as device:
+                device.cookies.update(cookie)
+                return submit(device, "ASM-003", f"REQ-RACE-{n}", {"ASM-003-Q1": "C"}).status_code
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        codes = sorted(pool.map(send, range(4)))
-    assert codes.count(201) == 1 and codes.count(200) == 3
-    assert sql("SELECT count(*) FROM submissions WHERE logical_request_id = 'REQ-RACE'")[0][0] == 1
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            codes = sorted(pool.map(send, range(8)))
+        assert codes == [200] * 7 + [201], (student, codes)
+        assert sql("SELECT count(*) FROM submissions WHERE logical_request_id = :k",
+                   k=f"REQ-RACE-{n}")[0][0] == 1
 
 
 def test_attempt_limit(client, sql, fake_clock):

@@ -26,7 +26,15 @@ def list_by_ids(db: Session, student_ids: Iterable[str]) -> list[Student]:
                            .order_by(Student.user_id)))
 
 
-def lock_for_share(db: Session, student_id: str) -> Student | None:
-    """Read the student row with a shared lock until the transaction ends, so
-    a class change or transfer cannot slip in between check and insert (1.7)."""
-    return db.scalars(select(Student).where(Student.user_id == student_id).with_for_update(read=True)).first()
+def lock_for_submission(db: Session, student_id: str) -> Student | None:
+    """Lock the student row until the transaction ends (FOR NO KEY UPDATE).
+
+    - A class change or transfer cannot slip in between the enrolment check
+      and the insert (1.7).
+    - Two submissions by the same student run one after the other, so a
+      resend that arrives while the original is still being saved waits and
+      is then answered as a retry (3.12 D72). Other tables' foreign-key
+      checks on the student are not blocked.
+    """
+    return db.scalars(select(Student).where(Student.user_id == student_id)
+                      .with_for_update(key_share=True)).first()

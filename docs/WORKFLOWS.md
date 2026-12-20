@@ -615,7 +615,7 @@ Tests: `test_assessments.py`.
 flowchart TD
     R["POST /assessments/ID/submissions<br/>logical_request_id + answers (no score field)"] --> V{"Strict body?"}
     V -->|"no, e.g. official_score sent"| E422["422"]
-    V -->|"yes"| A{"Assessment in student's current class?<br/>(authorize + student row locked FOR SHARE)"}
+    V -->|"yes"| A{"Assessment in student's current class?<br/>(authorize + student row locked:<br/>one submission per student at a time)"}
     A -->|"no"| N404["404"]
     A -->|"yes"| K{"Retry key already stored<br/>for this student?"}
     K -->|"same answers"| R200["200 already_stored<br/>(the original result)"]
@@ -635,8 +635,9 @@ flowchart TD
   **200** already stored (retry), **409** conflict / limit / not open,
   **403** no consent, **404** not enrolled. A failed response stays failed:
   nothing is stored.
-- Two identical requests arriving together: the database's unique keys let
-  only one insert win; the other is answered as a retry.
+- Identical requests arriving together: the student row lock makes them
+  run one at a time, so the first is stored and the rest are answered as
+  retries; the database's unique keys are a second safety net (D72).
 - INC-003: a body with `official_score` is rejected (422); SUB-001 stays 40.
 - INC-004: replaying OFF-001 and OFF-002 returns the stored SUB-001;
   OFF-003 (different answers, older base version, second device) gets 409.

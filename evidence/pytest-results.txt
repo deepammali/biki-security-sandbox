@@ -121,7 +121,7 @@ tests/test_submissions.py::test_inc003_client_cannot_supply_a_score PASSED [ 85%
 tests/test_submissions.py::test_retry_after_lost_acknowledgement_creates_no_duplicate PASSED [ 85%]
 tests/test_submissions.py::test_conflicting_revision_is_refused_not_applied PASSED [ 86%]
 tests/test_submissions.py::test_inc004_replay_of_dataset_offline_events PASSED [ 87%]
-tests/test_submissions.py::test_simultaneous_identical_requests_store_one_row FAILED [ 87%]
+tests/test_submissions.py::test_simultaneous_identical_requests_store_one_row PASSED [ 87%]
 tests/test_submissions.py::test_attempt_limit PASSED                     [ 88%]
 tests/test_submissions.py::test_only_enrolled_students_may_submit PASSED [ 89%]
 tests/test_submissions.py::test_not_open_before_publication PASSED       [ 90%]
@@ -139,6 +139,4 @@ tests/test_throttle.py::test_one_ip_guessing_many_accounts_is_throttled PASSED [
 tests/test_throttle.py::test_guardian_notified_once_when_cooldown_starts PASSED [ 98%]
 tests/test_throttle.py::test_no_guardian_notification_for_staff_accounts PASSED [ 99%]
 tests/test_throttle.py::test_successful_login_is_recorded PASSED         [100%]
-tests/test_submissions.py:102: AssertionError
-FAILED tests/test_submissions.py::test_simultaneous_identical_requests_store_one_row
-======================== 1 failed, 140 passed in 9.01s =========================
+============================= 141 passed in 9.48s ==============================
