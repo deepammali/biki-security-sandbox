@@ -39,3 +39,9 @@ def cancel_pending(db: Session, student_id: str, purpose: str, kinds: tuple[str,
                         .values(status="cancelled", updated_at=now)
                         .execution_options(synchronize_session=False))
     return result.rowcount
+
+
+def cancel_all_pending(db: Session, student_id: str, now: datetime) -> int:
+    return db.execute(update(Job).where(Job.student_id == student_id, Job.status == "pending")
+                      .values(status="cancelled", updated_at=now)
+                      .execution_options(synchronize_session=False)).rowcount

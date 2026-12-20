@@ -7,10 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import current_actor
 from app.api.schemas import (ChildSummaryOut, ClaimLinkRequest, ConsentResponse, ConsentUpdate,
-                             LinkRequest, PendingClaim)
+                             ErasureRequest, LinkRequest, PendingClaim)
 from app.core import clock
 from app.core.db import get_db
-from app.services import consent_service, guardian_link_service, summary_service
+from app.services import consent_service, erasure_service, guardian_link_service, summary_service
 from app.services.consent_service import ConsentView
 from app.services.policy import Actor
 
@@ -72,3 +72,22 @@ def update_consent(student_id: StudentId, body: ConsentUpdate, db: Session = Dep
 def guardian_summary(db: Session = Depends(get_db), actor: Actor = Depends(current_actor)):
     """Feature 17: one approved summary per verified child."""
     return summary_service.for_guardian(db, actor, clock.now())
+
+
+@router.post("/students/{student_id}/erasure-request", status_code=202)
+def request_erasure(student_id: StudentId, body: ErasureRequest, db: Session = Depends(get_db),
+                    actor: Actor = Depends(current_actor)):
+    """P8: a verified guardian asks the school to erase their child's data."""
+    erasure_service.request(db, actor, student_id, body.reason, clock.now())
+    return {"detail": "erasure requested; the school will export the official record and erase"}
+
+
+@router.post("/admin/students/{student_id}/erase")
+def erase_student(student_id: StudentId, body: ErasureRequest, db: Session = Depends(get_db),
+                  actor: Actor = Depends(current_actor)):
+    """School admin, after exporting the official record (1.17b)."""
+    try:
+        counts = erasure_service.erase(db, actor, student_id, body.reason, clock.now())
+    except erasure_service.ExportRequired:
+        raise HTTPException(status_code=409, detail="export the official record first (within 24 hours)")
+    return {"student_id": student_id, "status": "erased", "deleted": counts}

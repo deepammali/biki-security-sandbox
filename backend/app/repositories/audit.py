@@ -23,3 +23,10 @@ def break_glass_targets_since(db: Session, actor_id: str, since: datetime) -> se
                                          AuditLog.actor_id == actor_id,
                                          AuditLog.occurred_at > since)
     ))
+
+
+def latest(db: Session, action: str, target_id: str, since: datetime) -> AuditLog | None:
+    """The most recent entry of this action for this target after `since`."""
+    return db.scalars(select(AuditLog).where(AuditLog.action == action, AuditLog.target_id == target_id,
+                                             AuditLog.occurred_at > since)
+                      .order_by(AuditLog.id.desc()).limit(1)).first()

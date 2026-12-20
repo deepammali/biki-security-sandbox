@@ -1,7 +1,7 @@
 """Queries on submissions. Each row comes with its assessment's class, which
 the permission check needs (a submission belongs to that class)."""
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Assessment, Submission
@@ -64,3 +64,7 @@ def update_score_if_version(db: Session, submission_id: str, expected_version: i
         .execution_options(synchronize_session=False)
     )
     return result.rowcount == 1
+
+
+def delete_for_student(db: Session, student_id: str) -> int:
+    return db.execute(delete(Submission).where(Submission.student_id == student_id)).rowcount

@@ -239,3 +239,9 @@ class ClassExportRequest(StrictRequest):
     (email, age band, answers…) is refused and recorded, not just ignored."""
     class_id: str = Field(pattern=r"^CLS-[0-9]{3,}$")
     fields: list[Annotated[str, Field(max_length=40)]] = Field(min_length=1, max_length=20)
+
+
+# ---------------------------------------------------------------- erasure
+
+class ErasureRequest(StrictRequest):
+    reason: str = Field(min_length=5, max_length=500)

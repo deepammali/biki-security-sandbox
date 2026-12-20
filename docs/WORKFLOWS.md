@@ -31,6 +31,7 @@ Contents
 21. [Guardian summary](#21-guardian-summary)
 22. [Exports](#22-exports)
 23. [What gets logged](#23-what-gets-logged)
+24. [Erasure: request, export, erase](#24-erasure-request-export-erase)
 
 ---
 
@@ -810,3 +811,35 @@ flowchart LR
   query string logs only `POST /auth/login 401 57ms`.
 
 Tests: `test_logging.py` (3 tests).
+
+## 24. Erasure: request, export, erase
+
+```mermaid
+sequenceDiagram
+    participant G as GRD-001
+    participant S as ADM-001
+    participant A as API + erasure_service
+    participant D as Database
+    G->>A: POST /students/STU-001/erasure-request (reason)
+    A->>D: audit erasure.requested + notify school admins
+    A-->>G: 202 (nothing deleted yet)
+    S->>A: GET /exports/students/STU-001/official-record
+    A-->>S: attachment (school keeps its own copy)
+    S->>A: POST /admin/students/STU-001/erase (reason)
+    A->>D: export.official_record in the last 24 h? (else 409)
+    A->>D: delete submissions, reports, AI conversations
+    A->>D: cancel jobs, revoke sessions
+    A->>D: pseudonymise: email, name, password unusable, status erased
+    A->>D: audit erasure.completed (counts only)
+    A-->>S: 200 erased + counts
+    Note over D: Id, consent rows and guardian links stay as pseudonymous proof until the 1-year purge (feature 21)
+```
+
+- Only a verified guardian can request; only the student's school admin can
+  erase, and only right after exporting the official record (1.17b).
+- After erasure the student is invisible to every route (404, absent from
+  lists and guardian summaries); the account cannot sign in.
+- What remains is pseudonymous: an id, "Erased student", consent decisions
+  and audit entries with ids and counts — no email, name, answers or chats.
+
+Tests: `test_erasure.py` (5 tests).

@@ -5,24 +5,27 @@ from collections.abc import Iterable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Student
+from app.models import Student, User
+
+# An erased account's pseudonymous shell is never returned as a student (1.17a).
+NOT_ERASED = Student.user_id.in_(select(User.id).where(User.status != "erased"))
 
 
 def get(db: Session, student_id: str) -> Student | None:
-    return db.get(Student, student_id)
+    return db.scalars(select(Student).where(Student.user_id == student_id, NOT_ERASED)).first()
 
 
 def list_in_school(db: Session, school_id: str) -> list[Student]:
-    return list(db.scalars(select(Student).where(Student.school_id == school_id).order_by(Student.user_id)))
+    return list(db.scalars(select(Student).where(Student.school_id == school_id, NOT_ERASED).order_by(Student.user_id)))
 
 
 def list_in_classes(db: Session, class_ids: Iterable[str]) -> list[Student]:
-    return list(db.scalars(select(Student).where(Student.class_id.in_(list(class_ids)))
+    return list(db.scalars(select(Student).where(Student.class_id.in_(list(class_ids)), NOT_ERASED)
                            .order_by(Student.user_id)))
 
 
 def list_by_ids(db: Session, student_ids: Iterable[str]) -> list[Student]:
-    return list(db.scalars(select(Student).where(Student.user_id.in_(list(student_ids)))
+    return list(db.scalars(select(Student).where(Student.user_id.in_(list(student_ids)), NOT_ERASED)
                            .order_by(Student.user_id)))
 
 

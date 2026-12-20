@@ -47,7 +47,7 @@ is committed.
 | 17 | Guardian summary view (approved summaries, not raw AI chats) | PC | done (`GET /guardian/summary`) |
 | 18 | Role-limited exports; school-admin export of the official record | C, 1.17b | done (`POST /exports/class`, `GET /exports/students/{id}/official-record`) |
 | 19 | Masking in responses; privacy-safe logs | C | done (allowlisted responses since 10; access log + masking filter) |
-| 20 | Erasure (pseudonymise) and export-then-erase | C, 1.17a–b | todo |
+| 20 | Erasure (pseudonymise) and export-then-erase | C, 1.17a–b | done (`POST /students/{id}/erasure-request`, `POST /admin/students/{id}/erase`) |
 | 21 | Daily retention purge job | C, 1.17d | todo |
 
 ### D. Academic integrity

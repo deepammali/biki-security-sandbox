@@ -1015,6 +1015,10 @@ effects (16) need submissions and the report queue to exist.
 | D86 | Own access log (method, path, status, duration) replaces Uvicorn's, which includes query strings | Query strings can carry personal data; paths carry only record ids |
 | D87 | A logging filter masks anything shaped like an email on every handler | Safety net: even a future careless log line cannot write a plain address |
 | D88 | Responses are "masked" by omission: allowlisted response models (feature 10) never include email, age band or keys, rather than showing them partially | Not sending a field at all is safer than masking it |
+| D89 | "Export confirmed" (1.17b) = an `export.official_record` audit entry for that student within the last 24 hours; otherwise erase answers 409 | Concrete, checkable from the append-only log |
+| D90 | Erase deletes submissions, learning reports and AI conversations; cancels jobs; revokes sessions; replaces email (`erased-<id>@erased.invalid`), name and age band; sets an unusable password and status `erased` — one transaction | 1.17a pseudonymisation; the id stays so audit entries and keys remain valid |
+| D91 | **Conflict resolved:** 1.17d keeps consent rows for 1 year after erasure but removes guardian links at erasure; consent rows reference the links (foreign key), so both are kept until the shell's 1-year purge, and an erased student is filtered out of every student query | The schema cannot hold consents without links; hiding the student achieves the intent (the guardian loses access) — for Deepam's review |
+| D92 | A guardian's erasure request is an audit entry plus a notification to the school admins (`erasure_request` template added); it deletes nothing by itself | P8: the school controls export-then-erase |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

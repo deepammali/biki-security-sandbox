@@ -411,7 +411,8 @@ class Notification(Base):
     """A simulated email: template + ids only, no message body (C18)."""
 
     __tablename__ = "notifications"
-    __table_args__ = (one_of("template", ("login_cooldown", "deletion_notice", "break_glass_access"), "template"),)
+    __table_args__ = (one_of("template", ("login_cooldown", "deletion_notice", "break_glass_access", "erasure_request"),
+               "template"),)
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     template: Mapped[str] = mapped_column(Text)
