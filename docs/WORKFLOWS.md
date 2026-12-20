@@ -25,6 +25,7 @@ Contents
 15. [Viewing and changing consent](#15-viewing-and-changing-consent)
 16. [Viewing an assessment](#16-viewing-an-assessment)
 17. [Submitting an assessment](#17-submitting-an-assessment)
+18. [Correcting a score](#18-correcting-a-score)
 
 ---
 
@@ -641,3 +642,37 @@ flowchart TD
   OFF-003 (different answers, older base version, second device) gets 409.
 
 Tests: `test_submissions.py` (13 tests).
+
+## 18. Correcting a score
+
+```mermaid
+sequenceDiagram
+    participant T1 as TCH-001
+    participant T3 as TCH-003
+    participant A as API + correction_service
+    participant D as Database
+    T1->>A: GET /submissions/SUB-001 (sees score 40, version 1)
+    T3->>A: GET /submissions/SUB-001 (sees score 40, version 1)
+    T1->>A: POST corrections (60, reason, expected_version 1)
+    A->>A: authorize correct_mark (teacher of the class)
+    A->>D: UPDATE ... SET score 60, version 2 WHERE id AND version = 1
+    D-->>A: 1 row changed
+    A->>D: audit submission.corrected (before 40 v1, after 60 v2, reason)
+    A->>D: report stale + recompute job (same transaction)
+    A-->>T1: 200 score 60, version 2
+    T3->>A: POST corrections (40, reason, expected_version 1)
+    A->>D: UPDATE ... WHERE id AND version = 1
+    D-->>A: 0 rows changed
+    A-->>T3: 409 changed by someone else, reload and try again
+```
+
+- `POST /submissions/{id}/corrections` with `official_score`,
+  `reason` (10–500 characters) and `expected_version`.
+- Only teachers of the assessment's class; everyone else gets 404.
+- The audit entry keeps the previous score and version, so the history of
+  a mark can always be traced (INC-003: 40 → 92 without an audit entry
+  would be visible as unauthorised).
+- Score, version, audit entry, stale flag and job commit together or not
+  at all.
+
+Tests: `test_corrections.py` (4 tests).

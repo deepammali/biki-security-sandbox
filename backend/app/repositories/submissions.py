@@ -1,7 +1,7 @@
 """Queries on submissions. Each row comes with its assessment's class, which
 the permission check needs (a submission belongs to that class)."""
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Assessment, Submission
@@ -50,3 +50,17 @@ def scores_for_student(db: Session, student_id: str) -> list[tuple[int, object]]
         .where(Submission.student_id == student_id)
     ).all()
     return [(r[0], r[1]) for r in rows]
+
+
+def update_score_if_version(db: Session, submission_id: str, expected_version: int, new_score: int,
+                            actor_id: str, now) -> bool:
+    """Optimistic concurrency (1.19): change the score only if nobody changed
+    the row since the caller read `expected_version`. False = conflict."""
+    result = db.execute(
+        update(Submission)
+        .where(Submission.id == submission_id, Submission.version == expected_version)
+        .values(official_score=new_score, version=Submission.version + 1,
+                last_updated_by=actor_id, updated_at=now)
+        .execution_options(synchronize_session=False)
+    )
+    return result.rowcount == 1

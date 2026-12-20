@@ -216,3 +216,9 @@ class SubmitRequest(StrictRequest):
 class SubmitResponse(ResponseModel):
     outcome: Literal["created", "already_stored"]
     submission: ResultItem
+
+
+class CorrectionRequest(StrictRequest):
+    official_score: int = Field(ge=0, le=100)
+    reason: str = Field(min_length=10, max_length=500)
+    expected_version: int = Field(ge=1)  # the version the teacher saw

@@ -56,7 +56,7 @@ is committed.
 |---|---|---|---|
 | 22 | Assessment view for students (items, no keys) | D, 1.18 | done (`/assessments`, `/assessments/{id}`, `/assessments/{id}/answer-keys`) |
 | 23 | Submit: server marking, enrolment, 2 attempts, not before `published_at`, consent, retry key, 409 on conflict, one transaction | D, INC-003, INC-004 | done (`POST /assessments/{id}/submissions`) |
-| 24 | Teacher correction: reason, version check, audit, report stale + job | D, 1.19 | todo |
+| 24 | Teacher correction: reason, version check, audit, report stale + job | D, 1.19 | done (`POST /submissions/{id}/corrections`) |
 | 25 | Report recompute worker; one report per year; staleness shown | D, 1.23 | todo |
 | 26 | Result history for students and guardians | PC | todo |
 

@@ -985,6 +985,9 @@ effects (16) need submissions and the report queue to exist.
 | D66 | Without consent, only an audit entry with the retry key is written (no answers) | C12: storing answers would itself be processing |
 | D67 | Normal submissions are not audited; the submission row is its own record | Audit is kept for sensitive operations (corrections, consent, privilege) |
 | D68 | Report stale flag and recompute job are written in the submission's transaction (`report_service.mark_stale_and_queue`); a test forces a failure and checks nothing is left behind | Brief D: a failed write leaves no partial result or inconsistent report |
+| D69 | Corrections are a separate route (`POST /submissions/{id}/corrections`) taking the new score, a reason (10+ characters) and the version the teacher saw | Explicit, reviewable action; the version makes conflicts detectable (1.19) |
+| D70 | Corrections are allowed whatever the consent state | They keep the school's official record accurate; they are not new processing of the child's data. The report recompute still checks analytics consent (feature 25) |
+| D71 | The conditional UPDATE (`WHERE version = expected`) decides conflicts; 0 rows changed → 409 and nothing is written | No locks held between reading and saving |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
