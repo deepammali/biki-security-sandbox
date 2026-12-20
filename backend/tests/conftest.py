@@ -31,6 +31,12 @@ def fresh_rate_limits():
     limits.reset()
 
 
+@pytest.fixture(autouse=True)
+def own_journal(tmp_path, monkeypatch):
+    """Every test gets its own external journal folder (audit checkpoints)."""
+    monkeypatch.setattr(config, "JOURNAL_DIR", str(tmp_path / "journal"))
+
+
 @pytest.fixture
 def database():
     """A disposable copy of the baseline; the API talks to it as biki_app."""

@@ -289,3 +289,25 @@ class AiInteractionOut(ResponseModel):
     student_message: str
     tutor_message: str
     created_at: datetime
+
+
+# ------------------------------------------------------------------ audit
+
+class AuditEntryOut(ResponseModel):
+    id: int
+    occurred_at: datetime
+    actor_id: str | None
+    action: str
+    target_type: str
+    target_id: str
+    reason: str | None
+    before: dict | None
+    after: dict | None
+    entry_hash: str
+
+
+class AuditVerificationOut(ResponseModel):
+    ok: bool
+    entries: int
+    head_id: int | None
+    problems: list[dict]

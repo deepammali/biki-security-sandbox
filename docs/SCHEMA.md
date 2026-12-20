@@ -405,6 +405,8 @@ details out [C18].
 | reason | text | yes | Required in code for corrections |
 | before | jsonb | yes | Previous values (minimal fields only) |
 | after | jsonb | yes | New values |
+| prev_hash | text | no | Previous entry's `entry_hash` (GENESIS for the first) [5.1] |
+| entry_hash | text | no | HMAC-SHA256(key, prev_hash + canonical entry); key only in the environment [5.1] |
 
 - Index on `(target_type, target_id)`.
 - Contains child data (scores, consent): open issue with deletion [1.17].

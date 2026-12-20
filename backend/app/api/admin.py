@@ -2,16 +2,16 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_actor
-from app.api.schemas import (AssignClassRequest, BreakGlassGrant, BreakGlassRequest,
-                             ChangeRoleRequest, CreateSchoolAdminRequest, CreateStudentRequest,
+from app.api.schemas import (AssignClassRequest, AuditEntryOut, AuditVerificationOut, BreakGlassGrant,
+                             BreakGlassRequest, ChangeRoleRequest, CreateSchoolAdminRequest, CreateStudentRequest,
                              CreateTeacherRequest, DisableRequest, NewAccountResponse)
 from app.core import clock
 from app.core.db import get_db
-from app.services import account_service, break_glass_service
+from app.services import account_service, audit_service, break_glass_service
 from app.services.account_service import NewAccount
 from app.services.policy import Actor
 
@@ -88,3 +88,17 @@ def break_glass(body: BreakGlassRequest, db: Session = Depends(get_db),
     records, justified and audited; the student's school admins are told."""
     return break_glass_service.request_grant(db, actor, body.student_id, body.justification,
                                              body.incident_ref, clock.now())
+
+
+@router.get("/audit-logs", response_model=list[AuditEntryOut])
+def audit_logs(target_type: str = Query(pattern=r"^[a-z_]{1,30}$"),
+               target_id: str = Query(pattern=r"^[A-Za-z0-9:_-]{1,60}$"),
+               db: Session = Depends(get_db), actor: Actor = Depends(current_actor)):
+    """Incident reconstruction: every audit entry about one record (H)."""
+    return audit_service.for_target(db, actor, target_type, target_id, clock.now())
+
+
+@router.get("/audit/verify", response_model=AuditVerificationOut)
+def verify_audit(db: Session = Depends(get_db), actor: Actor = Depends(current_actor)):
+    """Platform admin: check the HMAC chain and the external checkpoint (INC-009)."""
+    return audit_service.verify(db, actor, clock.now())

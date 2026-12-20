@@ -42,6 +42,7 @@ Contents
 32. [Frontend: sign-in, shared browser and cross-tab logout](#32-frontend-sign-in-shared-browser-and-cross-tab-logout)
 33. [Frontend: offline submission queue](#33-frontend-offline-submission-queue)
 34. [Running the browser tests](#34-running-the-browser-tests)
+35. [Tamper-evident audit log (INC-009)](#35-tamper-evident-audit-log-inc-009)
 
 ---
 
@@ -1118,3 +1119,37 @@ flowchart LR
   `.env` if present, else `.env.example`).
 
 Tests: `frontend/e2e/sandbox.spec.ts` (8 tests).
+
+## 35. Tamper-evident audit log (INC-009)
+
+```mermaid
+flowchart TD
+    A["Any audit write<br/>(audit_repo.add)"] --> L["pg_advisory_xact_lock:<br/>one append at a time"]
+    L --> P["prev = newest entry_hash (or GENESIS)"]
+    P --> H["entry_hash = HMAC-SHA256(AUDIT_HMAC_KEY,<br/>prev + canonical entry)"]
+    H --> I["INSERT (app role: insert + read only)"]
+    W["Worker, every minute"] --> C["Append chain head (id, hash)<br/>to /journal/audit-checkpoints.jsonl<br/>(separate volume)"]
+    V["Verify: /admin/audit/verify (platform admin)<br/>or tools/verify_audit.py"] --> V1{"For each entry in id order"}
+    V1 -->|"prev_hash ≠ previous hash"| B["broken_link: deleted / inserted / reordered"]
+    V1 -->|"HMAC does not match"| M["modified"]
+    V --> V2{"Latest checkpoint's entry<br/>still in the chain?"}
+    V2 -->|"no"| T["truncated / rolled back"]
+```
+
+- **INC-009 replayed as the database owner** (full privileges, bypassing the
+  app's append-only grants): changing SUB-001 to 92 and rewriting its audit
+  entry → `modified`; deleting an entry → `broken_link`; swapping two
+  entries → `broken_link`; rewriting the hash with plain SHA-256 →
+  `modified`; deleting the newest entry after a checkpoint → `truncated`.
+- **Reconstruction:** `GET /admin/audit-logs?target_type=submission&target_id=SUB-001`
+  shows who corrected the mark, when, why, and the before/after values.
+  School admins see their school's entries; the platform admin sees all.
+- **Threat model:** detects tampering by anyone without the HMAC key,
+  including the database owner. Not detected: an attacker with the key
+  **and** write access to the checkpoint file; entries written after the
+  last checkpoint can be removed without trace; rolling back both the
+  database and the checkpoint file together. The key (environment / secret
+  manager) and the checkpoints (separate volume; write-once storage on GCP)
+  form the independent trust boundary.
+
+Tests: `test_audit_chain.py` (8 tests).

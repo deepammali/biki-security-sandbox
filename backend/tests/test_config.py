@@ -23,7 +23,7 @@ def test_missing_secret_stops_the_app_instead_of_using_a_default(monkeypatch):
 def test_env_example_holds_placeholders_only():
     values = dict(line.split("=", 1) for line in (REPO / ".env.example").read_text().splitlines()
                   if line and not line.startswith("#"))
-    for name in ("POSTGRES_PASSWORD", "APP_DB_PASSWORD", "DEMO_PASSWORD", "LOG_HMAC_KEY"):
+    for name in ("POSTGRES_PASSWORD", "APP_DB_PASSWORD", "DEMO_PASSWORD", "LOG_HMAC_KEY", "AUDIT_HMAC_KEY"):
         assert values[name].startswith("replace-with"), name
 
 

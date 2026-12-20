@@ -436,6 +436,10 @@ class AuditLog(Base):
     reason: Mapped[str | None] = mapped_column(Text)
     before: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     after: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # Tamper evidence (DESIGN_DECISIONS 5.1): HMAC of the previous entry's
+    # hash + this entry, with a key that never enters the database.
+    prev_hash: Mapped[str] = mapped_column(Text)
+    entry_hash: Mapped[str] = mapped_column(Text)
 
 
 class SecurityEvent(Base):

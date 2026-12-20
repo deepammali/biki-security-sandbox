@@ -12,7 +12,7 @@ RUN uv sync --frozen --no-install-project
 COPY . .
 
 # Run as an unprivileged user.
-RUN useradd --create-home --uid 10001 app && mkdir /uploads && chown app /uploads
+RUN useradd --create-home --uid 10001 app && mkdir /uploads /journal && chown app /uploads /journal
 USER app
 
 # --no-access-log: our own access log (app/api/headers.py) omits query strings.

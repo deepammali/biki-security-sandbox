@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 from app import models as m
 from app.core.academic import academic_year
 from app.core.passwords import hash_password
+from app.repositories import audit as audit_repo
 from app.services.account_service import add_profile
 
 ROLE_COLLECTIONS = {
@@ -166,9 +167,10 @@ def seed(db: Session, data: dict, demo_password: str) -> None:
                          tutoring=c["status"], assessment_processing=c["status"],
                          learning_analytics=c["status"], updated_at=ts(c["history"][-1]["at"])))
         for h in c["history"]:
-            db.add(m.AuditLog(occurred_at=ts(h["at"]), actor_id=h["guardian_id"], action="consent.changed",
-                              target_type="consent", target_id=c["id"],
-                              after={p: h["status"] for p in m.PURPOSES}))
+            db.flush()  # the consent row exists before its history is chained
+            audit_repo.add(db, m.AuditLog(occurred_at=ts(h["at"]), actor_id=h["guardian_id"],
+                                          action="consent.changed", target_type="consent", target_id=c["id"],
+                                          after={p: h["status"] for p in m.PURPOSES}))
 
     # Assessments: questions and answer keys in separate tables (1.18).
     for a in data["assessments"]:

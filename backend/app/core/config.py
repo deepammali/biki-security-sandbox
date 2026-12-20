@@ -23,6 +23,15 @@ FRONTEND_ORIGIN = _env("FRONTEND_ORIGIN", "http://localhost:5173")
 UPLOAD_DIR = _env("UPLOAD_DIR", "/tmp/biki-uploads")
 
 
+# External, append-only files outside the database (audit checkpoints, recovery journal).
+JOURNAL_DIR = _env("JOURNAL_DIR", "/tmp/biki-journal")
+
+
+def audit_hmac_key() -> bytes:
+    """Key for the audit HMAC chain (5.1). Only in the environment, never in the database."""
+    return _env("AUDIT_HMAC_KEY").encode()
+
+
 def log_hmac_key() -> bytes:
     """Key for hashing login identifiers in security events (1.29 C20)."""
     return _env("LOG_HMAC_KEY").encode()

@@ -89,6 +89,7 @@ PERMISSIONS: dict[str, dict[str, str]] = {
         "revoke_user_sessions": ANY,
         "view_audit_logs": ANY,
         "view_security_events": ANY,
+        "verify_audit": ANY,
     },
 }
 

@@ -73,6 +73,8 @@ CREATE TABLE audit_logs (
 	reason TEXT, 
 	before JSONB, 
 	after JSONB, 
+	prev_hash TEXT NOT NULL, 
+	entry_hash TEXT NOT NULL, 
 	CONSTRAINT pk_audit_logs PRIMARY KEY (id), 
 	CONSTRAINT fk_audit_logs_actor_id FOREIGN KEY(actor_id) REFERENCES users (id), 
 	CONSTRAINT fk_audit_logs_school_id FOREIGN KEY(school_id) REFERENCES schools (id)

@@ -1131,5 +1131,52 @@ CSS, no UI library.
 | F7 | "Work offline" switch on the sync page simulates no connection (memory only, resets on reload) | Lets the demo show offline behaviour without unplugging the network |
 | F8 | Browser tests run on the host with Playwright 1.66 (Chromium) against the running stack; the global setup resets the database; `E2E_ENV_FILE` picks the env file | Docker's disk is small (the Playwright image is ~2 GB); host Chromium is ~150 MB |
 
+## 5. Level 2 (Deepam's choices)
+
+### 5.1 H — Tamper-evident audit: HMAC chain + external checkpoint
+
+Each audit entry stores `entry_hash = HMAC-SHA256(key, previous entry_hash +
+canonical entry)`. The key lives only in the environment, never in the
+database, so even the database owner cannot rebuild a valid chain after
+editing. The chain head is also copied regularly to an external checkpoint
+file, so removing the newest entries (truncation) is detectable too.
+Rejected: plain hash chain (a DB owner can recompute it); per-entry
+signatures (miss deletion and reordering).
+
+### 5.2 G — Messaging: verified pairs, visible to the school
+
+Only teacher ↔ students of their classes and verified guardian ↔ their own
+child may message. Any other adult → child attempt is blocked and raises a
+safeguarding event for the school admin to review; a human decides, nothing
+punitive is automatic. Messages are visible to the school admin, so nothing
+between an adult and a child is hidden.
+Rejected: teacher announcements only.
+
+### 5.3 I — Containment: automatic for adults on high severity
+
+High-severity incidents on staff/admin accounts are contained automatically
+(sessions revoked, exports restricted) and raised for a human to review and
+lift. Children's accounts are never auto-contained: unusual learning
+behaviour alone must not label a child malicious (brief I).
+Rejected: always a human decision (slower response).
+
+### 5.4 J — Backups: AES-256-GCM via the `cryptography` library
+
+`pg_dump` output encrypted with AES-256-GCM (authenticated: tampering is
+detected on decryption) plus a SHA-256 checksum file; key from the
+environment. Restore goes to an isolated database, then the external
+journal is replayed (1.17e).
+Rejected: unencrypted backups (anyone with the file could read children's
+data).
+
+### 5.5 Level 2 implementation choices (Claude, for review)
+
+| # | Choice | Reason |
+|---|---|---|
+| L1 | Every audit write goes through `audit_repo.add`, which takes a Postgres advisory lock for the rest of the transaction before reading the previous hash | Two concurrent writers can never chain onto the same entry (no fork) |
+| L2 | The HMAC covers the entry's content, not its id; order is checked through `prev_hash` | The app role cannot update a row after inserting it, so the id cannot be included; reordering still breaks the links |
+| L3 | The worker appends the chain head to `/journal/audit-checkpoints.jsonl` (own Docker volume) every minute when it changed | Truncation detection with a stated window; the file lives outside the database |
+| L4 | Verification: `GET /admin/audit/verify` (platform admin, new `verify_audit` permission) and `tools/verify_audit.py` (operator, exit code 1 on tampering); reconstruction: `GET /admin/audit-logs` (school admins see their school's entries) | Brief H: restricted audit access; incident reconstruction |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
