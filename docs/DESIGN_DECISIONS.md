@@ -993,5 +993,16 @@ effects (16) need submissions and the report queue to exist.
 | D74 | Report recompute = mean of the student's official scores in that academic year, rounded to 2 decimals; version + 1; a report is created if the year has none yet | Matches the dataset's rule (1.12, C13) |
 | D75 | Unknown job kinds are marked `failed`; `delete_purpose_data` jobs arrive with feature 16 | Explicit rather than silently ignored |
 
+### 3.13 Feature 16: withdrawal effects (INC-005)
+
+| # | Choice | Reason |
+|---|---|---|
+| D76 | Effects run on a change of **effective** consent (C10), staged in the consent update's transaction | One withdrawal = one set of effects; nothing is lost if the update fails |
+| D77 | Granted → not granted: cancel that purpose's pending recompute jobs; for tutoring and learning analytics, schedule `deletion_notice` at +88 days and `delete_purpose_data` at +90 days | 1.17c: 90-day window (assumption) with the 48-hour notice from the reference |
+| D78 | Not granted → granted: cancel scheduled notice/deletion jobs; requeue recompute for stale reports | 1.23: re-grant restores analytics automatically |
+| D79 | Deletion jobs run only while the purpose is still not granted; recompute jobs only while granted (re-checked in the worker) | Second line of defence if consent changes by another route |
+| D80 | Tutoring → delete the student's AI interactions; learning analytics → delete their learning reports; audit entry records what and how many (no content) | Pseudonymous proof of deletion (1.17a) |
+| D81 | Active sessions are not revoked on withdrawal | Consent is checked per action; the learner keeps access to what remains allowed (e.g. viewing results) |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

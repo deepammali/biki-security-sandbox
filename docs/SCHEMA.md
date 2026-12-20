@@ -360,7 +360,7 @@ profile/role code check is uniform [C7].
 | id | bigint identity | no | PK |
 | student_id | text | no | FK → students(user_id). No `school_id`: reports are not school-owned [3.1 D3] |
 | academic_year | text | yes | Which year's report to recompute |
-| kind | text | no | CHECK IN (recompute_report, delete_purpose_data) [1.17c] |
+| kind | text | no | CHECK IN (recompute_report, deletion_notice, delete_purpose_data) [1.17c, 3.13] |
 | run_after | timestamptz | no | default now(); a scheduled deletion runs 90 days after withdrawal [1.17c] |
 | purpose | text | no | CHECK IN (tutoring, assessment_processing, learning_analytics); the consent it needs |
 | status | text | no | CHECK IN (pending, running, done, cancelled, failed) |

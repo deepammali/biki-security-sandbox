@@ -1,6 +1,6 @@
 """Queries on learning reports."""
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import LearningReport
@@ -22,3 +22,12 @@ def get_for_year(db: Session, student_id: str, academic_year: str) -> LearningRe
 
 def add(db: Session, report: LearningReport) -> None:
     db.add(report)
+
+
+def stale_years(db: Session, student_id: str) -> list[str]:
+    return list(db.scalars(select(LearningReport.academic_year).where(
+        LearningReport.student_id == student_id, LearningReport.is_stale.is_(True))))
+
+
+def delete_for_student(db: Session, student_id: str) -> int:
+    return db.execute(delete(LearningReport).where(LearningReport.student_id == student_id)).rowcount

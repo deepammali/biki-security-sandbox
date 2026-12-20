@@ -27,6 +27,7 @@ Contents
 17. [Submitting an assessment](#17-submitting-an-assessment)
 18. [Correcting a score](#18-correcting-a-score)
 19. [Report recompute worker](#19-report-recompute-worker)
+20. [What a consent withdrawal does (INC-005)](#20-what-a-consent-withdrawal-does-inc-005)
 
 ---
 
@@ -703,3 +704,45 @@ flowchart TD
   job.
 
 Tests: `test_worker.py` (7 tests).
+
+## 20. What a consent withdrawal does (INC-005)
+
+```mermaid
+sequenceDiagram
+    participant G as GRD-003
+    participant L as STU-003 (signed in)
+    participant A as API
+    participant D as Database
+    participant W as Worker
+    Note over L,D: Queued task: STU-003's report recompute is pending
+    G->>A: PUT /students/STU-003/consent (all withdrawn)
+    A->>D: consent row + audit consent.changed
+    A->>D: cancel pending recompute job
+    A->>D: schedule deletion_notice (+88 days) and delete_purpose_data (+90 days)
+    Note over A,D: all in one transaction
+    L->>A: POST /assessments/ASM-003/submissions (same session)
+    A->>D: consent read fresh: not granted
+    A-->>L: 403, nothing stored (session itself still valid)
+    W->>D: day 88: deletion_notice to each verified guardian
+    alt guardian grants again before day 90
+        G->>A: PUT consent (granted)
+        A->>D: cancel notice and deletion jobs, requeue stale report
+    else still withdrawn on day 90
+        W->>D: delete AI conversations and learning reports
+        W->>D: audit purpose_data.deleted (what, how many)
+        Note over D: Submissions (official scores) are kept: school record
+    end
+```
+
+- **Active sessions:** consent is read from the database on every protected
+  action, so a signed-in learner is blocked on their next request without
+  ending the session.
+- **Queued work:** pending jobs for a withdrawn purpose are cancelled in the
+  same transaction; the worker also re-checks consent when any job runs.
+- **Deletion (1.17c):** 90 days after withdrawal of tutoring or learning
+  analytics, that purpose's data is deleted, after a notice 48 hours before.
+  Granting again in time cancels it. Assessment data is never auto-deleted.
+- Effects follow the **effective** consent: a second guardian withdrawing an
+  already-withdrawn purpose schedules nothing new.
+
+Tests: `test_withdrawal.py` (4 tests), `test_worker.py`.

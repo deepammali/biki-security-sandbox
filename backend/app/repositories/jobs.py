@@ -31,8 +31,11 @@ def claim_next_due(db: Session, now: datetime) -> Job | None:
     return job
 
 
-def cancel_pending(db: Session, student_id: str, purpose: str, now: datetime) -> int:
+def cancel_pending(db: Session, student_id: str, purpose: str, kinds: tuple[str, ...],
+                   now: datetime) -> int:
+    """Cancel this student's pending jobs of these kinds for one purpose."""
     result = db.execute(update(Job).where(Job.student_id == student_id, Job.purpose == purpose,
-                                          Job.status == "pending")
-                        .values(status="cancelled", updated_at=now))
+                                          Job.kind.in_(kinds), Job.status == "pending")
+                        .values(status="cancelled", updated_at=now)
+                        .execution_options(synchronize_session=False))
     return result.rowcount

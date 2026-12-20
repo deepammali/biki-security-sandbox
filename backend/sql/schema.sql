@@ -285,7 +285,7 @@ CREATE TABLE jobs (
 	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
 	updated_at TIMESTAMP WITH TIME ZONE NOT NULL, 
 	CONSTRAINT pk_jobs PRIMARY KEY (id), 
-	CONSTRAINT ck_jobs_kind CHECK (kind IN ('recompute_report', 'delete_purpose_data')), 
+	CONSTRAINT ck_jobs_kind CHECK (kind IN ('recompute_report', 'deletion_notice', 'delete_purpose_data')), 
 	CONSTRAINT ck_jobs_purpose CHECK (purpose IN ('tutoring', 'assessment_processing', 'learning_analytics')), 
 	CONSTRAINT ck_jobs_status CHECK (status IN ('pending', 'running', 'done', 'cancelled', 'failed')), 
 	CONSTRAINT fk_jobs_student_id FOREIGN KEY(student_id) REFERENCES students (user_id)

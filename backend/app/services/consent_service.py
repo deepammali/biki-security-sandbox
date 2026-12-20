@@ -11,8 +11,8 @@
 - Every change is an audit entry with before/after, time and the verified
   guardian who made it (1.15: consent history lives in audit_logs).
 
-Side effects of a withdrawal on sessions and queued work come with
-feature 16.
+Effects of a change on queued work and scheduled deletion: retention_service
+(feature 16), staged in the same transaction as the consent change.
 """
 
 from dataclasses import dataclass
@@ -25,6 +25,7 @@ from app.repositories import audit as audit_repo
 from app.repositories import consents as consent_repo
 from app.repositories import students as student_repo
 from app.repositories.ids import next_id
+from app.services import retention_service
 from app.services.authz_service import RecordNotFound, authorize
 from app.services.policy import Actor, Resource
 
@@ -82,6 +83,7 @@ def view(db: Session, actor: Actor, student_id: str, now: datetime) -> ConsentVi
 def update(db: Session, actor: Actor, student_id: str, states: dict[str, str], now: datetime) -> ConsentView:
     student = _load_student(db, student_id)
     authorize(db, actor, "change_consent", _student_resource(student), now)  # verified child only
+    effective_before = effective(consent_repo.for_student(db, student_id))  # before any row is added
 
     row = consent_repo.get(db, student_id, actor.user_id)
     if row is None:
@@ -95,5 +97,8 @@ def update(db: Session, actor: Actor, student_id: str, states: dict[str, str], n
     audit_repo.add(db, AuditLog(occurred_at=now, actor_id=actor.user_id, action="consent.changed",
                                 target_type="consent", target_id=row.id, school_id=student.school_id,
                                 before=before, after=dict(states)))
+    db.flush()
+    retention_service.on_consent_change(db, student_id, effective_before,
+                                        effective(consent_repo.for_student(db, student_id)), now)
     db.commit()
     return view(db, actor, student_id, now)

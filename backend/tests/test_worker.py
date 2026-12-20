@@ -46,13 +46,23 @@ def test_report_shows_stale_state_until_recomputed(client, fake_clock):
     assert client.get("/reports/LIR-001").json()["is_stale"] is False
 
 
-def test_withdrawn_analytics_consent_cancels_the_queued_recompute(client, sql, fake_clock):
-    """INC-005 (queued work): consent is re-checked when the job runs."""
+def test_withdrawal_cancels_the_queued_recompute_immediately(client, sql, fake_clock):
+    """INC-005 (queued work): the withdrawal itself cancels the pending job."""
     correct_sub001(client)
     as_user(client, "GRD-001")
     client.put("/students/STU-001/consent", json={**ALL_GRANTED, "learning_analytics": "withdrawn"})
+    assert sql("SELECT status FROM jobs WHERE kind = 'recompute_report'") == [("cancelled",)]
+    assert run_worker() is None                      # nothing due (deletion is 90 days away)
+    assert report(sql) == (60.0, 1, True)            # not recomputed; stays visibly stale
+
+
+def test_worker_rechecks_consent_when_the_job_runs(client, sql, fake_clock):
+    """Second line of defence: if consent changes by any route after queueing,
+    the job is still refused at run time."""
+    correct_sub001(client)
+    sql("UPDATE consents SET learning_analytics = 'withdrawn' WHERE id = 'CON-001'")
     assert run_worker() == ("recompute_report", "cancelled", None)
-    assert report(sql) == (60.0, 1, True)             # not recomputed; stays visibly stale
+    assert report(sql) == (60.0, 1, True)
 
 
 def test_two_workers_never_take_the_same_job(client, sql, fake_clock):

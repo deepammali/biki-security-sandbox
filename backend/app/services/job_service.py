@@ -12,7 +12,10 @@ from sqlalchemy.orm import Session
 
 from app.models import Job
 from app.repositories import jobs as job_repo
-from app.services import consent_service, report_service
+from app.services import consent_service, report_service, retention_service
+
+NEEDS_CONSENT = {"recompute_report"}                          # runs only while granted
+NEEDS_WITHDRAWAL = {"deletion_notice", "delete_purpose_data"}  # runs only while still withdrawn
 
 
 def run_once(db: Session, now: datetime) -> Job | None:
@@ -25,10 +28,19 @@ def run_once(db: Session, now: datetime) -> Job | None:
     job.attempts += 1
     job.updated_at = now
     try:
-        if not consent_service.allows(db, job.student_id, job.purpose):
+        granted = consent_service.allows(db, job.student_id, job.purpose)
+        if job.kind in NEEDS_CONSENT and not granted:
             job.status = "cancelled"  # consent re-checked at run time, not only when queued
+        elif job.kind in NEEDS_WITHDRAWAL and granted:
+            job.status = "cancelled"  # consent was given again: keep the data
         elif job.kind == "recompute_report":
             report_service.recompute(db, job.student_id, job.academic_year, now)
+            job.status = "done"
+        elif job.kind == "deletion_notice":
+            retention_service.send_deletion_notice(db, job.student_id, now)
+            job.status = "done"
+        elif job.kind == "delete_purpose_data":
+            retention_service.delete_purpose_data(db, job.student_id, job.purpose, now)
             job.status = "done"
         else:
             job.status, job.last_error = "failed", f"unsupported job kind {job.kind}"

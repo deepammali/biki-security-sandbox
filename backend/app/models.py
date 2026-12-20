@@ -381,7 +381,7 @@ class AuthSession(Base):
 class Job(Base):
     __tablename__ = "jobs"
     __table_args__ = (
-        one_of("kind", ("recompute_report", "delete_purpose_data"), "kind"),
+        one_of("kind", ("recompute_report", "deletion_notice", "delete_purpose_data"), "kind"),
         one_of("purpose", PURPOSES, "purpose"),
         one_of("status", ("pending", "running", "done", "cancelled", "failed"), "status"),
         # At most one pending job per student / kind / purpose / year (C17).
