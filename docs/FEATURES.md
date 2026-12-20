@@ -64,9 +64,9 @@ is committed.
 
 | # | Feature | Source | Status |
 |---|---|---|---|
-| 27 | Retry-safe submission with explicit outcomes (created / already stored / conflict / rejected) | E, INC-004 | done (backend; offline queue in React comes with the frontend) |
+| 27 | Retry-safe submission with explicit outcomes (created / already stored / conflict / rejected) | E, INC-004 | done (backend + React offline queue, browser-tested) |
 | 28 | CSRF protection (if cookie sessions), CORS allowlist, security headers (CSP, nosniff) | E | done |
-| 29 | Lessons: teacher creates for own class; class members read; body returned as plain text | E, INC-007 | done (backend; browser rendering check comes with the frontend) |
+| 29 | Lessons: teacher creates for own class; class members read; body returned as plain text | E, INC-007 | done (browser test: markup shown as text, never runs) |
 | 30 | Uploads with validation; authorised download with safe headers | F, 1.20 | done (`POST /lessons/{id}/files`, `GET /files/{id}`) |
 
 ### F. API security
@@ -78,7 +78,7 @@ is committed.
 | 33 | Security event recording by category, no personal details | F, C19 | done |
 | 34 | Secrets from environment; `.env.example` | F, SUB | done |
 | 35 | Mock AI tutor endpoint, consent-gated and rate-limited | F, PC | done (`POST /tutor`, `GET /students/{id}/ai-interactions`) |
-| 36 | Dependency vulnerability scans (`pip-audit`, `npm audit`) — evidence | F, SUB | doing (backend: 60 packages, no known vulnerabilities — `evidence/dependency-audit.txt`; npm audit with the frontend) |
+| 36 | Dependency vulnerability scans (`pip-audit`, `npm audit`) — evidence | F, SUB | done (pip-audit: 60 packages, npm audit: 55 packages, 0 known vulnerabilities — `evidence/dependency-audit.txt`) |
 
 ## Level 2 (optional)
 
@@ -98,6 +98,6 @@ events for G, incidents for I, the recovery journal for J).
 | # | Feature | Source | Status |
 |---|---|---|---|
 | 41 | Seed importer: validates the data and creates local demo accounts with test passwords | SUB, PC | todo |
-| 42 | Dev-only demo / evidence view of requests and stored state | REF | todo |
+| 42 | Dev-only demo / evidence view of requests and stored state | REF | done (evidence panel in the React app) |
 | 43 | API documentation (OpenAPI) | SUB | todo |
-| 44 | ≥ 18 Level 1 tests (+8 for Level 2), one through the real React → API path | Brief p.7 | todo |
+| 44 | ≥ 18 Level 1 tests (+8 for Level 2), one through the real React → API path | Brief p.7 | done (216 backend + 8 browser tests) |

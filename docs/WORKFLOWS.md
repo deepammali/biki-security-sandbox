@@ -39,6 +39,9 @@ Contents
 29. [Size limits, rate limits and security events](#29-size-limits-rate-limits-and-security-events)
 30. [Mock AI tutor](#30-mock-ai-tutor)
 31. [Configuration and secrets](#31-configuration-and-secrets)
+32. [Frontend: sign-in, shared browser and cross-tab logout](#32-frontend-sign-in-shared-browser-and-cross-tab-logout)
+33. [Frontend: offline submission queue](#33-frontend-offline-submission-queue)
+34. [Running the browser tests](#34-running-the-browser-tests)
 
 ---
 
@@ -1038,3 +1041,80 @@ flowchart LR
   password (D6).
 
 Tests: `test_config.py` (4 tests).
+
+## 32. Frontend: sign-in, shared browser and cross-tab logout
+
+```mermaid
+sequenceDiagram
+    participant T1 as Tab 1 (STU-001)
+    participant T2 as Tab 2 (same browser)
+    participant P as Frontend server (:5173)
+    participant A as API
+    T1->>P: POST /api/auth/login
+    P->>A: POST /auth/login
+    A-->>T1: 200 + HttpOnly cookie (JS cannot read it)
+    T1->>T2: BroadcastChannel "login"
+    T2->>P: GET /api/auth/me
+    A-->>T2: STU-001 (same session)
+    T1->>P: POST /api/auth/logout
+    A-->>T1: 204, session revoked on the server
+    T1->>T1: wipe offline queue, clear screen and evidence panel
+    T1->>T2: BroadcastChannel "logout"
+    T2->>T2: clear screen immediately
+    Note over T2: Missed the message? On focus it re-checks /auth/me: 401, screen cleared
+```
+
+- The app never stores who is signed in: identity always comes from
+  `GET /auth/me`; the session cookie is HttpOnly; responses are never cached
+  (`no-store` from the API, `cache: "no-store"` in the client).
+- **INC-006 (browser test):** after student 1 signs out, refresh, back and a
+  new sign-in by student 2 show none of student 1's data, and a direct API
+  call for STU-001 returns 404.
+- Signing out with unsent submissions asks for confirmation first, because
+  signing out deletes them from the device (1.17d).
+
+Files: `frontend/src/App.tsx`, `src/auth/channel.ts`, `src/api/client.ts`.
+
+## 33. Frontend: offline submission queue
+
+```mermaid
+flowchart TD
+    S["Student presses Submit"] --> Q["Saved in IndexedDB first<br/>(user id, assessment, answers,<br/>retry key generated once)"]
+    Q --> T{"Online and not in<br/>'Work offline' mode?"}
+    T -->|"no"| W["Stays pending<br/>(survives reload)"]
+    T -->|"yes"| P["POST /api/assessments/ID/submissions<br/>with the SAME retry key every time"]
+    P -->|"201 created / 200 already stored"| R["Removed from the queue"]
+    P -->|"403 / 404 / 409 / 422"| F["failed: shown with the reason,<br/>never retried automatically"]
+    P -->|"no answer, 5xx, 429, 401"| W
+    W -->|"on sign-in, every 15 s, 'online' event, Sync now"| T
+```
+
+- **Lost acknowledgement (browser test):** the server saves the submission
+  but the answer never arrives; the item stays pending; the retry, with the
+  same key, gets `200 already_stored`; results show 6 rows, not 7.
+- **Survives reload (browser test):** with the network failing, the item is
+  still pending after a page reload, and is sent once the network returns.
+- **Failed stays failed (browser test):** an attempt-limit refusal (409) is
+  marked failed and Sync now does not resend it.
+- Only the queue is stored, only for the signed-in user; it is wiped on
+  logout and when a different account signs in (4.1).
+
+Files: `frontend/src/offline/queue.ts`, `src/pages/SyncPage.tsx`,
+`src/pages/AssessmentsPage.tsx`.
+
+## 34. Running the browser tests
+
+```mermaid
+flowchart LR
+    U["docker compose up -d<br/>(db, api, worker, frontend)"] --> I["cd frontend && npm ci<br/>npx playwright install chromium"]
+    I --> G["npx playwright test<br/>global setup: setup_db resets the database"]
+    G --> B["Chromium → localhost:5173 → /api → FastAPI → PostgreSQL"]
+    B --> E["evidence/e2e-results.json"]
+```
+
+- Real browser, real frontend build, real API and database; only the
+  network is intercepted where a test simulates offline or a lost response.
+- `E2E_ENV_FILE` selects the env file the stack was started with (default:
+  `.env` if present, else `.env.example`).
+
+Tests: `frontend/e2e/sandbox.spec.ts` (8 tests).
