@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -17,8 +17,12 @@ def enqueue(db: Session, student_id: str, kind: str, purpose: str, academic_year
         insert(Job)
         .values(student_id=student_id, kind=kind, purpose=purpose, academic_year=academic_year,
                 status="pending", run_after=run_after, created_at=now, updated_at=now)
+        # The predicate must be literal SQL, not a bound parameter: once the
+        # driver prepares the statement (after 5 uses on a connection),
+        # PostgreSQL can no longer match a parameter to the partial index
+        # (found by the restore-replay test, 3.18).
         .on_conflict_do_nothing(index_elements=["student_id", "kind", "purpose", "academic_year"],
-                                index_where=Job.status == "pending")
+                                index_where=text("status = 'pending'"))
     )
 
 

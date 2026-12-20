@@ -64,6 +64,17 @@ def erase(db: Session, actor: Actor, student_id: str, reason: str, now: datetime
     if audit_repo.latest(db, "export.official_record", student_id, now - EXPORT_VALID_FOR) is None:
         raise ExportRequired
 
+    counts = apply_erasure(db, student_id, now)
+    audit_repo.add(db, AuditLog(occurred_at=now, actor_id=actor.user_id, action="erasure.completed",
+                                target_type="student", target_id=student_id, school_id=student.school_id,
+                                reason=reason, after=counts))
+    db.commit()
+    return counts
+
+
+def apply_erasure(db: Session, student_id: str, now: datetime) -> dict[str, int]:
+    """The erasure itself (no checks, no commit). Also used to replay an
+    erasure after a restore, so a deleted child is never resurrected (5.4)."""
     counts = {
         "submissions": submission_repo.delete_for_student(db, student_id),
         "learning_reports": report_repo.delete_for_student(db, student_id),
@@ -75,10 +86,7 @@ def erase(db: Session, actor: Actor, student_id: str, reason: str, now: datetime
     user.email = f"erased-{student_id.lower()}@erased.invalid"
     user.password_hash = "erased"  # not an Argon2 hash: no password can ever match
     user.status = "erased"
+    student = profile_repo.student(db, student_id)
     student.display_name = "Erased student"
     student.age_band = "erased"
-    audit_repo.add(db, AuditLog(occurred_at=now, actor_id=actor.user_id, action="erasure.completed",
-                                target_type="student", target_id=student_id, school_id=student.school_id,
-                                reason=reason, after=counts))
-    db.commit()
     return counts

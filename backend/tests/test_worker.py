@@ -103,3 +103,20 @@ def test_future_jobs_wait_until_due(client, sql, fake_clock):
     correct_sub001(client)
     sql("UPDATE jobs SET run_after = '2027-01-01T00:00:00Z'")
     assert run_worker() is None
+
+
+def test_enqueue_keeps_working_once_the_statement_is_prepared(database, fake_clock):
+    """Regression: psycopg prepares a statement after 5 uses on a connection;
+    the duplicate-job guard must still find its partial index."""
+    from app.core import db as app_db
+    from app.repositories import jobs as job_repo
+    with app_db.SessionLocal() as db:
+        for n in range(1, 13):  # 12 students, one connection
+            job_repo.enqueue(db, f"STU-{n:03d}", "recompute_report", "learning_analytics", "2026-27",
+                             fake_clock.now(), fake_clock.now())
+        job_repo.enqueue(db, "STU-001", "recompute_report", "learning_analytics", "2026-27",
+                         fake_clock.now(), fake_clock.now())  # duplicate: ignored
+        db.commit()
+    from sqlalchemy import text
+    with app_db.engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM jobs")).scalar() == 12

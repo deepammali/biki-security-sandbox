@@ -18,3 +18,7 @@ def get(db: Session, student_id: str, guardian_id: str) -> Consent | None:
 
 def add(db: Session, consent: Consent) -> None:
     db.add(consent)
+
+
+def get_by_id(db: Session, consent_id: str) -> Consent | None:
+    return db.get(Consent, consent_id)

@@ -30,3 +30,9 @@ def revoke_all_for_user(db: Session, user_id: str, now: datetime) -> int:
         .values(revoked_at=now)
     )
     return result.rowcount
+
+
+def revoke_everything(db: Session, now: datetime) -> int:
+    """After a restore nobody keeps a session from before the incident."""
+    return db.execute(update(AuthSession).where(AuthSession.revoked_at.is_(None))
+                      .values(revoked_at=now).execution_options(synchronize_session=False)).rowcount

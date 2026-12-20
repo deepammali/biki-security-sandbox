@@ -79,6 +79,9 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:?set in .env}
       LOG_HMAC_KEY: ${LOG_HMAC_KEY}
       AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY}
+      BACKUP_KEY: ${BACKUP_KEY:-}
+      BACKUP_DIR: /backups
+      JOURNAL_DIR: /journal
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       DATASET_PATH: /data/02_BIKI_Synthetic_Dataset.json
       REPO_ROOT: /repo
@@ -86,6 +89,9 @@ services:
       - ./BIKI_Cybersecurity_Candidate_Kit_Deepam_Mali:/data:ro
       - ./backend:/backend
       - .:/repo:ro   # whole repository, read-only, for repository checks in tests
+      - ./evidence:/repo/evidence   # writable: drill results
+      - ./backups:/backups          # encrypted backups (git-ignored)
+      - journal:/journal            # the same external journal the worker writes
     depends_on:
       db:
         condition: service_healthy

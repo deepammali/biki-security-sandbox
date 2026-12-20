@@ -1,0 +1,45 @@
+{
+  "backup": {
+    "file": "biki_drill-20261220T132556Z.dump.enc",
+    "label": "biki_drill-20261220T132556Z.dump",
+    "database": "biki_drill",
+    "created_at": "2026-12-20T13:25:56.862929+00:00",
+    "audit_head_id": 24,
+    "sha256": "240917d394b1796eb5ff19c1bb2d7eabb84f8f13d277983b029f85b669898063",
+    "bytes": 99626,
+    "seconds": 0.056
+  },
+  "journal_entries_exported": 27,
+  "after_corruption": {
+    "sch001_submissions": 0
+  },
+  "restore": {
+    "restored_into": "biki_drill_restored",
+    "seconds": 0.085
+  },
+  "replay": {
+    "applied": [
+      "25 consent.changed CON-001",
+      "27 erasure.completed STU-002",
+      "28 user.disabled TCH-002"
+    ],
+    "skipped": [],
+    "sessions_revoked": 0,
+    "reports_requeued": 19
+  },
+  "checks": {
+    "sch001_submissions_restored": 45,
+    "stu002_still_erased": true,
+    "stu002_submissions": 0,
+    "con001_tutoring": "withdrawn",
+    "tch002_status": "disabled",
+    "open_sessions": 0,
+    "stale_reports": 19,
+    "lost_ordinary_change_REQ_DRILL": true,
+    "audit_chain_problems": [
+      "truncated"
+    ]
+  },
+  "measured_recovery_seconds": 0.109,
+  "evidence_kept": "biki_drill (corrupted copy) and biki_drill_restored (recovered copy)"
+}

@@ -103,6 +103,7 @@ def login(client: TestClient, email: str, password: str = DEMO_PASSWORD):
 EMAIL = {
     "STU-001": "learner01@example.invalid",
     "STU-002": "learner02@example.invalid",
+    "STU-004": "learner04@example.invalid",
     "TCH-001": "teacher1@example.invalid",
     "TCH-002": "teacher2@example.invalid",
     "TCH-003": "teacher3@example.invalid",

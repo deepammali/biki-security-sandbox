@@ -27,6 +27,17 @@ UPLOAD_DIR = _env("UPLOAD_DIR", "/tmp/biki-uploads")
 JOURNAL_DIR = _env("JOURNAL_DIR", "/tmp/biki-journal")
 
 
+BACKUP_DIR = _env("BACKUP_DIR", "/tmp/biki-backups")
+
+
+def backup_key() -> bytes:
+    """AES-256 key for backups (5.4): 64 hex characters, only in the environment."""
+    key = bytes.fromhex(_env("BACKUP_KEY"))
+    if len(key) != 32:
+        raise RuntimeError("BACKUP_KEY must be 64 hex characters (32 bytes)")
+    return key
+
+
 def audit_hmac_key() -> bytes:
     """Key for the audit HMAC chain (5.1). Only in the environment, never in the database."""
     return _env("AUDIT_HMAC_KEY").encode()

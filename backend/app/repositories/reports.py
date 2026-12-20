@@ -47,3 +47,11 @@ def mark_stale(db: Session, student_id: str, academic_year: str, now) -> None:
                .where(LearningReport.student_id == student_id, LearningReport.academic_year == academic_year)
                .values(is_stale=True, stale_since=func.coalesce(LearningReport.stale_since, now))
                .execution_options(synchronize_session=False))
+
+
+def mark_all_stale(db: Session, now) -> list[tuple[str, str]]:
+    """Every report becomes stale (after a restore); returns (student, year) pairs."""
+    pairs = [(r.student_id, r.academic_year) for r in db.scalars(select(LearningReport))]
+    db.execute(update(LearningReport).values(is_stale=True, stale_since=func.coalesce(LearningReport.stale_since, now))
+               .execution_options(synchronize_session=False))
+    return pairs

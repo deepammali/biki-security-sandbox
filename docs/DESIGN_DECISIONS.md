@@ -1189,6 +1189,10 @@ data).
 | L14 | A tutor tool refusal is recorded as `ai_tool_denied`, not `access_denied`, so injected lesson text cannot make a child look like they were probing | Found by the detection test: INC-008's poisoned lesson made STU-001 look suspicious |
 | L15 | Dataset observations are analysed with the same rules (`tools/analyse_observations.py`) but never trigger containment | They are untrusted observations, not authoritative events |
 | L16 | New table `incidents` (28 tables), `incident_opened` notification; incident view `GET /admin/incidents[/id]` (platform admin; school admin read-only for their school) with a reconstructed timeline; close/lift by the platform admin, audited | Brief I: minimal administrator incident view, escalation and recovery |
+| L17 | Backups: `pg_dump -Fc` encrypted with AES-256-GCM (`cryptography`), file name as associated data, SHA-256 sidecar, manifest records the audit head id; key only in `BACKUP_KEY` | 5.4; no home-made crypto; tamper and swap detection |
+| L18 | Restore only into a new, isolated database; the live one is never overwritten by the tool | Brief: disposable copies for destructive tests |
+| L19 | Recovery journal = restrictive audit entries copied by the worker to `JOURNAL_DIR`; replay verifies every line's HMAC before applying any | 1.17e; a forged line cannot lock out an admin |
+| L20 | Job dedupe predicate made literal SQL: a bound parameter stopped matching the partial index once psycopg prepared the statement | Found by the replay test; regression test added |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

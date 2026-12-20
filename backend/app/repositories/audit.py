@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.core import audit_chain
@@ -61,3 +61,12 @@ def latest(db: Session, action: str, target_id: str, since: datetime) -> AuditLo
     return db.scalars(select(AuditLog).where(AuditLog.action == action, AuditLog.target_id == target_id,
                                              AuditLog.occurred_at > since)
                       .order_by(AuditLog.id.desc()).limit(1)).first()
+
+
+def after_id(db: Session, last_id: int, actions: tuple[str, ...]) -> list[AuditLog]:
+    return list(db.scalars(select(AuditLog).where(AuditLog.id > last_id, AuditLog.action.in_(actions))
+                           .order_by(AuditLog.id)))
+
+
+def max_id(db: Session) -> int:
+    return db.scalar(select(func.coalesce(func.max(AuditLog.id), 0)))

@@ -46,6 +46,7 @@ Contents
 36. [AI context boundary and injection (INC-008)](#36-ai-context-boundary-and-injection-inc-008)
 37. [Messaging and safeguarding (INC-010)](#37-messaging-and-safeguarding-inc-010)
 38. [Detection, containment and incidents (INC-011)](#38-detection-containment-and-incidents-inc-011)
+39. [Encrypted backup, restore and journal replay (INC-012)](#39-encrypted-backup-restore-and-journal-replay-inc-012)
 
 ---
 
@@ -1268,3 +1269,30 @@ flowchart TD
   export restriction; the person signs in again (sessions are not restored).
 
 Tests: `test_detection.py` (7 tests).
+
+## 39. Encrypted backup, restore and journal replay (INC-012)
+
+```mermaid
+flowchart TD
+    B["tools/backup create:<br/>pg_dump → AES-256-GCM → .enc + .sha256 + manifest (audit head id)"] --> L["Live changes continue"]
+    L --> J["Worker every minute: restrictive audit entries<br/>(consent, erasure, disable, role, claim rejected, containment)<br/>→ external recovery journal (with HMAC)"]
+    J --> X["Corruption / loss"]
+    X --> R["tools/backup restore into a NEW isolated database:<br/>checksum, then GCM tag (tampered file refused)"]
+    R --> V{"Every newer journal line<br/>passes its HMAC?"}
+    V -->|"no"| STOP["Stop: nothing applied"]
+    V -->|"yes"| A["Re-apply each restrictive change<br/>(same erasure code as live)"]
+    A --> Z["Revoke all sessions, mark all reports stale + requeue, run purge"]
+```
+
+- Drill (`tools/dr_drill.py`, disposable copies only; result in `evidence/dr-drill.json`):
+  School 1 submissions deleted and consents overwritten after a backup;
+  restored 45 submissions, STU-002 stays erased, CON-001 tutoring stays
+  withdrawn, TCH-002 stays disabled, 0 open sessions, 19 reports requeued.
+  Measured recovery ≈ 0.11 s on the synthetic dataset.
+- **RPO:** restrictive changes ≤ 60 s (journal export interval); ordinary
+  changes = backup interval (the drill's REQ-DRILL submission is lost, as
+  expected). **RTO:** measured above; scales with database size.
+- The restored audit chain is reported `truncated` against the external
+  checkpoint — correct: the journal is the evidence for the gap.
+
+Tests: `test_recovery.py` (6 tests) + job-dedupe regression in `test_worker.py`.
