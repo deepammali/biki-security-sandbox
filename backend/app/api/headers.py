@@ -1,7 +1,13 @@
-"""Response headers applied to every API response (feature 7)."""
+"""Middleware applied to every request: no-cache headers (feature 7) and the
+privacy-safe access log (feature 19)."""
+
+import logging
+import time
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
+
+access_log = logging.getLogger("biki.access")
 
 
 class NoStoreMiddleware(BaseHTTPMiddleware):
@@ -17,4 +23,16 @@ class NoStoreMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"  # for old HTTP/1.0 caches
+        return response
+
+
+class AccessLogMiddleware(BaseHTTPMiddleware):
+    """One line per request: method, path, status, duration. Never the query
+    string, body, cookies or headers (they can carry personal data)."""
+
+    async def dispatch(self, request: Request, call_next):
+        start = time.perf_counter()
+        response = await call_next(request)
+        access_log.info("%s %s %s %dms", request.method, request.url.path, response.status_code,
+                        (time.perf_counter() - start) * 1000)
         return response

@@ -13,13 +13,16 @@ from fastapi.responses import JSONResponse
 
 from app.api import admin, assessments, auth, consent, exports, records
 from app.api.deps import require_csrf_header
-from app.api.headers import NoStoreMiddleware
-from app.core import config
+from app.api.headers import AccessLogMiddleware, NoStoreMiddleware
+from app.core import config, logging_setup
 from app.core.db import init_engine
 from app.services import authz_service
 
+logging_setup.configure()
+
 app = FastAPI(title="BIKI security sandbox", dependencies=[Depends(require_csrf_header)])
 app.add_middleware(NoStoreMiddleware)
+app.add_middleware(AccessLogMiddleware)
 app.include_router(auth.router)
 app.include_router(records.router)
 app.include_router(admin.router)

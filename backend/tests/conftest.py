@@ -4,6 +4,7 @@ Run inside Docker (real PostgreSQL, nothing mocked):
     docker compose run --rm tools pytest
 """
 
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -19,6 +20,7 @@ from app.api.deps import CSRF_HEADER
 from app.tools.setup_db import admin_connection, copy_database, drop_database
 
 DEMO_PASSWORD = os.environ["DEMO_PASSWORD"]
+logging.getLogger("httpx").setLevel(logging.WARNING)  # the test client's own request log
 CLIENT_IP = "203.0.113.10"  # documentation range (RFC 5737), never a real host
 
 

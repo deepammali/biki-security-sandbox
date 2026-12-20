@@ -30,6 +30,7 @@ Contents
 20. [What a consent withdrawal does (INC-005)](#20-what-a-consent-withdrawal-does-inc-005)
 21. [Guardian summary](#21-guardian-summary)
 22. [Exports](#22-exports)
+23. [What gets logged](#23-what-gets-logged)
 
 ---
 
@@ -789,3 +790,23 @@ flowchart TD
 - Exports are audited with fields and row counts, never their content.
 
 Tests: `test_exports.py` (5 tests).
+
+## 23. What gets logged
+
+```mermaid
+flowchart LR
+    R["Request"] --> A["Access log middleware<br/>method, path, status, ms<br/>(no query string, body, cookies, headers)"]
+    A --> F["Email-masking filter on every handler<br/>name@domain becomes n***@domain"]
+    N["Notification log<br/>template + ids only"] --> F
+    F --> O["stdout (container log)"]
+    S["Security events table<br/>HMAC of email, no passwords"] -.-> DB[("Database")]
+```
+
+- Uvicorn's own access log is off (`--no-access-log`) because it prints query
+  strings; ours prints the path only.
+- Any email that reaches a log line is masked by a filter (safety net).
+- Passwords, tokens and request bodies are never logged.
+- Verified live: a failed login with the email in both the body and the
+  query string logs only `POST /auth/login 401 57ms`.
+
+Tests: `test_logging.py` (3 tests).

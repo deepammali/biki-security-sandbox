@@ -1012,6 +1012,9 @@ effects (16) need submissions and the report queue to exist.
 | D83 | Teacher exports name the fields they want; any field outside `student_id`, `display_name`, `official_scores` refuses the whole export (403) and writes an `export_rejected` privacy event | Brief C scenario; refusing rather than silently dropping makes the attempt visible |
 | D84 | The official-record export contains only submissions issued by the admin's school, as a JSON attachment generated in memory | 1.17b: the school's record, nothing extra; never written to disk |
 | D85 | Every export writes an audit entry (fields, row count) and an `export_requested` security event whose count is the row count | Proof without content; the count feeds unusual-export detection (part I) |
+| D86 | Own access log (method, path, status, duration) replaces Uvicorn's, which includes query strings | Query strings can carry personal data; paths carry only record ids |
+| D87 | A logging filter masks anything shaped like an email on every handler | Safety net: even a future careless log line cannot write a plain address |
+| D88 | Responses are "masked" by omission: allowlisted response models (feature 10) never include email, age band or keys, rather than showing them partially | Not sending a field at all is safer than masking it |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
