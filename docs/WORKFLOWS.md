@@ -268,23 +268,33 @@ Tests: `test_throttle.py` (10 tests).
 
 ```mermaid
 flowchart LR
-    R["Request"] --> C{"Method not GET/HEAD/OPTIONS<br/>and no X-BIKI-CSRF: 1?"}
-    C -->|"yes"| X["403 missing CSRF header"]
-    C -->|"no"| H["Route handler"]
-    H --> M["Middleware adds Cache-Control: no-store<br/>and Pragma: no-cache"]
+    R["Request from a browser"] --> O{"Cross-origin?"}
+    O -->|"origin is the React app"| C1["CORS allows it, with cookies"]
+    O -->|"any other origin"| C2["No CORS permission:<br/>preflight 400, response unreadable,<br/>X-BIKI-CSRF cannot be sent"]
+    C1 --> F{"Not GET/HEAD/OPTIONS<br/>and no X-BIKI-CSRF: 1?"}
+    F -->|"yes"| X["403 missing CSRF header"]
+    F -->|"no"| H["Route handler"]
+    H --> M["Every response gets:<br/>Cache-Control: no-store, Pragma: no-cache<br/>X-Content-Type-Options: nosniff<br/>Content-Security-Policy: default-src 'none'<br/>X-Frame-Options: DENY, Referrer-Policy: no-referrer"]
     X --> M
-    M --> B["Response to browser"]
+    M --> L["Access log line: method, path, status, ms"]
 ```
 
-- **CSRF** (`api/deps.py`): any non-GET request without `X-BIKI-CSRF: 1`
-  → 403. Cross-site forms cannot add the header; with `SameSite=Strict` this
-  blocks CSRF, including login CSRF.
-- **No caching** (`api/headers.py`): every response, errors included,
-  carries `Cache-Control: no-store` and `Pragma: no-cache`, so a shared
-  browser cannot show the previous user's data from cache.
+- **CORS** (`main.py`): only `FRONTEND_ORIGIN` (default
+  `http://localhost:5173`) may call the API with credentials and send the
+  CSRF header.
+- **CSRF** (`api/deps.py`): any non-GET request without `X-BIKI-CSRF: 1` →
+  403. Cross-site forms cannot add the header; other origins cannot pass
+  CORS with it; plus `SameSite=Strict` cookies.
+- **No caching** (`api/headers.py`): a shared browser cannot show the
+  previous user's data from cache.
+- **Security headers** (`api/headers.py`): `nosniff` means a response is
+  never treated as anything but its declared type (JSON with markup in it
+  can't run as HTML); API responses may load nothing and may not be framed.
+  `/docs` gets a looser policy so Swagger can render. No HSTS: the sandbox
+  uses plain `http://localhost`.
 
-Tests: `test_state_change_without_csrf_header_is_refused`,
-`test_headers.py`.
+Tests: `test_state_change_without_csrf_header_is_refused`, `test_headers.py`,
+`test_browser_headers.py`.
 
 ## 8. Authorisation: may this user do this to this record?
 

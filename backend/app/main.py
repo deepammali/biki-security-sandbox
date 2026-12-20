@@ -9,11 +9,12 @@ Layers (DESIGN_DECISIONS 3.2), each calling only the one below:
 """
 
 from fastapi import Depends, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api import admin, assessments, auth, consent, exports, records
 from app.api.deps import require_csrf_header
-from app.api.headers import AccessLogMiddleware, NoStoreMiddleware
+from app.api.headers import AccessLogMiddleware, NoStoreMiddleware, SecurityHeadersMiddleware
 from app.core import config, logging_setup
 from app.core.db import init_engine
 from app.services import authz_service
@@ -22,7 +23,12 @@ logging_setup.configure()
 
 app = FastAPI(title="BIKI security sandbox", dependencies=[Depends(require_csrf_header)])
 app.add_middleware(NoStoreMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(AccessLogMiddleware)
+# CORS (feature 28): only the React app's origin, with cookies; the CSRF
+# header must be allowed for it, and is therefore refused for anyone else.
+app.add_middleware(CORSMiddleware, allow_origins=[config.FRONTEND_ORIGIN], allow_credentials=True,
+                   allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type", "X-BIKI-CSRF"])
 app.include_router(auth.router)
 app.include_router(records.router)
 app.include_router(admin.router)

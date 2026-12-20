@@ -17,6 +17,8 @@ DB_HOST = _env("DB_HOST", "localhost")
 DB_PORT = _env("DB_PORT", "5432")
 DB_NAME = _env("DB_NAME", "biki")
 COOKIE_SECURE = _env("COOKIE_SECURE", "true").lower() == "true"
+# The only browser origin allowed to call the API with credentials (feature 28).
+FRONTEND_ORIGIN = _env("FRONTEND_ORIGIN", "http://localhost:5173")
 
 
 def log_hmac_key() -> bytes:

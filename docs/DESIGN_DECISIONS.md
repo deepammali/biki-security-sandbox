@@ -1024,5 +1024,13 @@ effects (16) need submissions and the report queue to exist.
 | D95 | **Gap:** audit entries are never purged by the app ("record lifetime + 1 year" in 1.17d is not enforced) | Append-only by design; an owner-role task like D94 would be needed |
 | D96 | **Gap:** deleting accounts after 1 year of inactivity, with the 48-hour notice, is not implemented | Needs a last-activity field and a notice flow; the deletion-notice mechanism from feature 16 could be reused |
 
+### 3.15 Section E: web security
+
+| # | Choice | Reason |
+|---|---|---|
+| D97 | CORS allows one origin (`FRONTEND_ORIGIN`, default `http://localhost:5173`) with credentials, methods GET/POST/PUT, headers `Content-Type` and `X-BIKI-CSRF` | Other sites can neither read responses nor send the CSRF header |
+| D98 | Every API response: `nosniff`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'…`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`; `/docs` and `/redoc` get a policy allowing the Swagger CDN | API responses are data, never pages; Swagger still renders for evaluators |
+| D99 | No HSTS header | The sandbox runs on plain `http://localhost`; HSTS belongs on the HTTPS deployment (GCP mapping) |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
