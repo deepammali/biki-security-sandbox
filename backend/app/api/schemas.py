@@ -222,3 +222,11 @@ class CorrectionRequest(StrictRequest):
     official_score: int = Field(ge=0, le=100)
     reason: str = Field(min_length=10, max_length=500)
     expected_version: int = Field(ge=1)  # the version the teacher saw
+
+
+class ChildSummaryOut(ResponseModel):
+    """Approved summary for a guardian: no answers, no AI conversations."""
+    student: StudentSummary
+    reports: list[Report]
+    results: list[ResultItem]
+    consent: ConsentStates

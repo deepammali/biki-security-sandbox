@@ -28,6 +28,7 @@ Contents
 18. [Correcting a score](#18-correcting-a-score)
 19. [Report recompute worker](#19-report-recompute-worker)
 20. [What a consent withdrawal does (INC-005)](#20-what-a-consent-withdrawal-does-inc-005)
+21. [Guardian summary](#21-guardian-summary)
 
 ---
 
@@ -746,3 +747,21 @@ sequenceDiagram
   already-withdrawn purpose schedules nothing new.
 
 Tests: `test_withdrawal.py` (4 tests), `test_worker.py`.
+
+## 21. Guardian summary
+
+```mermaid
+flowchart LR
+    G["GET /guardian/summary"] --> R{"Role is guardian?"}
+    R -->|"no"| F["403"]
+    R -->|"yes"| C["Verified children only<br/>(unverified claims excluded)"]
+    C --> E["Per child, each read authorised again:<br/>profile, yearly reports (with staleness),<br/>official scores, effective consent"]
+    E --> O["Response model has no answers<br/>and no AI conversation fields"]
+```
+
+- One request gives a guardian the approved view of each verified child.
+- Built from the same authorised reads as the individual routes, so it can
+  never show more than they would.
+- Never includes raw answers or AI tutor conversations (product context).
+
+Tests: `test_summary.py` (4 tests).

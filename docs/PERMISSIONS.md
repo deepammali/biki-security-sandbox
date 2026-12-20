@@ -54,6 +54,7 @@ Access needs **both** layers to allow it (1.13):
 | Verify a guardian link | — | — | — | school (the student's) | — |
 | View consent state | own | class (state only) **P5** | child | school | — |
 | Grant / withdraw consent | — | — | child | — | — |
+| Guardian summary (approved, per verified child) | — | — | child | — | — |
 
 ## Accounts and administration
 

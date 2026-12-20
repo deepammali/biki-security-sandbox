@@ -1004,5 +1004,11 @@ effects (16) need submissions and the report queue to exist.
 | D80 | Tutoring → delete the student's AI interactions; learning analytics → delete their learning reports; audit entry records what and how many (no content) | Pseudonymous proof of deletion (1.17a) |
 | D81 | Active sessions are not revoked on withdrawal | Consent is checked per action; the learner keeps access to what remains allowed (e.g. viewing results) |
 
+### 3.14 Features 17–21: privacy features
+
+| # | Choice | Reason |
+|---|---|---|
+| D82 | Guardian summary = profile, yearly reports, official scores and effective consent per verified child, composed from the existing authorised reads; own permission `view_guardian_summary` | "Approved summary" without raw answers or AI conversations; cannot exceed the policy |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

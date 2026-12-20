@@ -55,6 +55,7 @@ PERMISSIONS: dict[str, dict[str, str]] = {
         "change_consent": CHILD,
         "request_erasure": CHILD,
         "claim_guardian_link": ANY,
+        "view_guardian_summary": ANY,  # each child inside is checked again with `child`
     },
     "school_admin": {
         "view_student_profile": SCHOOL,

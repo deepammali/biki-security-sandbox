@@ -1,4 +1,4 @@
-"""Routes for guardian links and consent (features 13, 14)."""
+"""Routes for guardian links, consent and the guardian summary (features 13, 14, 17)."""
 
 from typing import Annotated
 
@@ -6,11 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_actor
-from app.api.schemas import (ClaimLinkRequest, ConsentResponse, ConsentUpdate, LinkRequest,
-                             PendingClaim)
+from app.api.schemas import (ChildSummaryOut, ClaimLinkRequest, ConsentResponse, ConsentUpdate,
+                             LinkRequest, PendingClaim)
 from app.core import clock
 from app.core.db import get_db
-from app.services import consent_service, guardian_link_service
+from app.services import consent_service, guardian_link_service, summary_service
 from app.services.consent_service import ConsentView
 from app.services.policy import Actor
 
@@ -66,3 +66,9 @@ def update_consent(student_id: StudentId, body: ConsentUpdate, db: Session = Dep
                    actor: Actor = Depends(current_actor)):
     """A verified guardian states all three purposes (granted or withdrawn)."""
     return shaped(consent_service.update(db, actor, student_id, body.model_dump(), clock.now()))
+
+
+@router.get("/guardian/summary", response_model=list[ChildSummaryOut])
+def guardian_summary(db: Session = Depends(get_db), actor: Actor = Depends(current_actor)):
+    """Feature 17: one approved summary per verified child."""
+    return summary_service.for_guardian(db, actor, clock.now())
