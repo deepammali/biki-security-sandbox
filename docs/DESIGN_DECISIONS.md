@@ -1055,6 +1055,7 @@ effects (16) need submissions and the report queue to exist.
 | D116 | Conversation history: the student only; platform admin only under break-glass (audited); guardians and teachers get 404 | Product context and P4: private by default |
 | D117 | Secrets have no defaults: a missing variable raises at first use; tests check placeholders in `.env.example`, `.env` git-ignored, and no hardcoded secrets in code or compose | Fail fast; nothing usable leaks through the repository |
 | D118 | The `tools` container mounts the repository read-only at `/repo` (`REPO_ROOT`) | Repository checks can run inside Docker like every other test |
+| D119 | Dependency audit: `pip-audit --local` inside the tools image (the exact packages from `uv.lock`), output saved to `evidence/dependency-audit.txt`; `npm audit` added with the frontend | Brief F and SUB: assess dependency vulnerabilities, keep raw results |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
