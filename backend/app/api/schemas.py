@@ -263,3 +263,12 @@ class LessonOut(ResponseModel):
     title: str
     body: str
     created_at: datetime
+
+
+class LessonFileOut(ResponseModel):
+    id: str
+    lesson_id: str
+    original_name: str
+    content_type: str
+    size_bytes: int
+    created_at: datetime

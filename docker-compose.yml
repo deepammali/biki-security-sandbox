@@ -27,6 +27,9 @@ services:
       LOG_HMAC_KEY: ${LOG_HMAC_KEY:?set in .env}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      UPLOAD_DIR: /uploads
+    volumes:
+      - uploads:/uploads   # outside the code and never served as static files
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -70,3 +73,4 @@ services:
 
 volumes:
   dbdata:
+  uploads:

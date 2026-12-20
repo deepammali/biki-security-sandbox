@@ -34,6 +34,7 @@ Contents
 24. [Erasure: request, export, erase](#24-erasure-request-export-erase)
 25. [Retention purge](#25-retention-purge)
 26. [Lessons: untrusted content (INC-007)](#26-lessons-untrusted-content-inc-007)
+27. [Uploading and downloading lesson files](#27-uploading-and-downloading-lesson-files)
 
 ---
 
@@ -896,3 +897,37 @@ flowchart LR
   browser test that checks the marker is never set.
 
 Tests: `test_lessons.py` (5 tests).
+
+## 27. Uploading and downloading lesson files
+
+```mermaid
+flowchart TD
+    U["POST /lessons/ID/files (multipart)"] --> C{"Content-Length over 15 MB?"}
+    C -->|"yes"| E413["413 too large"]
+    C -->|"no"| A{"Teacher of the lesson's class?"}
+    A -->|"no"| N404["404 + event"]
+    A -->|"yes"| R{"Read at most 15 MB + 1 byte:<br/>still over the limit?"}
+    R -->|"yes"| E413
+    R -->|"no"| NM["Name: keep last path part only, clean it<br/>(display text, never a path)"]
+    NM --> T{"Content matches the extension?<br/>PDF %PDF-, PNG signature,<br/>DOCX/PPTX/XLSX = right Office ZIP"}
+    T -->|"no"| E415["415 type not allowed"]
+    T -->|"Office"| Z{"No macros, at most 1000 entries,<br/>at most 100 MB unpacked?"}
+    Z -->|"no"| E415
+    Z -->|"yes"| S["Write to UPLOAD_DIR under a random name<br/>row with SHA-256, commit<br/>(file removed if the row fails)"]
+    T -->|"PDF / PNG"| S
+    S --> OK["201"]
+    D["GET /files/ID"] --> DA{"Allowed to view the lesson?"}
+    DA -->|"no"| N2["404"]
+    DA -->|"yes"| DL["Download: Content-Disposition attachment<br/>+ nosniff: never shown or run in the browser"]
+```
+
+- The type is decided by the file's **content**, never by its name or the
+  browser's claim; an HTML page renamed `photo.png` is refused.
+- Office files are inspected from the ZIP directory only; nothing is
+  extracted. Macro files and zip bombs are refused.
+- Files live in the `uploads` volume (`/uploads`), separate from the code
+  and never served as static files; only the authorised download route
+  reads them.
+- Verified live through the API container (upload → 201, file in /uploads).
+
+Tests: `test_uploads.py` (7 tests).

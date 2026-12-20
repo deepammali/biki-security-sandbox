@@ -19,6 +19,8 @@ DB_NAME = _env("DB_NAME", "biki")
 COOKIE_SECURE = _env("COOKIE_SECURE", "true").lower() == "true"
 # The only browser origin allowed to call the API with credentials (feature 28).
 FRONTEND_ORIGIN = _env("FRONTEND_ORIGIN", "http://localhost:5173")
+# Where uploaded lesson files are stored: outside anything served directly (1.20).
+UPLOAD_DIR = _env("UPLOAD_DIR", "/tmp/biki-uploads")
 
 
 def log_hmac_key() -> bytes:

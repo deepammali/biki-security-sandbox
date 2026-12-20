@@ -1034,6 +1034,12 @@ effects (16) need submissions and the report queue to exist.
 | D100 | Lesson text is stored and returned unchanged (no server-side HTML sanitising); safety comes from never treating it as HTML: JSON only, nosniff, deny-all CSP, React renders text | Sanitising text that is never HTML would only corrupt it; the risk is in rendering, so the control is there |
 | D101 | The INC-007 fixture (LSN-001, TCH-001, CLS-001) is created by the seed with harmless markers that set `window.__BIKI_INC007_MARKER__` if ever executed | 2.5: scenario fixtures in the seed; gives the browser test something concrete to detect |
 | D102 | Role-change tests now promote TCH-002, because TCH-001 authors the fixture (and so, correctly, cannot be promoted: D45) | Test data consistency |
+| D103 | Type detection by content with the extension required to match: PDF `%PDF-`, PNG signature, Office = ZIP containing `[Content_Types].xml` and the format's folder (`word/`, `ppt/`, `xl/`) | 1.20 "actual contents"; simple, explainable checks with the standard library (no extra dependency) |
+| D104 | Office files rejected if they contain `vbaProject.bin` or a macro-enabled content type, have over 1000 entries, or unpack to over 100 MB (judged from the ZIP directory, nothing extracted) | Macros and zip bombs (1.29 C15) |
+| D105 | Size enforced twice: `Content-Length` checked before parsing, and the file read only up to the limit + 1 byte | Early refusal of declared-large uploads; exact limit even if the header lies |
+| D106 | Stored under a random 32-hex name with `open(..., "xb")` (never overwrite) in the `uploads` volume; the original name is cleaned to its last component and kept as display text | Path traversal impossible; storage separate from code |
+| D107 | Downloads use `Content-Disposition: attachment` (plus the global nosniff and deny-all CSP) | The browser saves the file; it never renders or runs it |
+| D108 | Added dependency: `python-multipart` (FastAPI's multipart parser) | Required for file uploads; pinned in `uv.lock` |
 
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).
