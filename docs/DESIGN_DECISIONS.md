@@ -862,5 +862,29 @@ backend/app/
 |---|---|---|
 | D21 | `Cache-Control: no-store` (plus `Pragma: no-cache`) on **every** API response, errors included, via one middleware | Every response is personal; one global rule cannot be forgotten on a new endpoint. The browser-side cache (offline queue, cleared on logout) is the frontend's part (1.17d) |
 
+### 3.5 Denied record requests return 404 (Deepam)
+
+Decision: when a user asks for a record they may not see, the API answers
+**404 Not Found**, exactly as if the record did not exist.
+
+- "Doesn't exist" and "not yours" are indistinguishable, so probing ids
+  (e.g. `LIR-012`, `LIR-013`, or another school's students) reveals nothing.
+- The denial is still recorded in `security_events` (category
+  `authorisation`, event `access_denied`), so admins see the real reason.
+- Rejected: 403 (honest and easier to debug, but confirms the record
+  exists).
+- Scope: applies to reading or acting on a specific record. Actions with no
+  record (e.g. a student calling a teacher-only endpoint) still get 403.
+
+### 3.6 Feature 8: the permission check
+
+| # | Choice | Reason |
+|---|---|---|
+| D22 | `services/policy.py` is pure (no database, no HTTP): `PERMISSIONS` maps role → action → scope, mirroring PERMISSIONS.md; `can()` checks role then scope | The whole matrix can be read in one place and tested without a database |
+| D23 | The Actor (school, current class, teacher's classes, guardian's verified children) is loaded from the database once per request by `authz_service.load_actor` | Attributes come only from server-side facts (brief B: never trust client fields) |
+| D24 | A missing attribute never matches (e.g. a record with no `school_id` is not "in" any school) | Prevents `None == None` accidentally granting access |
+| D25 | Break-glass scope is denied outright until feature 12 adds the justified, audited path | No half-built exceptional access |
+| D26 | Every denial (404 or 403) writes an `access_denied` security event (category `authorisation`, target `action:kind:id`) | Admins see the real reason behind a 404; input for detection (Level 2, part I) |
+
 ### Open questions
 - None for the schema. Deferred to Level 2: recovery journal (1.17e).

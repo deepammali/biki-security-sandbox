@@ -5,6 +5,9 @@ Drafted by Claude from the product context's business rules and
 change. Choices that go beyond the documents are marked **P1, P2, …** and
 listed at the end.
 
+Implemented in `backend/app/services/policy.py` (`PERMISSIONS` mirrors
+these tables) and tested case by case in `backend/tests/test_policy.py`.
+
 ## How to read it
 
 Access needs **both** layers to allow it (1.13):

@@ -30,7 +30,7 @@ is committed.
 
 | # | Feature | Source | Status |
 |---|---|---|---|
-| 8 | One policy check `can(actor, action, record)` (role + attributes) on every endpoint | B, 1.13 | todo |
+| 8 | One policy check `can(actor, action, record)` (role + attributes) on every endpoint | B, 1.13 | done (`services/policy.py`; used by every record endpoint from feature 9 on) |
 | 9 | Scoped reads per role (own data / own classes / verified children / own school / no routine child content for platform admin) | B, PC, INC-001, INC-002 | todo |
 | 10 | Field-level filtering via per-role response models | B, 1.18 | todo |
 | 11 | Reject client-supplied role / school / ownership fields (unknown fields rejected) | B, F | todo |

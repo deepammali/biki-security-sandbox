@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.db import get_db
 from app.models import AuthSession, User
-from app.services import auth_service
+from app.services import auth_service, authz_service
+from app.services.policy import Actor
 
 COOKIE_NAME = "biki_session"
 CSRF_HEADER = "X-BIKI-CSRF"
@@ -30,3 +31,11 @@ def current_session(request: Request, db: Session = Depends(get_db)) -> tuple[Au
         return auth_service.authenticate(db, request.cookies.get(COOKIE_NAME), clock.now())
     except auth_service.NotAuthenticated:
         raise HTTPException(status_code=401, detail="not signed in")
+
+
+def current_actor(db: Session = Depends(get_db),
+                  auth: tuple[AuthSession, User] = Depends(current_session)) -> Actor:
+    """The caller as the permission check sees them: role plus school, classes
+    or verified children, all loaded from the database (feature 8)."""
+    _session, user = auth
+    return authz_service.load_actor(db, user)
